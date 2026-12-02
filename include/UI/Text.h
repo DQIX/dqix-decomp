@@ -509,7 +509,10 @@ public:
     TextureArena* textureArena_1e28_;
 #elif defined(jpn)
     UIElement* mainUIElement_34_; // jpn: 0x0
-    char unk_jp_4[0x4c];
+    OBJTextUI* objUI_38_; // jpn: 0x4
+    char unk_jp_8[0x44 - 0x8];
+    unsigned int unknown_78_; // jpn: 0x44
+    char unk_jp_48[8];
     DialogueOptionManager dialogueOptions_90_; // jpn: 0x50
     char unk_jp_218[4];
     unsigned char substruct_2cc_[4]; // jpn: 0x21c
@@ -520,7 +523,17 @@ public:
     short unknown_2e4_; // jpn: 0x234
     char unk_jp_236[0x7e4 - 0x236];
     TextBox mainTextBox_914_; // jpn: 0x7e4
-    char unk_jp_800[0x884 - 0x800];
+    char unk_jp_800[0x824 - 0x800];
+    int chosenAnswer_954_; // jpn: 0x824
+    int unknown_958_; // jpn: 0x828
+    char unk_jp_828[0x60 - 0x2c];
+    int centerX_990_; // jpn: 0x860
+    int unknown_994_; // jpn: 0x864
+    char unk_jp_868[4];
+    int speakerVoiceType_99c_; // jpn: 0x86c
+    int pauseType_9a0_; // jpn: 0x870
+    int gyouParameter_9a4_; // jpn: 0x874
+    char unk_jp_874[0xc];
     int numGlyphsInUse_9b4_; // jpn: 0x884
     // holds data about glyphs that are used in the current message
     RenderGlyph glyphs_[0x80]; // jpn: 0x888
@@ -528,9 +541,15 @@ public:
     unsigned char glyphRefcounts_17b8_[0x80]; // jpn: 0x1688
     char unk_jp_1708[8];
     fix32_t turnAngle_1840_; // jpn: 0x1710
-    char unk_jp_1714[0x3c - 0x14];
+    char unk_jp_1714[4];
+    int unknown_1848_[4]; // jpn: 0x1718
+    int unknown_1858_; // jpn: 0x1728
+    int unknown_185c_; // jpn: 0x172c
+    int mojiArg1_1860_; // jpn: 0x1730
+    int mojiArg2_1864_; // jpn: 0x1734
+    char unk_jp_1738[4];
     int waitTimeLengths_186c_[4]; // jpn: 0x173c
-    char unk_jp_174c[2];
+    unsigned short color_187c_; // jpn: 0x174c
     unsigned short recoveryAmount_187e_; // jpn: 0x174e
     char unk_jp_1750[0x76 - 0x50];
     short questIndex_1948_; // jpn: 0x1776
@@ -553,15 +572,27 @@ public:
     unsigned char pageTValue_1960_; // jpn: 0x178e
     unsigned char pageTRemainingTime_1961_; // ???, jpn: 0x178f ?
     char unk_jp_178f[0xdd - 0x90];
-    char waitTimeQueueIndex_19ad_;
-    char unk_jp_17dd[2];
+    char waitTimeQueueIndex_19ad_; // jpn: 0x17dd
+    char cursorBlinkTimer_19ae_; // jpn: 0x17de
+    bool cursorVisibleThisFrame_19af_; // jpn: 0x17df
     unsigned char unknown_19b0_; // jpn: 0x17e0
-    char unk_jp_17e1[0xf7 - 0xe1];
+    unsigned char showWindow_19b1_; // jpn: 0x17e1
+    unsigned char unknown_19b2_; // jpn: 0x17e2
+    unsigned char voicePlaybackState_19b3_; // jpn: 0x17e3
+    char unk_jp_17e4[0x8 - 0x4];
+    unsigned char cenTag_19b8_; // jpn: 0x17e8
+    char unk_jp_17e9[1];
+    unsigned char unknown_19ba_; // jpn: 0x17ea
+    char skipTag_19bb_; // jpn: 0x17eb
+    char unk_jp_17ec[0xf7 - 0xec];
     bool recoveryParam_19c6_; // jpn: 0x17f7
     bool recoveryParam_19c7_; // jpn: 0x17f8
-    char unk_jp_17f9[0xd - 0x9];
+    char unk_jp_17f9[2];
+    bool cursorPresent_19ca_; // jpn: 0x17fb
+    char unk_jp_17fc[1];
     unsigned char unknown_19cc_; // jpn: 0x17fd
-    char unk_jp_17fe[0x804 - 0x7fe];
+    unsigned char unknown_19cd_;
+    char unk_jp_17ff[5];
     TextBoxGraphics textBoxGraphics_19e0_; // jpn: 0x1804
     TextureArena* textureArena_1e28_; // jpn: 0x1c4c
     
@@ -577,7 +608,6 @@ public:
     char maybePartySize_30_;
     char maybeNumAlive_31_;
     char pad_32[2];
-    OBJTextUI* objUI_38_;
     int unknown_3c_;
     int unknown_40_;
     int unknown_44_;
@@ -600,7 +630,6 @@ public:
     unsigned int glyphIndexListLength_6c_;
     unsigned int unknown_70_;
     unsigned int unknown_74_;
-    unsigned int unknown_78_;
     int unknown_7c_;
     int unknown_80_;
     int mainMessageStartOffset_84_;
@@ -633,39 +662,17 @@ public:
     TextBox speakerTextBox_930_;
     int unknown_94c_;
     int unknown_950_;
-    int chosenAnswer_954_;
-    int unknown_958_;
     char substructOrArray_95c_[0x20];
     char substructOrArray_97c_[0x10];
     int questionType_98c_;
-    int centerX_990_;
-    int unknown_994_;
     int unknown_998_;
-    int speakerVoiceType_99c_; // 0 = neutral, 1 = male, 2 = female
-    // should be an enum.
-    // 0 = waiting for A (no cursor),
-    // 1 = waiting for A (with cursor),
-    // 2 = pad wait (this seems identical in practice though?) used by e.g. zoom
-    // 3 = continuation of message from <ADD> tag (used in cutscenes where the)
-    //     textbox normally disappears in between messages
-    // 4 = auto-advance (<AUTO=...>),
-    // 5 = not waiting (written when you respond to a question or when text advances)
-    // 6 = awaiting yes/no or uke/yame choice
-    int pauseType_9a0_;
-    int gyouParameter_9a4_;
     int fadeFullVisibilityLength_9a8_;
     int fadeFullVisibilityTimer_9ac_;
     int fadeRescaledAlpha_9b0_;
     int npcID_1838_;
     fix32_t npcPriorRotation_183c_;
     fix32_t npcAngleToUse_1844_;
-    int unknown_1848_[4]; // probably viewport, and probably a struct
-    int unknown_1858_;
-    int unknown_185c_;
-    int mojiArg1_1860_;
-    int mojiArg2_1864_;
     int unknown_1868_;
-    unsigned short color_187c_;
     char partyMemberIndex_1880_;
     char unk_1881[1];
     unsigned short indexBuffer_1882_[0x40];
@@ -684,19 +691,11 @@ public:
     char unk_1963[1];
     ClipWindow clipWindows_[2];
     char unknown_19ac_;
-    char cursorBlinkTimer_19ae_;
-    bool cursorVisibleThisFrame_19af_;
-    unsigned char showWindow_19b1_; // probably bool
-    unsigned char unknown_19b2_; // if 0, voice sound effects don't activate
-    unsigned char voicePlaybackState_19b3_; // 1 while voice sound effect is playing
     unsigned char unknown_19b4_;
     char unknown_19b5_;
     bool npcTurnInProgress_19b6_;
     unsigned char npcReactionSoundPlaying_19b7_;
-    unsigned char cenTag_19b8_;
     unsigned char unknown_19b9_;
-    unsigned char unknown_19ba_;
-    char skipTag_19bb_;
     unsigned char unknown_19bc_;
     char unknown_19bd_;
     unsigned char unknown_19be_;
@@ -709,9 +708,7 @@ public:
     unsigned char unknown_19c5_;
     unsigned char unknown_19c8_;
     unsigned char unknown_19c9_;
-    bool cursorPresent_19ca_;
     unsigned char unknown_19cb_;
-    unsigned char unknown_19cd_;
     bool unknown_19ce_;
     unsigned char unknown_19cf_;
     unsigned char unknown_19d0_;

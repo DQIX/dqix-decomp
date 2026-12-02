@@ -36,7 +36,9 @@ struct Struct_02107740
 {
     char unk_0[4];
     unsigned char* windowBorderTiles;
-    char unk_8[0xc];
+    char unk_8[4];
+    char unknownSoundData[4];
+    char unk_10[4];
     JPNFont* f6MesFile;
     char unk_18[8];
     JPNFont* f8MesFile;
@@ -53,7 +55,6 @@ struct Struct_02107740
     char* secondaryScratchBuffer;
     char* fullMessageBuffer;
     char* primaryScratchBuffer;
-    char unk_20[4]; // something related to sound
     void* buffer_24;
     char* currentPageMessageBuffer;
     FontIndexFile* pFontIndexFiles[2];
@@ -78,7 +79,10 @@ extern const short data_020e83f2[];
 extern const short data_020e83fc[];
 extern const short data_020e8406[];
 extern const short data_020e8418[];
+extern const unsigned short data_020e842a[];
 extern const short data_020e843e[];
+
+extern char* data_020efe58[10]; // holds e.g. "”’" (white), "‰©" (yellow) ...
 
 extern char data_020efe80[]; // "<X=%d>"
 extern char data_020efe87[]; // "<Y=%d>"
@@ -110,11 +114,30 @@ extern char data_020effbc[]; // "<DB=%d,%d,%d>"
 extern char data_020effca[]; // "<TEN=%d,%d>"
 extern char data_020effd6[]; // "<TITLE=%d>%s</TITLE>"
 extern char data_020effeb[]; // "<TALK>%s</TALK>"
-
-
+// unused: data_020efffb, "<ICON=%c>"
+// unused: data_020f0005, "<SHOP_"
+extern char data_020f000b[]; // "BUY_U>"
+// unused: data_020f0012, "<SHOP_BUY_D>"
+extern char data_020f001f[]; // "["
+extern char data_020f0021[]; // "/"
+extern char data_020f0023[]; // "]"
+extern char data_020f0025[]; // "/data/bin/luby.bin"
+extern char data_020f0038[]; // "/data/ani/windata2.bncg"
+extern char data_020f0050[]; // "/data/pack_lv5/font_lv5.gp2"
+extern char data_020f006c[]; // "f6.mes"
+extern char data_020f0073[]; // "f8.mes"
+extern char data_020f007a[]; // "f10.mes"
+extern char data_020f0082[]; // "f12.mes"
 extern char data_020f008a[]; // 0x82 0x60, shiftJIS "A"
 extern char data_020f008d[]; // shiftJIS "a"
 extern char data_020f0090[]; // shiftJIS "0"
+extern char data_020f00c1[]; // "<RECT="
+extern char data_020f00c8[]; // "<WIN>"
+extern char data_020f00ce[]; // "<CEN>"
+extern char data_020f00d4[]; // "<GYOU="
+extern char data_020f00db[]; // "<MOJI="
+extern char data_020f00e2[]; // "<COLOR="
+extern char data_020f00ea[]; // "<SKIP="
 
 extern char data_EN_020efffc[]; // "<XR=%d>%s</XR>"
 extern char data_EN_020f000b[]; // "/data/ani/windata3.bncg"
@@ -128,13 +151,8 @@ extern char data_EN_020f007c[]; // "me"
 extern char data_EN_020f007f[]; // "data/ani/obj_tm.gp2"
 extern char data_EN_020f0093[]; // "obj_tm_<LG>.pac"
 extern char data_EN_020f00a3[]; // "TIME="
-extern char data_EN_020f00a9[]; // "<RECT="
-extern char data_EN_020f00b0[]; // "<WIN>"
-extern char data_EN_020f00b6[]; // "<CEN>"
-extern char data_EN_020f00bc[]; // "<MOJI="
-extern char data_EN_020f00c3[]; // "<SKIP="
 
-extern char data_EN_02108760[];
+extern char data_021086a4[];
 
 static void SetF8MesFile(void* to);
 void FixJPNFontPointers(void* fileData);
@@ -142,15 +160,15 @@ void FixJPNFontPointers(void* fileData);
 extern "C"
 {
     // probably atoi
-    int func_02005a94(const char*);
+    int func_020059b0(const char*);
 
     void* func_0203dce4(void*, int);
     void* func_0203cf4c();
     void func_02040af0(void*, fix32_t);
 
     void func_0205e944(void*, int);
-    void func_0205eaa0(void*, int, void*);
-    void func_0205eabc(void*, void*, int);
+    void func_0205fd8c(void*, int, void*);
+    void func_0205fda8(void*, void*, int);
 
     void func_020656e4(TextManager*, int);
 
@@ -1025,7 +1043,7 @@ void TextManager::SetModeOverworldMessage()
 {
     mojiArg1_1860_ = 12;
     mojiArg2_1864_ = 16;
-    ConfigureMainTextBox(2, 146, 252, 74);
+    ConfigureMainTextBox(12, 144, 256, 48);
     unknown_19b2_ = false;
     showWindow_19b1_ = false;
     effects_195b_ |= 2;
@@ -1145,7 +1163,7 @@ void TextManager::Initialize()
     unknown_19cb_ = 0;
     unknown_19cc_ = 0;
     unknown_19ce_ = 0;
-    func_020bc078(data_02107740.unk_20);
+    func_020bc078(data_02107740.unknownSoundData);
     unknown_19d0_ = 0;
     unknown_19da_ = -1;
     fontIndex_19dc_ = 1;
@@ -1159,6 +1177,28 @@ void TextBox::Reset()
     unknown_c = 0;
     scaleX = scaleY = 0;
     color = 0x7fff;
+}
+
+void TextManager::RecordWaitTimeValue(int value, int slot)
+{
+    if (slot == -1)
+    {
+        // bug: writes to index -1 each time?!
+        for (int i = 0; i < 4; i++)
+            waitTimeLengths_186c_[slot] = value;
+    }
+    else if (slot < 0)
+    {
+        for (int i = 0; i < 4; i++)
+            waitTimeLengths_186c_[i] = value;
+    }
+    else if (slot >= 4)
+    {
+        for (int i = 0; i < 4; i++)
+            waitTimeLengths_186c_[i] = value;
+    }
+    else
+        waitTimeLengths_186c_[slot] = value;
 }
 
 void TextManager::Destroy()
@@ -1443,7 +1483,7 @@ void ClearGlyphTextureVRAM(TextureArena* arena)
     
     unsigned int vramOffset = (unsigned short)arena->GetImageHandle() << 3;
     memset(staging, 0, 0x80 * 96);
-    StageMemoryToVRAM(VRAMSubregion_TextureImage, staging, vramOffset, 0x80 * 96, true, false);
+    StageMemoryToVRAM(VRAMSubregion_TextureImage, staging, vramOffset + 0x80 * 14, 0x80 * 96, true, false);
     FreeVRAMStagingMemory(staging);
 }
 
@@ -1714,7 +1754,7 @@ bool TextManager::TryAdvanceMessage()
         pauseType_9a0_ = 5;
         LoadNextPage();
         if (unknown_19d3_ == 0)
-            func_0205eaa0(&data_EN_02108760, 1, NULL);
+            func_0205fd8c(&data_021086a4, 1, NULL);
         break;
     case 3:
         unknown_19bd_ = 0;
@@ -1757,7 +1797,7 @@ bool TextManager::TryAdvanceMessage()
         else
         {
             if (!unknown_19d3_)
-                func_0205eaa0(&data_EN_02108760, 1, 0);
+                func_0205fd8c(&data_021086a4, 1, 0);
             ResumeTextScroll();
             voiceSoundEffectTimer_912_ = 0;
         }
@@ -1962,7 +2002,7 @@ void TextManager::ConvertBoxModifierTags(const char *in, char *out)
             const char* afterTagEnd = tagEnd + 1;
             if (CaseInsensitiveDoesStringBeginWith(in + 1, data_EN_020f00a3))
             {
-                int timeArg = func_02005a94(in + 6);
+                int timeArg = func_020059b0(in + 6);
                 if (timeArg < 0)
                     timeArg = 0;
                 RecordWaitTimeValue(timeArg);
@@ -1995,7 +2035,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
     bool moreToGo = true;
     while (moreToGo)
     {
-        if (CaseInsensitiveDoesStringBeginWith(in, data_EN_020f00a9))
+        if (CaseInsensitiveDoesStringBeginWith(in, data_020f00c1))
         {
             bool prematureEnd = false;
             int readOffset = 6;
@@ -2007,7 +2047,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
                 tagLength++;
             }
 
-            int rectX = func_02005a94(in + readOffset);
+            int rectX = func_020059b0(in + readOffset);
             while (in[readOffset] != ',')
             {
                 if (in[readOffset] == '>')
@@ -2022,7 +2062,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
                 return in;
 
             readOffset++;
-            int rectY = func_02005a94(in + readOffset);
+            int rectY = func_020059b0(in + readOffset);
             while (in[readOffset] != ',')
             {
                 if (in[readOffset] == '>')
@@ -2037,7 +2077,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
                 return in;
 
             readOffset++;
-            int rectW = func_02005a94(in + readOffset);
+            int rectW = func_020059b0(in + readOffset);
             while (in[readOffset] != ',')
             {
                 if (in[readOffset] == '>')
@@ -2052,7 +2092,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
                 return in;
 
             readOffset++;
-            int rectH = func_02005a94(in + readOffset);
+            int rectH = func_020059b0(in + readOffset);
 
             if (rectX < 0)
                 rectX = 0;
@@ -2073,17 +2113,33 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
             ConfigureMainTextBox(rectX, rectY, rectW, rectH);
             in += tagLength + 1;
         }
-        else if (CaseInsensitiveDoesStringBeginWith(in, data_EN_020f00b0))
+        else if (CaseInsensitiveDoesStringBeginWith(in, data_020f00c8))
         {
             showWindow_19b1_ = false;
             in += 5;
         }
-        else if (CaseInsensitiveDoesStringBeginWith(in, data_EN_020f00b6))
+        else if (CaseInsensitiveDoesStringBeginWith(in, data_020f00ce))
         {
             cenTag_19b8_ = true;
             in += 5;
         }
-        else if (CaseInsensitiveDoesStringBeginWith(in, data_EN_020f00bc))
+        else if (CaseInsensitiveDoesStringBeginWith(in, data_020f00d4))
+        {
+            int readOffset = 6;
+            int tagLength = 6;
+            int gyouArg = func_020059b0(in + readOffset);
+            while (in[tagLength] != '>')
+            {
+                if (in[tagLength] == 0)
+                    return in + tagLength;
+                tagLength++;
+            }
+            if (gyouArg < 1)
+                gyouArg = 1;
+            gyouParameter_9a4_ = gyouArg;
+            in += tagLength + 1;
+        }
+        else if (CaseInsensitiveDoesStringBeginWith(in, data_020f00db))
         {
             int readOffset = 6;
             int tagLength = 6;
@@ -2093,7 +2149,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
                     return in + tagLength;
                 tagLength++;
             }
-            int mojiArg1 = func_02005a94(in + readOffset);
+            int mojiArg1 = func_020059b0(in + readOffset);
             if (mojiArg1 <= 0)
                 mojiArg1 = 12;
             while (in[readOffset] != ',')
@@ -2106,14 +2162,89 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
                 readOffset++;
             }
             readOffset++;
-            int mojiArg2 = func_02005a94(in + readOffset);
+            int mojiArg2 = func_020059b0(in + readOffset);
             if (mojiArg2 <= 0)
                 mojiArg2 = 16;
             mojiArg1_1860_ = mojiArg1;
             mojiArg2_1864_ = mojiArg2;
             in += tagLength + 1;
         }
-        else if (CaseInsensitiveDoesStringBeginWith(in, data_EN_020f00c3))
+        else if (CaseInsensitiveDoesStringBeginWith(in, data_020f00e2))
+        {
+            int readOffset = 7;
+            int tagLength = 7;
+            while (in[tagLength] != '>')
+            {
+                if (in[tagLength] == 0)
+                    return in + tagLength;
+                tagLength++;
+            }
+
+            bool prematureEnd = false;
+            char colorName[3] = {0};
+            char colorNameIdx = 0;
+            memcpy(colorName, in + readOffset, 2);
+            for (; data_020efe58[colorNameIdx][0] != 0; colorNameIdx++)
+            {
+                if (memcmp(colorName, data_020efe58[colorNameIdx], 2) == 0)
+                {
+                    color_187c_ = data_020e842a[colorNameIdx];
+                    in += tagLength + 1;
+                    prematureEnd = true;
+                    break;
+                }
+            }
+            if (prematureEnd)
+                continue;
+
+            int red = func_020059b0(in + readOffset);
+            if (red < 0)
+                red = 255;
+            if (red > 255)
+                red = 255;
+            while (in[readOffset] != ',')
+            {
+                if (in[readOffset] == '>')
+                {
+                    in += readOffset + 1;
+                    prematureEnd = true;
+                    break;
+                }
+                readOffset++;
+            }
+            if (prematureEnd)
+                continue;
+            readOffset++;
+
+            int green = func_020059b0(in + readOffset);
+            if (green < 0)
+                green = 255;
+            if (green > 255)
+                green = 255;
+            while (in[readOffset] != ',')
+            {
+                if (in[readOffset] == '>')
+                {
+                    in += readOffset + 1;
+                    prematureEnd = true;
+                    break;
+                }
+                readOffset++;
+            }
+            if (prematureEnd)
+                continue;
+            readOffset++;
+
+            int blue = func_020059b0(in + readOffset);
+            if (blue < 0)
+                blue = 255;
+            if (blue > 255)
+                blue = 255;
+
+            color_187c_ = (red >> 3) | ((green >> 3) << 5) | ((blue >> 3) << 10);
+            in += tagLength + 1;
+        }
+        else if (CaseInsensitiveDoesStringBeginWith(in, data_020f00ea))
         {
             skipTag_19bb_ = false;
             in += 6;
@@ -2145,10 +2276,10 @@ void TextManager::ClearUIElement(UIElement* element)
     element->borderPalette_c2_ = 0;
     element->textXOffset_b0_ = 0;
     element->textYOffset_b2_ = 0;
-    element->unknown_b4_ = 8;
-    element->lineSpacing_b6_ = 8;
-    element->unknown_b8_ = 8;
-    element->overrideLineSpacing_ba_ = 8;
+    element->unknown_b4_ = 12;
+    element->lineSpacing_b6_ = 12;
+    element->unknown_b8_ = 12;
+    element->overrideLineSpacing_ba_ = 12;
 }
 
 static void ReloadBGLayers()
@@ -2177,9 +2308,9 @@ static void ReloadBGLayers()
         for (unsigned char i = 0; i < 6; i++)
             StageMemoryToVRAM(VRAMSubregion_MainBG3Character, stagingSpace, 0x1000 * i, 0x1000, true, false);
         
-        const void* windowBackgroundData = data_02107740.windowBorderTiles + 0x280;
+        const void* windowBackgroundData = data_02107740.windowBorderTiles + 0x3c0;
         if (windowBackgroundData != NULL)
-            StageMemoryToVRAM(VRAMSubregion_MainBG2Character, windowBackgroundData, 0x20, 0x900, true, false);
+            StageMemoryToVRAM(VRAMSubregion_MainBG2Character, windowBackgroundData, 0x20, 0x280, true, false);
     }
 
     if (stagingSpace != NULL)
@@ -2312,7 +2443,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
         unknown_19cf_ = 1;
         voiceVolumeLookup_194a_[0] = voiceVolumeLookup_194a_[1] =
             voiceVolumeLookup_194a_[2] = voiceVolumeLookup_194a_[3] = 127;
-        func_0205e944(data_EN_02108760, 127);
+        func_0205e944(data_021086a4, 127);
         memset(substruct_2cc_, 0, sizeof(substruct_2cc_));
         memset(fullMessage_48_, 0, 0x960);
         memset(glyphIndexList_4c_, 0, 0x280);
@@ -2437,13 +2568,13 @@ void TextManager::PlayVoiceSoundEffect()
     switch (speakerVoiceType_99c_)
     {
     case 0: // default / neutral pitch
-        func_0205eaa0(data_EN_02108760, 10, data_02107740.unk_20);
+        func_0205fd8c(data_021086a4, 10, data_02107740.unknownSoundData);
         break;
     case 1: // male
-        func_0205eaa0(data_EN_02108760, 12, data_02107740.unk_20);
+        func_0205fd8c(data_021086a4, 12, data_02107740.unknownSoundData);
         break; 
     case 2: // female
-        func_0205eaa0(data_EN_02108760, 11, data_02107740.unk_20);
+        func_0205fd8c(data_021086a4, 11, data_02107740.unknownSoundData);
         break;
     }
     voicePlaybackState_19b3_ = 1;
@@ -2453,7 +2584,7 @@ void TextManager::StopVoiceSoundEffect()
 {
     if (voicePlaybackState_19b3_ == 0 || unknown_19b2_ == 0)
         return;
-    func_0205eabc(data_EN_02108760, data_02107740.unk_20, 0);
+    func_0205fda8(data_021086a4, data_02107740.unknownSoundData, 0);
     voicePlaybackState_19b3_ = 0;
 }
 
@@ -2502,80 +2633,50 @@ int TextManager::GetChosenAnswer() const
     return chosenAnswer_954_;
 }
 
-void TextManager::RecordWaitTimeValue(int value, int slot)
+void Blit1BitBitmapTo4BitPixelBuffer(short x, short y, unsigned char color,
+    const void* argsrc, short srcWidth, short srcHeight,
+    void* argdst, short dstWidth, short dstHeight)
 {
-    if (slot == -1)
-    {
-        // bug: writes to index -1 each time?!
-        for (int i = 0; i < 4; i++)
-            waitTimeLengths_186c_[slot] = value;
-    }
-    else if (slot < 0)
-    {
-        for (int i = 0; i < 4; i++)
-            waitTimeLengths_186c_[i] = value;
-    }
-    else if (slot >= 4)
-    {
-        for (int i = 0; i < 4; i++)
-            waitTimeLengths_186c_[i] = value;
-    }
-    else
-        waitTimeLengths_186c_[slot] = value;
-}
-
-void BlitGlyphTo4BitPixelBuffer(int x, int y, const FontIndexFile::Glyph* glyph, unsigned char* dstBuffer,
-    int bufferW, int bufferH, unsigned char color, unsigned char fontIndex)
-{
-    if (glyph == NULL || dstBuffer == NULL)
+    if (argsrc == NULL || argdst == NULL)
         return;
-    int sourceOffsetBit = glyph->dataOffset;
-    const FontDataFile* fontData = data_02107740.pFontDataFiles[fontIndex];
-    unsigned char colorMaskHigh = color << 4;
-    unsigned char colorMaskLow = color & 0x0f;
-    int scanlineStride = fontData->bitsPerScanline >> 3;
-    char initialBitShift = 7 - (sourceOffsetBit & 7);
-    int dstBufferStride = bufferW >> 1;
-    for (int srcY = 0; srcY < 12; srcY++)
-    {
-        char bitShift = initialBitShift;
-        const unsigned char* readPtr = fontData->ptr_c + (scanlineStride * srcY) + (sourceOffsetBit >> 3);
-        int dstY = y + srcY;
-        int dstBufferYOffset = dstBufferStride * dstY;
-        if (dstY < 0 || bufferH <= dstY)
-            continue;
+    const unsigned char* src = (const unsigned char*)argsrc;
+    unsigned char* dst = (unsigned char*)argdst;
 
-        for (int srcX = 0; srcX < glyph->width; srcX++)
+    unsigned char colorMaskHigh = color << 4;
+    unsigned char colorMaskLow = color;
+
+    // force rounding up
+    short dstStride = (dstWidth & 1) + (dstWidth >> 1);
+    unsigned char bitShift = 0;
+
+    unsigned char* dstScanline = dst + dstStride * y;
+    for (short srcY = 0; srcY < srcHeight; srcY++, dstScanline += dstStride)
+    {
+        for (short srcX = 0; srcX < srcWidth; srcX++)
         {
-            int dstX = x + srcX;
-            if (dstX < 0 || bufferW <= dstX)
-                continue;
-            if (*readPtr & (1 << bitShift))
+            if (*src & (1 << bitShift))
             {
+                short dstX = x + srcX;
                 if (dstX & 1)
                 {
-                    *(dstBuffer + dstBufferYOffset + (dstX >> 1)) &= 0x0f;
-                    *(dstBuffer + dstBufferYOffset + (dstX >> 1)) |= colorMaskHigh;
+                    dstScanline[dstX >> 1] &= 0x0f;
+                    dstScanline[dstX >> 1] |= colorMaskHigh;
                 }
                 else
                 {
-                    *(dstBuffer + dstBufferYOffset + (dstX >> 1)) &= 0xf0;
-                    *(dstBuffer + dstBufferYOffset + (dstX >> 1)) |= colorMaskLow;
+                    dstScanline[dstX >> 1] &= 0xf0;
+                    dstScanline[dstX >> 1] |= colorMaskLow;
                 }
             }
-            bitShift--;
-            if (bitShift < 0)
+            bitShift++;
+            if (bitShift >= 8)
             {
-                bitShift = 7;
-                readPtr++;
+                bitShift = 0;
+                src++;
             }
         }
     }
 }
-
-void Blit1BitBitmapTo4BitPixelBuffer(short x, short y, unsigned char color,
-    const void* src, short srcWidth, short srcHeight,
-    void* dst, short dstWidth, short dstHeight);
 
 static inline bool IsIconCharacter(const char* text)
 {
