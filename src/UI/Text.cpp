@@ -159,9 +159,9 @@ void RenderGlyph::Reset()
     drawY = 0;
     drawZ = 0;
     indexGlyph = NULL;
-    unk_16_low = 0;
-    unk_16_1 = 0;
-    unk_16_2 = 0;
+    vramUploadPending = false;
+    hasShadow = false;
+    hasOutline = false;
     fontIndex = 0;
     indexInFontFile = 0;
 }
@@ -191,9 +191,9 @@ void RenderGlyph::Populate(unsigned char fontFileIndex, const FontIndexFile::Gly
     bitAllocationIndex = bitAllocIndex;
     textureData = pixels;
     textureVRAMOffset = textureVRAMOff;
-    unk_16_low = true;
-    unk_16_1 = false;
-    unk_16_2 = false;
+    vramUploadPending = true;
+    hasShadow = false;
+    hasOutline = false;
     fontIndex = fontIdx;
 }
 
@@ -201,16 +201,16 @@ void RenderGlyph::UploadToVRAM()
 {
     if (bitAllocationIndex < 0)
         return;
-    if (unk_16_low && textureData != NULL)
+    if (vramUploadPending && textureData != NULL)
     {
         StageMemoryToVRAM(VRAMSubregion_TextureImage, textureData, textureVRAMOffset, 0x80, true, true);
-        unk_16_low = false;
+        vramUploadPending = false;
     }
 }
 
 void RenderGlyph::Draw(int color, void *unknown, int alpha)
 {
-    if (bitAllocationIndex < 0 || unk_16_low || alpha == 0)
+    if (bitAllocationIndex < 0 || vramUploadPending || alpha == 0)
         return;
 
     GXFIFO_MATRIX_PUSH = 0;
@@ -1516,10 +1516,10 @@ void TextManager::RefreshGraphics(bool arg)
             if (glyphRefcounts_17b8_[i] == 0)
                 continue;
             rglyph = &glyphs_[i];
-            if (!rglyph->unk_16_low)
+            if (!rglyph->vramUploadPending)
                 continue;
             if (unknown_19cc_ != 0 || unknown_19ce_)
-                rglyph->unk_16_low = false;
+                rglyph->vramUploadPending = false;
             else
             {
                 textureArena_1e28_->Restore();
@@ -2500,21 +2500,21 @@ int TextManager::LoadNewGlyph(unsigned char glyphIndex, const FontIndexFile::Gly
         {
             GlyphPixelBuffer* chosenPixelBuffer = pixelBufferArray + vramSlot;
             RenderGlyph* targetRenderGlyph = renderGlyphs + i;
-            bool b1 = false;
-            bool b2 = false;
+            bool shadow = false;
+            bool outline = false;
             if (unknown_19cc_ == 0)
             {
                 memset(chosenPixelBuffer, 0, sizeof(GlyphPixelBuffer));
                 if (effects_195b_ & 0x80)
                 {
-                    b2 = true;
+                    outline = true;
                     for (unsigned char j = 0; j < 5; j++)
                         BlitGlyphTo4BitPixelBuffer(data_020e7aa6[j], data_020e7ab0[j],
                             glyph, chosenPixelBuffer->pixels, 16, 16, data_020e7a8c[j], fontIndex);
                 }
                 else if (effects_195b_ & 2)
                 {
-                    b1 = true;
+                    shadow = true;
                     BlitGlyphTo4BitPixelBuffer(2, 2, glyph, chosenPixelBuffer->pixels, 16, 16, 1, fontIndex);
                     BlitGlyphTo4BitPixelBuffer(1, 1, glyph, chosenPixelBuffer->pixels, 16, 16, 15, fontIndex);
                 }
@@ -2525,10 +2525,10 @@ int TextManager::LoadNewGlyph(unsigned char glyphIndex, const FontIndexFile::Gly
             targetRenderGlyph->Populate(glyphIndex, glyph, chosenPixelBuffer->pixels, vramSlot,
                 textureArena_1e28_->GetImageVRAMOffset() + i * 128, fontIndex);
 
-            if (b2)
-                targetRenderGlyph->unk_16_2 = true;
-            if (b1)
-                targetRenderGlyph->unk_16_1 = true;
+            if (outline)
+                targetRenderGlyph->hasOutline = true;
+            if (shadow)
+                targetRenderGlyph->hasShadow = true;
         }
         refcountArray[i] = 1;
         return i;
@@ -2549,12 +2549,12 @@ int TextManager::GetGlyphIndex(const FontIndexFile::Glyph* glyph)
             continue;
         if (effects_195b_ & 0x80)
         {
-            if (rg->unk_16_2)
+            if (rg->hasOutline)
                 return i;
         }
         else if (effects_195b_ & 2)
         {
-            if (rg->unk_16_1)
+            if (rg->hasShadow)
                 return i;
         }
         else

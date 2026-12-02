@@ -22,22 +22,25 @@ struct RenderGlyph
     int bitAllocationIndex;
     int drawX;
     int drawY;
-
 #if defined(usa)
     short drawZ;
-    unsigned char unk_16_low : 1;
-    unsigned char unk_16_1 : 1;
-    unsigned char unk_16_2 : 1;
+#elif defined(jpn)
+    int drawZ;
+#endif
+
+#ifdef jpn
+    char characterBytes[2];
+    unsigned char fontSize;
+#endif
+
+    unsigned char vramUploadPending : 1;
+    unsigned char hasShadow : 1;
+    unsigned char hasOutline : 1;
+
+#if defined(usa)
     unsigned char fontIndex : 1;
     unsigned char indexInFontFile;
     const FontIndexFile::Glyph* indexGlyph;
-#elif defined(jpn)
-    int drawZ;
-    char characterBytes[2];
-    unsigned char fontSize;
-    unsigned char unk_1b_0 : 1;
-    unsigned char unk_1b_1 : 1;
-    unsigned char unk_1b_2 : 1;
 #endif
 
     void Reset();
@@ -505,11 +508,17 @@ public:
     TextBoxGraphics textBoxGraphics_19e0_;
     TextureArena* textureArena_1e28_;
 #elif defined(jpn)
-    char unk_jp_0[0x50];
+    UIElement* mainUIElement_34_; // jpn: 0x0
+    char unk_jp_4[0x4c];
     DialogueOptionManager dialogueOptions_90_; // jpn: 0x50
     char unk_jp_218[4];
     unsigned char substruct_2cc_[4]; // jpn: 0x21c
-    char unk_jp_220[0x7e4 - 0x220];
+    char unk_jp_220[8];
+    OBJSpriteSet* cursorObjects_2d8_; // jpn: 0x228
+    OBJSpriteSet::Metatile* cursorMetatiles_2dc_; // jpn: 0x22c, haven't placed this one yet
+    OBJSpriteSet::List* cursorSpriteList_2e0_; // jpn: 0x230
+    short unknown_2e4_; // jpn: 0x234
+    char unk_jp_236[0x7e4 - 0x236];
     TextBox mainTextBox_914_; // jpn: 0x7e4
     char unk_jp_800[0x884 - 0x800];
     int numGlyphsInUse_9b4_; // jpn: 0x884
@@ -568,7 +577,6 @@ public:
     char maybePartySize_30_;
     char maybeNumAlive_31_;
     char pad_32[2];
-    UIElement* mainUIElement_34_;
     OBJTextUI* objUI_38_;
     int unknown_3c_;
     int unknown_40_;
@@ -602,10 +610,6 @@ public:
     int cursorObjectsLoadHandle_2d0_;
     // has 0x400 bytes allocated to it
     SafeAllocator* cursorObjectsAllocator_2d4_;
-    OBJSpriteSet* cursorObjects_2d8_; // pointer to object of size 0x54, func_0205a444
-    OBJSpriteSet::Metatile* cursorMetatiles_2dc_; // array of size 6
-    OBJSpriteSet::List* cursorSpriteList_2e0_; // pointer to object of size 8, func_0205a234
-    short unknown_2e4_;
     unsigned char unknown_2e6_;
     unsigned char cursorObjectLoadStatus_2e7_;
     int unknown_2e8_;
@@ -626,7 +630,6 @@ public:
     unsigned char valueWidths_902_[16];
     char voiceSoundEffectTimer_912_; // counts up, when >= 4 subtract 4 and play the sound effect
     char unk_913[1];
-    
     TextBox speakerTextBox_930_;
     int unknown_94c_;
     int unknown_950_;
@@ -674,7 +677,6 @@ public:
     char unknown_1958_;
     unsigned char npcReactionSoundTimer_1959_;
     char unknown_195a_;
-    
     unsigned char unknown_195c_;
     // low 2 bits determine which offset among (-2, 0), (0, 0), (0, -3), (0, 0) to apply to speaker name
     unsigned char boxShakeTimer_195d_;
@@ -878,22 +880,27 @@ public:
     // usa: func_02045cac
     void ReleaseAllGlyphs();
 
+    
+#if defined(usa)
     // usa: func_02045d14
     // converts the text into the 16-bit index encoding (written into outWords)
     // and returns the number of words written
-#if defined(usa)
     unsigned short AcquireText16Bit(const char* text, unsigned short* outWords, unsigned char fontIndex);
     int MeasureText16Bit(const unsigned short* words, int numWords, unsigned char fontIndex);
+    // usa: func_02045f3c
+    // args 5 and 6 are unused and probably remnants from jpn version.
+    // In 2D mode only white and green text is supported, and if you repeat
+    // the first character 10 times the function will return early. wtf?
+    void DrawPreprocessedText(const unsigned short* words, int x, int y, unsigned short color,
+        int, int, bool use2D, unsigned char fontIndex, int lineSpacing);
 #elif defined(jpn)
     unsigned short AcquireText16Bit(const char* text, unsigned short* outWords, unsigned char fontSize);
     int MeasureText16Bit(int fontSize, const unsigned short* words, int numWords);
+    void DrawPreprocessedText(const unsigned short* words, int x, int y, unsigned short color,
+        int spacingX, int, bool use2D);
 #endif
 
-    // usa: func_02045f3c
-    // args 5 and 6 are unused, in 2D mode only white and green text is supported,
-    // and if you repeat the first character 10 times the function will return early. wtf?
-    void DrawPreprocessedText(const unsigned short* words, int x, int y, unsigned short color,
-        int, int, bool use2D, unsigned char fontIndex, int lineSpacing);
+   
     
 #if defined(usa)
     // usa: func_020462d0

@@ -184,9 +184,9 @@ void RenderGlyph::Reset()
     drawZ = 0;
     characterBytes[0] = characterBytes[1] = 0;
     fontSize = 12;
-    unk_1b_0 = 0;
-    unk_1b_1 = 0;
-    unk_1b_2 = 0;
+    vramUploadPending = false;
+    hasShadow = false;
+    hasOutline = false;
 }
 
 void RenderGlyph::Reset2()
@@ -199,16 +199,9 @@ void RenderGlyph::Reset2()
     drawZ = 0;
     characterBytes[0] = characterBytes[1] = 0;
     fontSize = 12;
-    unk_1b_0 = 0;
-    unk_1b_1 = 0;
-    unk_1b_2 = 0;
-}
-
-const char* RenderGlyph::GetGlyphTag() const
-{
-    //if (indexGlyph != NULL)
-    //    return indexGlyph->tag;
-    return NULL;
+    vramUploadPending = false;
+    hasShadow = false;
+    hasOutline = false;
 }
 
 void RenderGlyph::Populate(const char* text, const void *pixels,
@@ -223,25 +216,25 @@ void RenderGlyph::Populate(const char* text, const void *pixels,
     textureData = pixels;
     textureVRAMOffset = textureVRAMOff;
     fontSize = argFontSize;
-    unk_1b_0 = true;
-    unk_1b_1 = false;
-    unk_1b_2 = false;
+    vramUploadPending = true;
+    hasShadow = false;
+    hasOutline = false;
 }
 
 void RenderGlyph::UploadToVRAM()
 {
     if (bitAllocationIndex < 0)
         return;
-    if (unk_1b_0 && textureData != NULL)
+    if (vramUploadPending && textureData != NULL)
     {
         StageMemoryToVRAM(VRAMSubregion_TextureImage, textureData, textureVRAMOffset, 0x80, true, true);
-        unk_1b_0 = false;
+        vramUploadPending = false;
     }
 }
 
 void RenderGlyph::Draw(int color, void *unknown, int alpha)
 {
-    if (bitAllocationIndex < 0 || unk_1b_0 || alpha == 0)
+    if (bitAllocationIndex < 0 || vramUploadPending || alpha == 0)
         return;
 
     GXFIFO_MATRIX_PUSH = 0;
@@ -1614,10 +1607,10 @@ void TextManager::RefreshGraphics(bool arg)
             if (glyphRefcounts_17b8_[i] == 0)
                 continue;
             rglyph = &glyphs_[i];
-            if (!rglyph->unk_1b_0)
+            if (!rglyph->vramUploadPending)
                 continue;
             if (unknown_19cc_ != 0 || unknown_19ce_)
-                rglyph->unk_1b_0 = false;
+                rglyph->vramUploadPending = false;
             else
             {
                 textureArena_1e28_->Restore();
@@ -2622,8 +2615,8 @@ int TextManager::LoadNewGlyph(const char* text, int jpnGlyphIndex, unsigned char
             if (bitmap == NULL)
                 return 0;
             RenderGlyph* glyph = &glyphs[i];
-            bool b1 = false; // has shadow
-            bool b2 = false; // has outline
+            bool shadow = false;
+            bool outline = false;
             if (unknown_19cc_ == 0)
             {
                 short fullWidth = halfWidth * 2; // why do this
@@ -2647,7 +2640,7 @@ int TextManager::LoadNewGlyph(const char* text, int jpnGlyphIndex, unsigned char
                     }
                     else
                     {
-                        b2 = true;
+                        outline = true;
                         for (unsigned char i = 0; i < 5; i++)
                         {
                             Blit1BitBitmapTo4BitPixelBuffer(
@@ -2659,7 +2652,7 @@ int TextManager::LoadNewGlyph(const char* text, int jpnGlyphIndex, unsigned char
                 }
                 else if (effects_195b_ & 2)
                 {
-                    b1 = true;
+                    shadow = true;
                     Blit1BitBitmapTo4BitPixelBuffer(
                         1, 1, 1,
                         bitmap, fullWidth, height,
@@ -2678,10 +2671,10 @@ int TextManager::LoadNewGlyph(const char* text, int jpnGlyphIndex, unsigned char
                 }
             }
             glyph->Populate(text, stagingPixelBuffer, vramSlot, i * 0x80 + textureArena_1e28_->GetImageVRAMOffset(), fontSize);
-            if (b2)
-                glyph->unk_1b_2 = true;
-            if (b1)
-                glyph->unk_1b_1 = true;
+            if (outline)
+                glyph->hasOutline = true;
+            if (shadow)
+                glyph->hasShadow = true;
         }
         refcounts[i] = 1;
         return i;
@@ -2702,12 +2695,12 @@ int TextManager::GetGlyphIndex(const char* text, int fontSize)
         {
             if (effects_195b_ & 0x80)
             {
-                if (rg->unk_1b_2)
+                if (rg->hasOutline)
                     return i;
             }
             else if (effects_195b_ & 2)
             {
-                if (rg->unk_1b_1)
+                if (rg->hasShadow)
                     return i;
             }
             else
@@ -2723,8 +2716,10 @@ int TextManager::GetGlyphIndex(const char* text, int fontSize)
 void TextManager::ReleaseAllGlyphs()
 {
     unknown_19b0_ = 1;
-    numGlyphsInUse_9b4_ = 0;
-    for (int i = 0; i < 0x80; i++)
+    // jpn version keeps 14 glyphs around at all times, they seem to be the glyphs for
+    // 0-9, the letter G (gold) and ‚Í, ‚¢ and ‚¦ (used to write yes/no? ‚Í‚¢ / ‚¢‚¢‚¦)
+    numGlyphsInUse_9b4_ = 14;
+    for (int i = 14; i < 0x80; i++)
     {
         glyphs_[i].Reset2();
         glyphRefcounts_17b8_[i] = 0;
@@ -2809,32 +2804,21 @@ unsigned short TextManager::AcquireText16Bit(const char *text, unsigned short *o
     return counter;
 }
 
-void TextManager::DrawPreprocessedText(const unsigned short* words, int x, int y, unsigned short color,
-    int, int, bool use2D, unsigned char fontIndex, int lineSpacing)
+void TextManager::DrawPreprocessedText(const unsigned short* words, int x, int y,
+    unsigned short color, int spacingX, int, bool use2D)
 {
     if (words == NULL || !unknown_19b0_ || words[0] == 0xffff)
         return;
 
-    bool longRepeats = true;
-    unsigned short firstWord = words[0];
-    for (int j = 1; j < 10; j++)
-    {
-        if (firstWord != words[j])
-        {
-            longRepeats = false;
-            break;
-        }
-    }
-
-    if (longRepeats)
+    // it gets even sillier in the original!
+    if (words[0] == 0 && words[0] == words[1] && words[0] == words[2] &&
+        words[0] == words[3] && words[0] == words[4])
         return;
 
     GXFIFO_MATRIX_PUSH = 0;
-    RenderGlyph* glyph;
-    unsigned char lastGlyphIndex = 0xff;
-    unsigned char defaultSpacing = data_020e7a94[fontIndex];
     int wordIdx = 0;
     int currentX = x;
+    int currentY = y;
     unsigned short thisWord = words[0];
     while (thisWord != ControlWord_End)
     {
@@ -2845,41 +2829,81 @@ void TextManager::DrawPreprocessedText(const unsigned short* words, int x, int y
             if (thisWord == ControlWord_LineBreak)
             {
                 currentX = x;
-                y += lineSpacing;
-                lastGlyphIndex = 0xff;
+                y += 17;
+                continue;
+            }
+            if (thisWord == ControlWord_FullSpace)
+            {
+                currentX += spacingX;
+                continue;
+            }
+            if (thisWord == ControlWord_HalfSpace)
+            {
+                currentX += spacingX >> 1;
                 continue;
             }
             if (thisWord == ControlWord_Unknown_ff19)
             {
-                currentX += defaultSpacing + 1;
-                lastGlyphIndex = 0xff;
+                currentX += spacingX;
+                continue;
+            }
+            if (thisWord == ControlWord_X)
+            {
+                currentX = x + words[wordIdx];
+                wordIdx++;
+                continue;
+            }
+            if (thisWord == ControlWord_Y)
+            {
+                currentY = y + words[wordIdx];
+                wordIdx++;
+                continue;
+            }
+            if (thisWord == ControlWord_XY)
+            {
+                currentX = x + words[wordIdx++];
+                currentY = y + words[wordIdx++];
+                continue;
+            }
+            if (thisWord == ControlWord_W)
+            {
+                currentX += words[wordIdx];
+                wordIdx++;
+                continue;
+            }
+            if (thisWord == ControlWord_H)
+            {
+                currentY += words[wordIdx];
+                wordIdx++;
+                continue;
+            }
+            if (thisWord == ControlWord_WH)
+            {
+                currentX += words[wordIdx++];
+                currentY += words[wordIdx++];
                 continue;
             }
             break;
         }
         if (thisWord >= 0x80)
             break;
-        glyph = &glyphs_[thisWord];
+        RenderGlyph* glyph = &glyphs_[thisWord];
         if (glyph->bitAllocationIndex < 0)
             break;
-        unsigned char thisGlyphIndex = 0; //glyph->indexInFontFile;
-        currentX += GetFontGlyphKerning(lastGlyphIndex, thisGlyphIndex, fontIndex);
-        lastGlyphIndex = thisGlyphIndex;
         glyph->drawX = currentX;
-        glyph->drawY = y;
+        glyph->drawY = currentY;
         glyph->drawZ = 0;
         if (use2D)
         {
             unsigned char paletteIndex = 15;
             if (color != 0x7fff)
                 paletteIndex = 5;
-            RenderGlyph2D(mainUIElement_34_, glyph, currentX, y, paletteIndex);
+            RenderGlyph2D(mainUIElement_34_, glyph, currentX, currentY, paletteIndex);
         }
         else
             glyph->Draw(color, NULL, 31);
 
-        //if (glyph->indexGlyph != NULL)
-        //    currentX += glyph->indexGlyph->width + 1;
+        currentX += spacingX;
     }
     GXFIFO_MATRIX_POP = 1;
 }

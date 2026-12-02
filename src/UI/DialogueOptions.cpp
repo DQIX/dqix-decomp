@@ -119,8 +119,13 @@ void DialogueOptionManager::Draw(bool use2D)
         if (i == highlight && highlight == selected)
             textColor = 0xf0a; // green
         
+#if defined(usa)
         mgr->DrawPreprocessedText(textWords_120_ + optionOffsets_220_[i],
             drawX, drawY, textColor, 12, 20, use2D, 1, 17);
+#elif defined(jpn)
+        mgr->DrawPreprocessedText(textWords_120_ + optionOffsets_220_[i],
+            drawX, drawY, textColor, 12, 20, use2D);
+#endif
         drawY += verticalSpacing_d8_;
     }
 
