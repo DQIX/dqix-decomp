@@ -627,8 +627,8 @@ void OBJTextUI::DrawTextBoxBorder()
     unsigned char width = graphics_->width;
     unsigned char height = graphics_->height;
 
-    const void* topTile = GetWindowBorderTile(1);
-    const void* bottomTile = GetWindowBorderTile(6);
+    const void* topTile = GetWindataTile(WindataTile_WindowBorder_Top);
+    const void* bottomTile = GetWindataTile(WindataTile_WindowBorder_Bottom);
     if (topTile != NULL && bottomTile != NULL)
     {
         int numTiles = (width - 9) >> 3;
@@ -639,8 +639,8 @@ void OBJTextUI::DrawTextBoxBorder()
         }
     }
 
-    const void* leftTile = GetWindowBorderTile(3);
-    const void* rightTile = GetWindowBorderTile(4);
+    const void* leftTile = GetWindataTile(WindataTile_WindowBorder_Left);
+    const void* rightTile = GetWindataTile(WindataTile_WindowBorder_Right);
     if (leftTile != NULL && rightTile != NULL)
     {
         int numTiles = (height - 9) >> 3;
@@ -656,7 +656,7 @@ void OBJTextUI::DrawTextBoxBorder()
 
     for (int i = 0; i < 4; i++)
     {
-        const void* cornerTile = GetWindowBorderTile(data_020ee94c[i]);
+        const void* cornerTile = GetWindataTile(data_020ee94c[i]);
         if (cornerTile != NULL)
             blitter->BlitTile(cornerTile, cornerX[i], cornerY[i], 8, 15);
     }

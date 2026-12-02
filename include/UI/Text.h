@@ -229,13 +229,57 @@ namespace StringBuilders
     int AddCenteredText(char* buffer, const char* text, int containerWidth, int fontIndex);
 }
 
+enum eWindataTile
+{
+    /* usa: 0x00, jpn: 0x00 */ WindataTile_WindowBorder_TopLeft = 0,
+    /* usa: 0x01, jpn: 0x01 */ WindataTile_WindowBorder_Top,
+    /* usa: 0x02, jpn: 0x02 */ WindataTile_WindowBorder_TopRight,
+    /* usa: 0x03, jpn: 0x03 */ WindataTile_WindowBorder_Left,
+    /* usa: 0x04, jpn: 0x04 */ WindataTile_WindowBorder_Right,
+    /* usa: 0x05, jpn: 0x05 */ WindataTile_WindowBorder_BottomLeft,
+    /* usa: 0x06, jpn: 0x06 */ WindataTile_WindowBorder_Bottom,
+    /* usa: 0x07, jpn: 0x07 */ WindataTile_WindowBorder_BottomRight,
+    /* usa: 0x08, jpn: 0x08 */ WindataTile_WindowBorder_TopLeft_LeftAligned,
+    /* usa: 0x09, jpn: 0x09 */ WindataTile_WindowBorder_TopRight_RightAligned,
+    /* usa: 0x0a, jpn: 0x0a */ WindataTile_WindowBorder_BottomLeft_LeftAligned,
+    /* usa: 0x0b, jpn: 0x0b */ WindataTile_WindowBorder_BottomRight_RightAligned,
+    /* usa: 0x0c, jpn: 0x0c */ WindataTile_WindowBorder_TopLeft_TopAligned,
+    /* usa: 0x0d, jpn: 0x0d */ WindataTile_WindowBorder_TopRight_TopAligned,
+    /* usa: 0x0e, jpn: 0x0e */ WindataTile_WindowBorder_BottomLeft_BottomAligned,
+    /* usa: 0x0f, jpn: 0x0f */ WindataTile_WindowBorder_BottomRight_BottomAligned,
+    /* usa: 0x10, jpn: 0x10 */ WindataTile_GrayCursor_TopLeft,
+    /* usa: 0x11, jpn: 0x11 */ WindataTile_GrayCursor_TopRight,
+    /* usa: 0x12, jpn: 0x12 */ WindataTile_GrayCursor_BottomLeft,
+    /* usa: 0x13, jpn: 0x13 */ WindataTile_GrayCursor_BottomRight,
+#ifdef jpn
+    /* usa: ----, jpn: 0x14 */ WindataTile_Digit_0,
+    /* usa: ----, jpn: 0x15 */ WindataTile_Digit_1,
+    /* usa: ----, jpn: 0x16 */ WindataTile_Digit_2,
+    /* usa: ----, jpn: 0x17 */ WindataTile_Digit_3,
+    /* usa: ----, jpn: 0x18 */ WindataTile_Digit_4,
+    /* usa: ----, jpn: 0x19 */ WindataTile_Digit_5,
+    /* usa: ----, jpn: 0x1a */ WindataTile_Digit_6,
+    /* usa: ----, jpn: 0x1b */ WindataTile_Digit_7,
+    /* usa: ----, jpn: 0x1c */ WindataTile_Digit_8,
+    /* usa: ----, jpn: 0x1d */ WindataTile_Digit_9,
+#endif
+    /* usa: 0x14, jpn: 0x1e */WindataTile_WindowBackground,
+    /* usa: 0x15, jpn: 0x1f */WindataTile_WindowBackground_TopLeft,
+    /* usa: 0x16, jpn: 0x20 */WindataTile_WindowBackground_TopRight,
+    /* usa: 0x17, jpn: 0x21 */WindataTile_WindowBackground_BottomLeft,
+    /* usa: 0x18, jpn: 0x22 */WindataTile_WindowBackground_BottomRight,
+
+    // other background tiles, then in intl version icons (8 x 16) for vocations
+};
+
 // usa: func_02041fe8
 int MeasureTextWidth(const char* text, int fontType);
 // usa: func_02042190
 // converts size 12 to 1 (fd_me.bin), all others to 0 (fd_s7.bin)
 unsigned char GetFontIDBySize(int size);
 // usa: func_020421b0
-const unsigned char* GetWindowBorderTile(int id);
+// use enum values of eWindataTile here!
+const unsigned char* GetWindataTile(int tile);
 // usa: func_020421c4
 void InitializeText(SafeAllocator* alloc);
 // usa: func_020424ac

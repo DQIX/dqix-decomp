@@ -339,18 +339,18 @@ void TextManager::RenderGlyph2D(UIElement *renderer, RenderGlyph *glyph, short x
         for (unsigned char i = 0; i < 4; i++)
         {
             renderer->RenderText(x + data_020e7e4c[i], y + data_020e7e44[i], str,
-                10, 1, &outX, &outY, fontIndex_19dc_);
+                10, 1, &outX, &outY);
         }
-        renderer->RenderText(x + 1, y + 1, str, 10, colorIndex, &outX, &outY, fontIndex_19dc_);
+        renderer->RenderText(x + 1, y + 1, str, 10, colorIndex, &outX, &outY);
     } else if (effects & 2)
     {
         int shadowX = x + 1, shadowY = y + 1;
         int mainX = x, mainY = y;
-        renderer->RenderText(shadowX, shadowY, str, 10, 1, &outX, &outY, fontIndex_19dc_);
-        renderer->RenderText(mainX, mainY, str, 10, colorIndex, &outX, &outY, fontIndex_19dc_);
+        renderer->RenderText(shadowX, shadowY, str, 10, 1, &outX, &outY);
+        renderer->RenderText(mainX, mainY, str, 10, colorIndex, &outX, &outY);
     } else
     {
-        renderer->RenderText(x, y, str, 10, colorIndex, &outX, &outY, fontIndex_19dc_);
+        renderer->RenderText(x, y, str, 10, colorIndex, &outX, &outY);
     }
 }
 

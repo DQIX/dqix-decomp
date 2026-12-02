@@ -516,7 +516,7 @@ TextManager* TextManager::GetInstance()
     return data_02107740.manager;
 }
 
-const unsigned char* GetWindowBorderTile(int id)
+const unsigned char* GetWindataTile(int id)
 {
     return data_02107740.windowBorderTiles + (id * 32);
 }

@@ -6,6 +6,25 @@
 #include "NitroSDK/LoadToVRAM.h"
 #include <asmhacks.h>
 
+#if defined(jpn)
+#define func_02005a94 func_020059b0
+#define func_020d2ff0 func_020d4a54
+
+#define data_020f0248 data_020f0270
+#define data_020f024e data_020f0276
+#define data_020f0251 data_020f0279
+#define data_020f0254 data_020f027c
+#define data_020f0258 data_020f0280
+#define data_020f025b data_020f0283
+#define data_020f025e data_020f0286
+
+#define data_020f028c data_020f02b4
+
+#define data_020f02f5 data_020f0315
+#define data_020f0303 data_020f0330
+#define data_020f0306 data_020f0333
+#endif
+
 extern "C"
 {
     // probably atoi
@@ -56,8 +75,16 @@ extern char data_020f02e7[]; // "XR="
 extern char data_020f02eb[]; // "</XR>"
 extern char data_020f02f1[]; // "/XR"
 extern char data_020f02f5[]; // "%%0%dd"
+
+#if defined(usa)
 extern char data_020f02fc[]; // "+%d"
 extern char data_020f0300[]; // "%d"
+#elif defined(jpn)
+extern char data_020f031c[];
+extern char data_020f0327[];
+extern char data_020f0336[];
+#endif
+
 extern char data_020f0303[]; // bytes 0x81 0xa9 \0, Shift-JIS for left arrow
 extern char data_020f0306[]; // bytes 0x81 0xa8 \0, Shift-JIS for right arrow
 
@@ -116,7 +143,9 @@ void UIElement::Reset()
     pageNumber_d9_ = 0;
     numPages_da_ = 0;
     pageNumberDirty_d8_1_ = true;
+#if defined(usa)
     useBG_d8_2_ = false;
+#endif
 
     memset(backgroundMargins_db_, 0, sizeof(backgroundMargins_db_));
 }
@@ -169,7 +198,9 @@ void UIElement::UseDefaultSettings()
     flags_c5_ &= ~RendererFlags_08;
     pageNumbersEnabled_d8_0_ = false;
     pageNumberDirty_d8_1_ = false;
+#if defined(usa)
     useBG_d8_2_ = false;
+#endif
     unknown_c4_ = 0xff;
     flags_c5_ = 0;
     memset(backgroundMargins_db_, 0, sizeof(backgroundMargins_db_));
@@ -395,6 +426,10 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
     short previousX;
     
     short lineSpacing = lineSpacing_b6_;
+#ifdef jpn // hack so that it still compiles
+    bool useBG_d8_2_ = true;
+#endif
+
     if (useBG_d8_2_)
         memcpy(pixelBuffer_8_, (char*)GetSubBG2CharacterBase() + vramOffset_a0_, bufferSize_a4_);
     else
@@ -748,6 +783,7 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
             thisGlyphIndex = nextGlyph;
             FontIndexFile::Glyph* glyph = GetFontGlyphByIndex(nextGlyph, font);
             currentX += GetFontGlyphKerning(lastGlyphIndex, thisGlyphIndex, font);
+#ifdef usa
             BlitGlyph(glyph, currentX, currentY, colorLow, font);
             lastGlyphIndex = thisGlyphIndex;
             xAdvance = glyph->width + 1;
@@ -758,6 +794,7 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
             if (ch0 != ' ')
                 BlitGlyph(GetFontGlyphByIndex(0, font), currentX, currentY, colorLow, font);
             readCursor += 1;
+#endif
         }
         currentX += xAdvance;
     }
@@ -795,6 +832,7 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
         *pixelWriteCursor = 0;
 }
 
+#if defined(usa)
 void UIElement::BlitGlyph(const FontIndexFile::Glyph* glyph, short x, short y, unsigned char color, unsigned char font)
 {
     if (glyph == NULL)
@@ -813,6 +851,19 @@ void UIElement::BlitGlyph(const FontIndexFile::Glyph* glyph, short x, short y, u
     blitter.SetRegions(&region, 1);
     blitter.BlitGlyph(glyph, x, y, color, font);
 }
+#elif defined(jpn)
+void UIElement::BlitGlyph(const void* glyph, short x, short y, int fontSize,
+    unsigned char bitmaskHigh, unsigned char bitmaskLow)
+{
+    if (glyph == NULL)
+        return;
+    JPNFont* font = GetJPNFont(fontSize);
+    if (font == NULL)
+        return;
+    unsigned int halfWidth = font->glyphWidth >> 1;
+    BlitBitmap1Bit(glyph, x, y, halfWidth * 2, font->glyphHeight, bitmaskHigh, bitmaskLow);
+}
+#endif
 
 void UIElement::BlitBitmap1Bit(const void* src, short left, short top,
     short width, short height, unsigned char bitmaskHigh, unsigned char bitmaskLow)
@@ -1215,28 +1266,28 @@ void UIElement::RoundCorners()
     if (TestCornerOverlapAlignment(1) == 0)
     {
         FillRectangle2(0, 0, 0, 8, 8);
-        const unsigned char* tile = GetWindowBorderTile(0x15);
+        const unsigned char* tile = GetWindataTile(WindataTile_WindowBackground_TopLeft);
         if (tile != NULL)
             BlitBitmap4Bit(tile, 0, 0, 8, 8, 0xf0, 0xf);
     }
     if (TestCornerOverlapAlignment(2) == 0)
     {
         FillRectangle2(0, (numTilesX_a8_ - 1) * 8, 0, numTilesX_a8_ * 8, 8);
-        const unsigned char* tile = GetWindowBorderTile(0x16);
+        const unsigned char* tile = GetWindataTile(WindataTile_WindowBackground_TopRight);
         if (tile != NULL)
             BlitBitmap4Bit(tile, (numTilesX_a8_ - 1) * 8, 0, 8, 8, 0xf0, 0xf);
     }
     if (TestCornerOverlapAlignment(4) == 0)
     {
         FillRectangle2(0, 0, (numTilesY_aa_ - 1) * 8, 8, numTilesY_aa_ * 8);
-        const unsigned char* tile = GetWindowBorderTile(0x18);
+        const unsigned char* tile = GetWindataTile(WindataTile_WindowBackground_BottomRight);
         if (tile != NULL)
             BlitBitmap4Bit(tile, 0, (numTilesY_aa_ - 1) * 8, 8, 8, 0xf0, 0xf);
     }
     if (TestCornerOverlapAlignment(8) == 0)
     {
         FillRectangle2(0, (numTilesX_a8_ - 1) * 8, (numTilesY_aa_ - 1) * 8, numTilesX_a8_ * 8, numTilesY_aa_ * 8);
-        const unsigned char* tile = GetWindowBorderTile(0x17);
+        const unsigned char* tile = GetWindataTile(WindataTile_WindowBackground_BottomLeft);
         if (tile != NULL)
             BlitBitmap4Bit(tile, (numTilesX_a8_ - 1) * 8, (numTilesY_aa_ - 1) * 8, 8, 8, 0xf0, 0xf);
     }
@@ -1261,17 +1312,17 @@ void UIElement::DrawRoundedRectangleBorder(short, short, short w, short h, const
 
     // top left corner
     int alignmentType = TestCornerOverlapAlignment(1);
-    int cornerTileIndex = 0;
+    eWindataTile cornerTileIndex = WindataTile_WindowBorder_TopLeft;
     if (alignmentType == 1) // top-left corner aligned to left edge
-        cornerTileIndex = 8;
+        cornerTileIndex = WindataTile_WindowBorder_TopLeft_LeftAligned;
     else if (alignmentType == 2) // top-left corner aligned to top edge
-        cornerTileIndex = 12;
-    const unsigned char* cornerTile = GetWindowBorderTile(cornerTileIndex);
+        cornerTileIndex = WindataTile_WindowBorder_TopLeft_TopAligned;
+    const unsigned char* cornerTile = GetWindataTile(cornerTileIndex);
     if (cornerTile != NULL)
         BlitBitmap4Bit(cornerTile, left, top, 8, 8, 0xf0, 0x0f);
     
     // top edge
-    const unsigned char* topEdgeTile = GetWindowBorderTile(1);
+    const unsigned char* topEdgeTile = GetWindataTile(WindataTile_WindowBorder_Top);
     if (topEdgeTile != NULL)
     {
         for (short i = 1; i < numTilesX_a8_ - 1; i++)
@@ -1281,17 +1332,17 @@ void UIElement::DrawRoundedRectangleBorder(short, short, short w, short h, const
     // top right corner
     short numTilesX = numTilesX_a8_;
     alignmentType = TestCornerOverlapAlignment(2);
-    cornerTileIndex = 2;
+    cornerTileIndex = WindataTile_WindowBorder_TopRight;
     if (alignmentType == 3) // top-right corner aligned to right edge
-        cornerTileIndex = 9;
+        cornerTileIndex = WindataTile_WindowBorder_TopRight_RightAligned;
     else if (alignmentType == 2) // top-right corner aligned to top edge
-        cornerTileIndex = 13;
-    cornerTile = GetWindowBorderTile(cornerTileIndex);
+        cornerTileIndex = WindataTile_WindowBorder_TopRight_TopAligned;
+    cornerTile = GetWindataTile(cornerTileIndex);
     if (cornerTile != NULL)
         BlitBitmap4Bit(cornerTile, TileToPixel(numTilesX - 1) - right, top, 8, 8, 0xf0, 0x0f);
     
     // left edge
-    cornerTile = GetWindowBorderTile(3);
+    cornerTile = GetWindataTile(WindataTile_WindowBorder_Left);
     if (cornerTile != NULL)
     {
         for (short i = 1; i < numTilesY_aa_ - 1; i++)
@@ -1299,7 +1350,7 @@ void UIElement::DrawRoundedRectangleBorder(short, short, short w, short h, const
     }
 
     // right edge
-    cornerTile = GetWindowBorderTile(4);
+    cornerTile = GetWindataTile(WindataTile_WindowBorder_Right);
     edgeInner = TileToPixel(numTilesX_a8_ - 1);
     if (cornerTile != NULL)
     {
@@ -1310,17 +1361,17 @@ void UIElement::DrawRoundedRectangleBorder(short, short, short w, short h, const
     // bottom left corner
     short numTilesY = numTilesY_aa_;
     alignmentType = TestCornerOverlapAlignment(4);
-    cornerTileIndex = 5;
+    cornerTileIndex = WindataTile_WindowBorder_BottomLeft;
     if (alignmentType == 1) // bottom left corner aligned to left edge
-        cornerTileIndex = 10;
+        cornerTileIndex = WindataTile_WindowBorder_BottomLeft_LeftAligned;
     else if (alignmentType == 4) // bottom left corner aligned to bottom edge
-        cornerTileIndex = 14;
-    cornerTile = GetWindowBorderTile(cornerTileIndex);
+        cornerTileIndex = WindataTile_WindowBorder_BottomLeft_BottomAligned;
+    cornerTile = GetWindataTile(cornerTileIndex);
     if (cornerTile != NULL)
         BlitBitmap4Bit(cornerTile, left, TileToPixel(numTilesY - 1) - bottom, 8, 8, 0xf0, 0x0f);
 
     // bottom edge
-    const unsigned char* bottomEdgeTile = GetWindowBorderTile(6);
+    const unsigned char* bottomEdgeTile = GetWindataTile(WindataTile_WindowBorder_Bottom);
     edgeInner = TileToPixel(numTilesY_aa_ - 1);
     if (bottomEdgeTile != NULL)
     {
@@ -1332,12 +1383,12 @@ void UIElement::DrawRoundedRectangleBorder(short, short, short w, short h, const
     numTilesX = numTilesX_a8_;
     numTilesY = numTilesY_aa_;
     alignmentType = TestCornerOverlapAlignment(8);
-    cornerTileIndex = 7;
+    cornerTileIndex = WindataTile_WindowBorder_BottomRight;
     if (alignmentType == 3) // bottom right corner aligned to right edge
-        cornerTileIndex = 11;
+        cornerTileIndex = WindataTile_WindowBorder_BottomRight_RightAligned;
     else if (alignmentType == 4) // bottom right corner aligned to bottom edge
-        cornerTileIndex = 15;
-    cornerTile = GetWindowBorderTile(cornerTileIndex);
+        cornerTileIndex = WindataTile_WindowBorder_BottomRight_BottomAligned;
+    cornerTile = GetWindataTile(cornerTileIndex);
     if (cornerTile != NULL)
         BlitBitmap4Bit(cornerTile, TileToPixel(numTilesX - 1) - right, TileToPixel(numTilesY - 1) - bottom, 8, 8, 0xf0, 0x0f);
 }
@@ -1461,6 +1512,7 @@ void UIElement::DrawDividingLine(short y) {
     FillRectangle(15, 1, y, width - 1, y + 1);
 }
 
+#ifdef usa
 void UIElement::RenderText(short x, short y, const char *argText, unsigned char size,
     unsigned char initialColor, short *outW, short *outH, unsigned char fontIndex)
 {
@@ -1581,16 +1633,32 @@ void UIElement::RenderText(short x, short y, const char *argText, unsigned char 
     *outW -= initialX;
     *outH -= initialY;
 }
+#elif defined(jpn)
+// this one is gonna need rewriting from scratch I think
+#endif
 
 void UIElement::RenderNumber(short x, short y, int number, unsigned char size,
     unsigned char colorIndex, short *outW, short *outH, bool rightAlign,
     unsigned char numDigits, bool alwaysShowSign, bool fixedNumDigits)
 {
+    unsigned char neededNumDigits = 0;
     int topDigit = number;
     do
     {
+        neededNumDigits++;
         topDigit /= 10;
     } while (topDigit != 0);
+
+#ifdef jpn
+    int rightAlignAdjustment = 0;
+    if (rightAlign)
+    {
+        if (neededNumDigits <= numDigits)
+            rightAlignAdjustment = size * (numDigits - neededNumDigits);
+        else
+            rightAlignAdjustment = -(size * (neededNumDigits - numDigits));
+    }
+#endif
 
     char textBuffer[64] = {0};
     if (fixedNumDigits)
@@ -1600,14 +1668,30 @@ void UIElement::RenderNumber(short x, short y, int number, unsigned char size,
         sprintf(textBuffer, formatBuffer, number);
     }
     else if (alwaysShowSign && number > 0)
+    {
+#if defined(usa)
         sprintf(textBuffer, data_020f02fc, number);
+#elif defined(jpn)
+        sprintf(textBuffer, data_020f031c, rightAlignAdjustment, number);
+#endif
+    }
     else
+    {
+#if defined(usa)
         sprintf(textBuffer, data_020f0300, number);
+#elif defined(jpn)
+        sprintf(textBuffer, data_020f0327, rightAlignAdjustment, number);
+#endif
+    }
 
+#if defined(usa)
     unsigned char fontIndex = GetFontIDBySize(size);
     if (rightAlign)
         x -= MeasureTextWidth(textBuffer, fontIndex);
     RenderText(x, y, textBuffer, size, colorIndex, outW, outH, fontIndex);
+#elif defined(jpn)
+    RenderText(x, y, textBuffer, size, colorIndex, outW, outH);
+#endif
 }
 
 void UIElement::FillRectangle2(int colorIndex, short left, short top, short right, short bottom)
@@ -1674,10 +1758,10 @@ void UIElement::BlitGrayCursor(short x, short y)
     short xcoords[4] = { left, left + 8, left, left + 8 };
     short ycoords[4] = { top, top, top + 8, top + 8 };
 
-    unsigned char tileIndex = 16;
+    unsigned char tileIndex = WindataTile_GrayCursor_TopLeft;
     for (unsigned char i = 0; i < 4; i++)
     {
-        const unsigned char* tile = GetWindowBorderTile(tileIndex);
+        const unsigned char* tile = GetWindataTile(tileIndex);
         if (tile != NULL)
             BlitBitmap4Bit(tile, xcoords[i], ycoords[i], 8, 8, 0xf0, 0x0f);
         tileIndex++;
@@ -1900,9 +1984,17 @@ void UIElement::RefreshPageNumber(bool stage)
         if (characterData != NULL)
             memcpy(pixelBuffer_8_, characterData + vramOffset_a0_, bufferSize_a4_);
     }
+
+#ifdef usa
     short firstNumberRight;
+#endif
     short boxHeight = numTilesY_aa_ * 8;
-    short renderY = boxHeight - 13;
+    short renderY = boxHeight;
+#if defined(usa)
+    renderY -= 13;
+#elif defined(jpn)
+    renderY -= 12;
+#endif
 
     short boxWidth = numTilesX_a8_ * 8;
     short centerX = boxWidth / 2;
@@ -1912,6 +2004,9 @@ void UIElement::RefreshPageNumber(bool stage)
 
     short tempOutWidth = 0;
     short tempOutHeight = 0;
+#ifdef jpn
+    short renderX;
+#endif
 
     int numChars = 2;
     // This was probably supposed to count the number of characters but assign at least
@@ -1925,12 +2020,11 @@ void UIElement::RefreshPageNumber(bool stage)
     if (useless > 2)
         numChars = useless;
 
-    
-    int backgroundColorIndex;
-    backgroundColorIndex = 1;
+    unsigned char backgroundColorIndex = 1;
     if (flags_c5_ & RendererFlags_04)
         backgroundColorIndex = 0;
 
+#if defined(usa)
     int slashWidth = 0;
     FontIndexFile::Glyph* slashGlyph = GetNextFontGlyph(data_020e7bda, 0);
     if (slashGlyph != NULL)
@@ -1947,6 +2041,20 @@ void UIElement::RefreshPageNumber(bool stage)
     FillRectangle2(backgroundColorIndex, secondNumberLeft, renderY, secondNumberLeft + 14, renderY + 9);
     RenderNumber(secondNumberLeft + 1, renderY, numPages_da_, 8, 15, &tempOutWidth, &tempOutHeight,
         false, actualNumChars, false, false);
+#elif defined(jpn)
+    renderX = centerX - 8 - numChars * 8;
+    int rectBottom = renderY + 8;
+
+    FillRectangle2(backgroundColorIndex, renderX, renderY, renderX + numChars * 8 + 1, rectBottom);
+    unsigned char copyOfNumChars = numChars;
+    RenderNumber(renderX, renderY, pageNumber_d9_ + 1, 8, 15, &tempOutWidth, &tempOutHeight,
+            true, copyOfNumChars, false, false);
+    renderX = centerX + 8;
+    FillRectangle2(backgroundColorIndex, renderX, renderY, renderX + numChars * 8 + 1, rectBottom);
+    RenderNumber(renderX, renderY, numPages_da_, 8, 15, &tempOutWidth, &tempOutHeight,
+        false, copyOfNumChars, false, false);
+    RenderText(centerX - 4, renderY, data_020f0336, 8, 15, &tempOutWidth, &tempOutHeight);
+#endif
 
     if (stage)
     {

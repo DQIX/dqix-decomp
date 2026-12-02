@@ -60,8 +60,12 @@ public:
     BGLayer::Sprite sprite_c8_;
     unsigned char pageNumbersEnabled_d8_0_ : 1;
     unsigned char pageNumberDirty_d8_1_ : 1;
+#if defined(usa)
     unsigned char useBG_d8_2_ : 1; // doesn't exist in jpn version
     unsigned char unk_d8_bits : 5;
+#elif defined(jpn)
+    unsigned char unk_d8_bits : 6;
+#endif
 
     unsigned char pageNumber_d9_; // zero-indexed
     unsigned char numPages_da_;
@@ -97,7 +101,12 @@ public:
     void FillRectangle(int colorIndex, short left, short top, short right, short bottom);
     void PrepareMenu(const char* markup, short border, unsigned char font);
 
+#if defined(usa)
     void BlitGlyph(const FontIndexFile::Glyph* glyph, short x, short y, unsigned char color, unsigned char font);
+#elif defined(jpn)
+    void BlitGlyph(const void* src, short x, short y, int fontSize,
+        unsigned char bitmaskHigh, unsigned char bitmaskLow);
+#endif
     void BlitBitmap1Bit(const void* src, short x, short y, short width, short height, unsigned char bitmaskHigh, unsigned char bitmaskLow);
     void BlitBitmap4Bit(const void* src, short x, short y, short width, short height, unsigned char bitmaskHigh, unsigned char bitmaskLow);
     short PrepareText(const char* text, int unused, bool vCentering, bool expandToFit, unsigned char fontIndex);
@@ -114,8 +123,13 @@ public:
 
     void DrawRoundedRectangle(short x, short y, short w, short h, unsigned char borderColor, bool noBackground, bool noBorder, const char* margins);
     void DrawDividingLine(short y);
+#if defined(usa)
     void RenderText(short x, short y, const char* text, unsigned char size, unsigned char colorIndex, 
         short* outW, short* outH, unsigned char fontIndex);
+#elif defined(jpn)
+    void RenderText(short x, short y, const char* text, unsigned char size, unsigned char colorIndex,
+        short* outW, short* outH);
+#endif
 
     void RenderNumber(short x, short y, int number, unsigned char size, unsigned char colorIndex,
         short* outW, short* outH, bool rightAlign, unsigned char numDigits,
