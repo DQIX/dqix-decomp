@@ -53,8 +53,13 @@ void DialogueOptionManager::Destroy()
     if (numOptions_232_ != 0)
     {
         TextManager* mgr = TextManager::GetInstance();
+#if defined(usa)
         for (int i = 0; i < numOptions_232_; i++)
             mgr->ReleaseText16Bit(textWords_120_ + optionOffsets_220_[i], 0x100);
+#elif defined(jpn)
+        for (int i = 0; i < numOptions_232_; i++)
+            mgr->ReleaseText16Bit(12, textWords_120_ + optionOffsets_220_[i], 0x100);
+#endif
     }
 
     memset(textWords_120_, 0, sizeof(textWords_120_));
@@ -161,10 +166,11 @@ void DialogueOptionManager::AddOption(const char* text)
 
     TextManager* mgr = TextManager::GetInstance();
     optionOffsets_220_[numOptions_232_] = totalWords_230_;
-    totalWords_230_ += mgr->AcquireText16Bit(text, &textWords_120_[totalWords_230_], 1);
 #if defined(usa)
+    totalWords_230_ += mgr->AcquireText16Bit(text, &textWords_120_[totalWords_230_], 1);
     int width = mgr->MeasureText16Bit(&textWords_120_[optionOffsets_220_[numOptions_232_]], 256, 1);
 #elif defined(jpn)
+    totalWords_230_ += mgr->AcquireText16Bit(text, &textWords_120_[totalWords_230_], 12);
     int width = mgr->MeasureText16Bit(12, &textWords_120_[optionOffsets_220_[numOptions_232_]], 256);
 #endif
 

@@ -22,6 +22,8 @@ struct RenderGlyph
     int bitAllocationIndex;
     int drawX;
     int drawY;
+
+#if defined(usa)
     short drawZ;
     unsigned char unk_16_low : 1;
     unsigned char unk_16_1 : 1;
@@ -29,13 +31,27 @@ struct RenderGlyph
     unsigned char fontIndex : 1;
     unsigned char indexInFontFile;
     const FontIndexFile::Glyph* indexGlyph;
+#elif defined(jpn)
+    int drawZ;
+    char characterBytes[2];
+    unsigned char fontSize;
+    unsigned char unk_1b_0 : 1;
+    unsigned char unk_1b_1 : 1;
+    unsigned char unk_1b_2 : 1;
+#endif
 
     void Reset();
     void Reset2();
 
     const char* GetGlyphTag() const;
+
+#if defined(usa)
     void Populate(unsigned char glyphIndexInFile, const FontIndexFile::Glyph* glyph, 
         const void* pixels, int bitAllocIndex, int textureVRAMOff, unsigned char fontIndex);
+#elif defined(jpn)
+    void Populate(const char* text, const void* pixels, int bitAllocIndex,
+        int textureVRAMOff, unsigned char fontSize);
+#endif
 
     void UploadToVRAM();
 
@@ -111,6 +127,7 @@ enum ControlWord
 
     ControlWord_VoiceVolumeBase = 0xff4d, 
 #elif defined(jpn)
+    ControlWord_Unknown_ff19 = 0xff19,
     ControlWord_FullSpace = 0xff1a,
     ControlWord_HalfSpace = 0xff1b,
     ControlWord_Time = 0xff1c,
@@ -148,7 +165,6 @@ enum ControlWord
     ControlWord_SelBase = 0xff56,
 
     // not mapped yet (changed ffxx to fxx to allow new ones)
-    ControlWord_Unknown_ff19 = 0xf19,
     ControlWord_Unknown_ff20 = 0xf20,
     ControlWord_Unknown_ff21 = 0xf21,
     ControlWord_Unknown_ff22 = 0xf22,
@@ -491,9 +507,17 @@ public:
 #elif defined(jpn)
     char unk_jp_0[0x50];
     DialogueOptionManager dialogueOptions_90_; // jpn: 0x50
-    char unk_jp_50[0x7e4 - 0x218];
+    char unk_jp_218[4];
+    unsigned char substruct_2cc_[4]; // jpn: 0x21c
+    char unk_jp_220[0x7e4 - 0x220];
     TextBox mainTextBox_914_; // jpn: 0x7e4
-    char unk_jp_800[0x1710 - 0x800];
+    char unk_jp_800[0x884 - 0x800];
+    int numGlyphsInUse_9b4_; // jpn: 0x884
+    // holds data about glyphs that are used in the current message
+    RenderGlyph glyphs_[0x80]; // jpn: 0x888
+    // number of times a glyph is used within message
+    unsigned char glyphRefcounts_17b8_[0x80]; // jpn: 0x1688
+    char unk_jp_1708[8];
     fix32_t turnAngle_1840_; // jpn: 0x1710
     char unk_jp_1714[0x3c - 0x14];
     int waitTimeLengths_186c_[4]; // jpn: 0x173c
@@ -505,7 +529,16 @@ public:
     char tagSTArray1_194e_[4]; // jpn: 0x177c
     char tagSTArray2_1952_[4]; // jpn: 0x1780
     char tagSTArrayIndex_1956_; // jpn: 0x1784
-    char unk_jp_1785[0xc - 0x5];
+    char unk_jp_1785[4];
+    // 0x2: shadow (used e.g. by pickup text)
+    // 0x4: text will fade in & out
+    // --> 0x8: text currently fading in
+    // --> 0x10: text currently fully visible
+    // --> 0x20: text currently fading out
+    // 0x40: vertically centered text
+    // 0x80: outline
+    unsigned char effects_195b_; // jpn: 0x1789
+    char unk_jpn_178a[2];
     unsigned char autoValue_195e_; // jpn: 0x178c
     unsigned char autoRemainingTime_195f_; // ???, jpn: 0x178d ?
     unsigned char pageTValue_1960_; // jpn: 0x178e
@@ -517,7 +550,9 @@ public:
     char unk_jp_17e1[0xf7 - 0xe1];
     bool recoveryParam_19c6_; // jpn: 0x17f7
     bool recoveryParam_19c7_; // jpn: 0x17f8
-    char unk_jp_17f9[0x804 - 0x7f9];
+    char unk_jp_17f9[0xd - 0x9];
+    unsigned char unknown_19cc_; // jpn: 0x17fd
+    char unk_jp_17fe[0x804 - 0x7fe];
     TextBoxGraphics textBoxGraphics_19e0_; // jpn: 0x1804
     TextureArena* textureArena_1e28_; // jpn: 0x1c4c
     
@@ -564,7 +599,6 @@ public:
     unsigned int glyphIndexListMainMessageStart_88_;
     void* unknown_8c_;
     int unknown_2c8_;
-    unsigned char substruct_2cc_[4];
     int cursorObjectsLoadHandle_2d0_;
     // has 0x400 bytes allocated to it
     SafeAllocator* cursorObjectsAllocator_2d4_;
@@ -619,11 +653,6 @@ public:
     int fadeFullVisibilityLength_9a8_;
     int fadeFullVisibilityTimer_9ac_;
     int fadeRescaledAlpha_9b0_;
-    int numGlyphsInUse_9b4_;
-    // holds data about glyphs that are used in the current message
-    RenderGlyph glyphs_[0x80];
-    // number of times a glyph is used within message
-    unsigned char glyphRefcounts_17b8_[0x80];
     int npcID_1838_;
     fix32_t npcPriorRotation_183c_;
     fix32_t npcAngleToUse_1844_;
@@ -645,14 +674,7 @@ public:
     char unknown_1958_;
     unsigned char npcReactionSoundTimer_1959_;
     char unknown_195a_;
-    // 0x2: shadow (used e.g. by pickup text)
-    // 0x4: text will fade in & out
-    // --> 0x8: text currently fading in
-    // --> 0x10: text currently fully visible
-    // --> 0x20: text currently fading out
-    // 0x40: vertically centered text
-    // 0x80: outline
-    unsigned char effects_195b_;
+    
     unsigned char unknown_195c_;
     // low 2 bits determine which offset among (-2, 0), (0, 0), (0, -3), (0, 0) to apply to speaker name
     unsigned char boxShakeTimer_195d_;
@@ -687,7 +709,6 @@ public:
     unsigned char unknown_19c9_;
     bool cursorPresent_19ca_;
     unsigned char unknown_19cb_;
-    unsigned char unknown_19cc_;
     unsigned char unknown_19cd_;
     bool unknown_19ce_;
     unsigned char unknown_19cf_;
@@ -844,21 +865,27 @@ public:
     // slot == -1 to save to all 4 slots
     void RecordWaitTimeValue(int value, int slot);
 
+    
+#if defined(usa)
     // usa: func_020459b8
     int LoadNewGlyph(unsigned char glyphIndex, const FontIndexFile::Glyph* glyph, unsigned char fontIndex);
-
     // usa: func_02045c00
     int GetGlyphIndex(const FontIndexFile::Glyph* glyph);
+#elif defined(jpn)
+    int LoadNewGlyph(const char* text, int jpnGlyphIndex, unsigned char fontSize);
+    int GetGlyphIndex(const char* text, int fontSize);
+#endif
     // usa: func_02045cac
     void ReleaseAllGlyphs();
 
     // usa: func_02045d14
     // converts the text into the 16-bit index encoding (written into outWords)
     // and returns the number of words written
-    unsigned short AcquireText16Bit(const char* text, unsigned short* outWords, unsigned char fontIndex);
 #if defined(usa)
+    unsigned short AcquireText16Bit(const char* text, unsigned short* outWords, unsigned char fontIndex);
     int MeasureText16Bit(const unsigned short* words, int numWords, unsigned char fontIndex);
 #elif defined(jpn)
+    unsigned short AcquireText16Bit(const char* text, unsigned short* outWords, unsigned char fontSize);
     int MeasureText16Bit(int fontSize, const unsigned short* words, int numWords);
 #endif
 
@@ -868,8 +895,13 @@ public:
     void DrawPreprocessedText(const unsigned short* words, int x, int y, unsigned short color,
         int, int, bool use2D, unsigned char fontIndex, int lineSpacing);
     
+#if defined(usa)
     // usa: func_020462d0
     void ReleaseText16Bit(unsigned short* words, int len);
+#else
+    // jpn: func_020471d0
+    void ReleaseText16Bit(int fontSize, unsigned short* words, int len);
+#endif
     // usa: func_02046380
     void ClearCachedData();
 

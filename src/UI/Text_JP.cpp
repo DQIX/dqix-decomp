@@ -72,6 +72,14 @@ extern const short data_020e7ab0[]; // { 2, 1, 3, 2, 2 }
 extern const unsigned char data_020e7ade[3][8];
 extern const unsigned short data_020e7af8[];
 
+extern const unsigned char data_020e83e4[];
+extern const unsigned char data_020e83e9[];
+extern const short data_020e83f2[];
+extern const short data_020e83fc[];
+extern const short data_020e8406[];
+extern const short data_020e8418[];
+extern const short data_020e843e[];
+
 extern char data_020efe80[]; // "<X=%d>"
 extern char data_020efe87[]; // "<Y=%d>"
 extern char data_020efe8e[]; // "<XY=%d,%d>"
@@ -174,59 +182,66 @@ void RenderGlyph::Reset()
     drawX = 0;
     drawY = 0;
     drawZ = 0;
-    indexGlyph = NULL;
-    unk_16_low = 0;
-    unk_16_1 = 0;
-    unk_16_2 = 0;
-    fontIndex = 0;
-    indexInFontFile = 0;
+    characterBytes[0] = characterBytes[1] = 0;
+    fontSize = 12;
+    unk_1b_0 = 0;
+    unk_1b_1 = 0;
+    unk_1b_2 = 0;
 }
 
 void RenderGlyph::Reset2()
 {
-    if (ALWAYS_FALSE() || ALWAYS_FALSE()) // prevents inlining
-        Reset();
-    Reset();
+    textureData = NULL;
+    textureVRAMOffset = 0;
+    bitAllocationIndex = -1;
+    drawX = 0;
+    drawY = 0;
+    drawZ = 0;
+    characterBytes[0] = characterBytes[1] = 0;
+    fontSize = 12;
+    unk_1b_0 = 0;
+    unk_1b_1 = 0;
+    unk_1b_2 = 0;
 }
 
 const char* RenderGlyph::GetGlyphTag() const
 {
-    if (indexGlyph != NULL)
-        return indexGlyph->tag;
+    //if (indexGlyph != NULL)
+    //    return indexGlyph->tag;
     return NULL;
 }
 
-void RenderGlyph::Populate(unsigned char fontFileIndex, const FontIndexFile::Glyph *glyph,
-    const void *pixels, int bitAllocIndex, int textureVRAMOff, unsigned char fontIdx)
+void RenderGlyph::Populate(const char* text, const void *pixels,
+    int bitAllocIndex, int textureVRAMOff, unsigned char argFontSize)
 {
     if (pixels == NULL)
         return;
     Reset();
-    indexInFontFile = fontFileIndex;
-    indexGlyph = glyph;
+    characterBytes[0] = text[0];
+    characterBytes[1] = text[1];
     bitAllocationIndex = bitAllocIndex;
     textureData = pixels;
     textureVRAMOffset = textureVRAMOff;
-    unk_16_low = true;
-    unk_16_1 = false;
-    unk_16_2 = false;
-    fontIndex = fontIdx;
+    fontSize = argFontSize;
+    unk_1b_0 = true;
+    unk_1b_1 = false;
+    unk_1b_2 = false;
 }
 
 void RenderGlyph::UploadToVRAM()
 {
     if (bitAllocationIndex < 0)
         return;
-    if (unk_16_low && textureData != NULL)
+    if (unk_1b_0 && textureData != NULL)
     {
         StageMemoryToVRAM(VRAMSubregion_TextureImage, textureData, textureVRAMOffset, 0x80, true, true);
-        unk_16_low = false;
+        unk_1b_0 = false;
     }
 }
 
 void RenderGlyph::Draw(int color, void *unknown, int alpha)
 {
-    if (bitAllocationIndex < 0 || unk_16_low || alpha == 0)
+    if (bitAllocationIndex < 0 || unk_1b_0 || alpha == 0)
         return;
 
     GXFIFO_MATRIX_PUSH = 0;
@@ -483,14 +498,6 @@ int AddCenteredText(char* buffer, const char* text, int containerWidth, int font
     return func_020d4a54(buffer);
 }   
 
-}
-
-unsigned char GetFontIDBySize(int size)
-{
-    unsigned char id = 0; // s7
-    if (size == 12)
-        id = 1; // me
-    return id;
 }
 
 TextManager* TextManager::GetInstance()
@@ -1607,10 +1614,10 @@ void TextManager::RefreshGraphics(bool arg)
             if (glyphRefcounts_17b8_[i] == 0)
                 continue;
             rglyph = &glyphs_[i];
-            if (!rglyph->unk_16_low)
+            if (!rglyph->unk_1b_0)
                 continue;
             if (unknown_19cc_ != 0 || unknown_19ce_)
-                rglyph->unk_16_low = false;
+                rglyph->unk_1b_0 = false;
             else
             {
                 textureArena_1e28_->Restore();
@@ -2573,85 +2580,142 @@ void BlitGlyphTo4BitPixelBuffer(int x, int y, const FontIndexFile::Glyph* glyph,
     }
 }
 
-int TextManager::LoadNewGlyph(unsigned char glyphIndex, const FontIndexFile::Glyph *glyph, unsigned char fontIndex)
+void Blit1BitBitmapTo4BitPixelBuffer(short x, short y, unsigned char color,
+    const void* src, short srcWidth, short srcHeight,
+    void* dst, short dstWidth, short dstHeight);
+
+static inline bool IsIconCharacter(const char* text)
 {
-    if (glyph == NULL)
+    for (unsigned char i = 0; i < 10; i++)
+    {
+        if (memcmp(&data_020e843e[i], text, 2) == 0)
+            return true;
+    }
+    return false;
+}
+
+int TextManager::LoadNewGlyph(const char* text, int jpnGlyphIndex, unsigned char fontSize)
+{
+    JPNFont* jpnFont = GetJPNFont(fontSize);
+    if (jpnFont == NULL)
         return 0;
-    
-    GlyphPixelBuffer* pixelBufferArray = data_02107740.stagingSpace->glyphPixelData;
-    unsigned char* refcountArray = glyphRefcounts_17b8_;
-    RenderGlyph* renderGlyphs = glyphs_;
+
+    unsigned char halfWidth = jpnFont->glyphWidth >> 1;
+    unsigned char height = jpnFont->glyphHeight;
+    StagingSpace* staging = data_02107740.stagingSpace;
+    unsigned char* refcounts = glyphRefcounts_17b8_;
+    RenderGlyph* glyphs = glyphs_;
+
     int vramSlot = MaybeAcquireGlyphVRAM(substruct_2cc_, sizeof(substruct_2cc_));
     if (vramSlot < 0)
         return 0;
 
     for (int i = 0; i < 0x80; i++)
     {
-        if (refcountArray[i] != 0)
+        if (refcounts[i] != 0)
             continue;
+
         if (textureArena_1e28_ != NULL)
         {
-            GlyphPixelBuffer* chosenPixelBuffer = pixelBufferArray + vramSlot;
-            RenderGlyph* targetRenderGlyph = renderGlyphs + i;
-            bool b1 = false;
-            bool b2 = false;
+            const void* bitmap = GetJPNCharacterBitmap(fontSize, jpnGlyphIndex);
+            GlyphPixelBuffer* stagingPixelBuffer = &staging->glyphPixelData[vramSlot];
+            if (bitmap == NULL)
+                return 0;
+            RenderGlyph* glyph = &glyphs[i];
+            bool b1 = false; // has shadow
+            bool b2 = false; // has outline
             if (unknown_19cc_ == 0)
             {
-                memset(chosenPixelBuffer, 0, sizeof(GlyphPixelBuffer));
-                if (effects_195b_ & 0x80)
+                short fullWidth = halfWidth * 2; // why do this
+                memset(stagingPixelBuffer, 0, sizeof(GlyphPixelBuffer));
+                bool isIconChar = IsIconCharacter(text);
+                bool isIconCharSize8 = false;
+                if (isIconChar && fontSize == 8)
+                    isIconCharSize8 = true;
+                
+                if ((effects_195b_ & 0x80) || isIconCharSize8)
                 {
-                    b2 = true;
-                    for (unsigned char j = 0; j < 5; j++)
-                        BlitGlyphTo4BitPixelBuffer(data_020e7aa6[j], data_020e7ab0[j],
-                            glyph, chosenPixelBuffer->pixels, 16, 16, data_020e7a8c[j], fontIndex);
+                    if (isIconCharSize8)
+                    {
+                        for (unsigned char i = 0; i < 9; i++)
+                        {
+                            Blit1BitBitmapTo4BitPixelBuffer(
+                                data_020e8406[i], data_020e8418[i], data_020e83e9[i],
+                                bitmap, fullWidth, height,
+                                stagingPixelBuffer, 16, 16);
+                        }
+                    }
+                    else
+                    {
+                        b2 = true;
+                        for (unsigned char i = 0; i < 5; i++)
+                        {
+                            Blit1BitBitmapTo4BitPixelBuffer(
+                                data_020e83f2[i], data_020e83fc[i], data_020e83e4[i],
+                                bitmap, fullWidth, height,
+                                stagingPixelBuffer, 16, 16);
+                        }
+                    }
                 }
                 else if (effects_195b_ & 2)
                 {
                     b1 = true;
-                    BlitGlyphTo4BitPixelBuffer(2, 2, glyph, chosenPixelBuffer->pixels, 16, 16, 1, fontIndex);
-                    BlitGlyphTo4BitPixelBuffer(1, 1, glyph, chosenPixelBuffer->pixels, 16, 16, 15, fontIndex);
+                    Blit1BitBitmapTo4BitPixelBuffer(
+                        1, 1, 1,
+                        bitmap, fullWidth, height,
+                        stagingPixelBuffer, 16, 16);
+                    Blit1BitBitmapTo4BitPixelBuffer(
+                        0, 0, 15,
+                        bitmap, fullWidth, height,
+                        stagingPixelBuffer, 16, 16);
                 }
                 else
-                    BlitGlyphTo4BitPixelBuffer(1, 1, glyph, chosenPixelBuffer->pixels, 16, 16, 15, fontIndex);
+                {
+                    Blit1BitBitmapTo4BitPixelBuffer(
+                        0, 0, 15,
+                        bitmap, fullWidth, height,
+                        stagingPixelBuffer, 16, 16);
+                }
             }
-        
-            targetRenderGlyph->Populate(glyphIndex, glyph, chosenPixelBuffer->pixels, vramSlot,
-                textureArena_1e28_->GetImageVRAMOffset() + i * 128, fontIndex);
-
+            glyph->Populate(text, stagingPixelBuffer, vramSlot, i * 0x80 + textureArena_1e28_->GetImageVRAMOffset(), fontSize);
             if (b2)
-                targetRenderGlyph->unk_16_2 = true;
+                glyph->unk_1b_2 = true;
             if (b1)
-                targetRenderGlyph->unk_16_1 = true;
+                glyph->unk_1b_1 = true;
         }
-        refcountArray[i] = 1;
+        refcounts[i] = 1;
         return i;
     }
+
     return 0;
 }
 
-int TextManager::GetGlyphIndex(const FontIndexFile::Glyph* glyph)
+int TextManager::GetGlyphIndex(const char* text, int fontSize)
 {
-    if (glyph == NULL)
-        return -1;
+    int activeGlyphsChecked = 0;
     for (int i = 0; i < 0x80; i++)
     {
         if (glyphRefcounts_17b8_[i] == 0)
             continue;
         RenderGlyph* rg = &glyphs_[i];
-        if (glyph != rg->indexGlyph)
-            continue;
-        if (effects_195b_ & 0x80)
+        if (rg->characterBytes[0] == text[0] && rg->characterBytes[1] == text[1] && fontSize == rg->fontSize)
         {
-            if (rg->unk_16_2)
+            if (effects_195b_ & 0x80)
+            {
+                if (rg->unk_1b_2)
+                    return i;
+            }
+            else if (effects_195b_ & 2)
+            {
+                if (rg->unk_1b_1)
+                    return i;
+            }
+            else
                 return i;
         }
-        else if (effects_195b_ & 2)
-        {
-            if (rg->unk_16_1)
-                return i;
-        }
-        else
-            return i;
+        activeGlyphsChecked++;
+        if (activeGlyphsChecked == numGlyphsInUse_9b4_)
+            break;
     }
     return -1;
 }
@@ -2669,7 +2733,7 @@ void TextManager::ReleaseAllGlyphs()
         textureArena_1e28_->Reset();
 }
 
-unsigned short TextManager::AcquireText16Bit(const char *text, unsigned short *outWords, unsigned char fontIndex)
+unsigned short TextManager::AcquireText16Bit(const char *text, unsigned short *outWords, unsigned char fontSize)
 {
     if (text == NULL || outWords == NULL)
         return 0;
@@ -2690,28 +2754,36 @@ unsigned short TextManager::AcquireText16Bit(const char *text, unsigned short *o
         memcpy(&control, transformedText + srcIndex, 2);
         if ((control & 0xff00) == 0xff00)
         {
-            memcpy(&controlCopy, transformedText + srcIndex, 2);
-            outWords[dstIndex] = controlCopy;
+            outWords[dstIndex] = control;
             srcIndex += 2;
             dstIndex++;
             counter++;
 
-            int numExtraWords = GetControlWordNumExtraWords(&controlCopy);
-            memcpy(outWords + dstIndex, transformedText + srcIndex, numExtraWords * 2L);
-            counter += numExtraWords;
-            srcIndex += numExtraWords * 2;
-            dstIndex += numExtraWords;
+            // bitwise or instead of logical or!
+            if (control == ControlWord_X | control == ControlWord_Y | control == ControlWord_W | control == ControlWord_H)
+            {
+                memcpy(outWords + dstIndex, transformedText + srcIndex, 2);
+                srcIndex += 2;
+                dstIndex++;
+                counter++;
+            }
+            else if (control == ControlWord_XY | control == ControlWord_WH)
+            {
+                memcpy(outWords + dstIndex, transformedText + srcIndex, 4);
+                srcIndex += 4;
+                dstIndex += 2;
+                counter += 2;
+            }
         }
         else
         {
-            FontIndexFile::Glyph* glyph = GetNextFontGlyph(transformedText + srcIndex, fontIndex);
-            int glyphIndex = GetNextFontGlyphIndex(transformedText + srcIndex, fontIndex);
-            if (glyph != NULL && glyphIndex >= 0)
+            int glyphIndex = GetJPNFontGlyphIndex(fontSize, transformedText + srcIndex);
+            if (glyphIndex != -1)
             {
-                int resourceIndex = GetGlyphIndex(glyph);
+                int resourceIndex = GetGlyphIndex(transformedText + srcIndex, fontSize);
                 if (resourceIndex == -1)
                 {
-                    outWords[dstIndex] = LoadNewGlyph(glyphIndex, glyph, fontIndex);
+                    outWords[dstIndex] = LoadNewGlyph(transformedText + srcIndex, glyphIndex, fontSize);
                     numGlyphsInUse_9b4_++;
                     numGlyphsInUse_9b4_ &= 0x7f;
                 }
@@ -2722,13 +2794,12 @@ unsigned short TextManager::AcquireText16Bit(const char *text, unsigned short *o
                     if (glyphRefcounts_17b8_[outputWord] < 0xff)
                         glyphRefcounts_17b8_[outputWord]++;
                 }
-                srcIndex += glyph->tagLength;
             }
             else
             {
                 outWords[dstIndex] = ControlWord_Unknown_ff19;
-                srcIndex++;
             }
+            srcIndex += 2;
             dstIndex++;
             counter++;
         }
@@ -2791,7 +2862,7 @@ void TextManager::DrawPreprocessedText(const unsigned short* words, int x, int y
         glyph = &glyphs_[thisWord];
         if (glyph->bitAllocationIndex < 0)
             break;
-        unsigned char thisGlyphIndex = glyph->indexInFontFile;
+        unsigned char thisGlyphIndex = 0; //glyph->indexInFontFile;
         currentX += GetFontGlyphKerning(lastGlyphIndex, thisGlyphIndex, fontIndex);
         lastGlyphIndex = thisGlyphIndex;
         glyph->drawX = currentX;
@@ -2807,8 +2878,8 @@ void TextManager::DrawPreprocessedText(const unsigned short* words, int x, int y
         else
             glyph->Draw(color, NULL, 31);
 
-        if (glyph->indexGlyph != NULL)
-            currentX += glyph->indexGlyph->width + 1;
+        //if (glyph->indexGlyph != NULL)
+        //    currentX += glyph->indexGlyph->width + 1;
     }
     GXFIFO_MATRIX_POP = 1;
 }
@@ -2894,10 +2965,12 @@ int TextManager::MeasureText16Bit(int argFontSize, const unsigned short *wordLis
     return currentX;
 }
 
-void TextManager::ReleaseText16Bit(unsigned short *wordList, int len)
+void TextManager::ReleaseText16Bit(int fontSize, unsigned short* wordList, int len)
 {
     if (wordList == NULL || len < 0)
         return;
+
+    unsigned char fontSizeU8 = fontSize;
 
     for (int i = 0; i < len; i++)
     {
@@ -2906,11 +2979,11 @@ void TextManager::ReleaseText16Bit(unsigned short *wordList, int len)
         if (word == ControlWord_End)
             return;
 
-        if ((word & 0xff00) == 0xff00 || word >= 0x80)
+        if ((word & 0xff00) == 0xff00 || word < 14 || word >= 0x80)
             continue;
 
         RenderGlyph* rglyph = &glyphs_[word];
-        if (rglyph->bitAllocationIndex < 0)
+        if (rglyph->bitAllocationIndex < 0 || fontSizeU8 != rglyph->fontSize)
             continue;
         glyphRefcounts_17b8_[word]--;
         if (glyphRefcounts_17b8_[word] == 0)

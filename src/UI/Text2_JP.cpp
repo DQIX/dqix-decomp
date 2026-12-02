@@ -170,12 +170,12 @@ extern const char data_020e885e[21];
 extern const char* data_020e8874[6];
 extern const char data_020e888c[25];
 
-extern char data_020f07b4[]; // "はい" (yes)
-extern char data_020f07b9[]; // "いいえ" (no)
-extern char data_020f07c0[]; // "うける" (accept?)
-extern char data_020f07c7[]; // "やめる" (decline?)
-extern char data_020f07ce[]; // "「"
-extern char data_020f07d1[]; // "○"
+extern char data_020f07b4[]; // "???" (yes)
+extern char data_020f07b9[]; // "??????" (no)
+extern char data_020f07c0[]; // "??????" (accept?)
+extern char data_020f07c7[]; // "????" (decline?)
+extern char data_020f07ce[]; // "?u"
+extern char data_020f07d1[]; // "??"
 extern char data_020f07d4[]; // "[WPN"
 extern char data_020f07d9[]; // "[ACTER"
 extern char data_020f07e0[]; // "[SEL"
@@ -184,14 +184,14 @@ extern char data_020f07ed[]; // "[ACTION"
 extern char data_020f07f5[]; // "[REFLEX"
 extern char data_020f07fd[]; // "[VAL"
 extern char data_020f0802[]; // "%d"
-extern char data_020f0805[]; // "[文字列"
-extern char data_020f080d[]; // "[アイテム"
+extern char data_020f0805[]; // "[??????"
+extern char data_020f080d[]; // "[?A?C?e??"
 extern char data_020f0817[]; // "[NUMBER]"
 extern char data_020f0820[]; // "[Number]"
-extern char data_020f0829[]; // "[数値"
+extern char data_020f0829[]; // "[???l"
 extern char data_020f082f[]; // "%d<W=%d>"
 extern char data_020f0838[]; // "<W=%d>%d"
-extern char data_020f0841[]; // "エラー"
+extern char data_020f0841[]; // "?G???["
 extern char data_020f0848[]; // "<SIZE="
 extern char data_020f084f[]; // "<SELECT_ITEM>"
 extern char data_020f085d[]; // "<PAGE_T="
@@ -260,9 +260,9 @@ extern char data_020f0a8e[]; // "<N_WEST>"
 extern char data_020f0a97[]; // "<S_WEST>"
 extern char data_020f0aa0[]; // "<N_EAST>"
 extern char data_020f0aa9[]; // "<S_EAST>"
-extern char data_020f0ab2[]; // "Ａ" (jpn letter)
-extern char data_020f0ab5[]; // "ａ" (jpn letter)
-extern char data_020f0ab8[]; // "０" (jpn letter)
+extern char data_020f0ab2[]; // "?`" (jpn letter)
+extern char data_020f0ab5[]; // "??" (jpn letter)
+extern char data_020f0ab8[]; // "?O" (jpn letter)
 extern char data_020f0abb[]; // "<RECT="
 extern char data_020f0ac2[]; // "<WIN>"
 extern char data_020f0ac8[]; // "<CEN>"
@@ -270,7 +270,7 @@ extern char data_020f0ace[]; // "<GYOU="
 extern char data_020f0ad5[]; // "<MOJI="
 extern char data_020f0adc[]; // "<COLOR="
 extern char data_020f0ae4[]; // "<SKIP>"
-extern char data_020f0aeb[]; // "」"
+extern char data_020f0aeb[]; // "?v"
 
 
 void ShowBinaryOptionDialogue(DialogueOptionManager* dialogue, int defaultOption, const char* optionA, const char* optionB)
@@ -324,10 +324,10 @@ void Unknown_02065418(int arg)
 
 void TextManager::RenderGlyph2D(UIElement *renderer, RenderGlyph *glyph, short x, short preShiftY, unsigned char colorIndex)
 {
-    if (glyph->indexGlyph == NULL)
-        return;
+//    if (glyph->indexGlyph == NULL)
+//        return;
 
-    const char* str = glyph->indexGlyph->tag;
+    const char* str = NULL; //glyph->indexGlyph->tag;
     short y = preShiftY - (short)(mainUIElement_34_->topTile_ae_ * 8);
     
     unsigned char effects = TextManager::GetInstance()->effects_195b_;
@@ -1082,8 +1082,8 @@ void TextManager::DrawSpeakerName(bool noOffsets)
                 glyph->SetPosition(x, y, 0);
                 glyph->Draw(color_187c_, 0, 31);
             }
-            if (glyph->indexGlyph != NULL)
-                x += glyph->indexGlyph->width + 1;
+            //if (glyph->indexGlyph != NULL)
+            //    x += glyph->indexGlyph->width + 1;
         }
     }
     boxHandler->activeBox_ = &mainTextBox_914_;
@@ -1220,7 +1220,7 @@ void TextManager::InternalDraw(bool use2D)
         }
 
         rglyph = &glyphs_[nextWord];
-        thisGlyphIndex = rglyph->indexInFontFile;
+        //thisGlyphIndex = rglyph->indexInFontFile;
         offsetX += GetFontGlyphKerning(lastGlyphIndex, thisGlyphIndex, fontIndex_19dc_);
         lastGlyphIndex = thisGlyphIndex;
 
@@ -1239,7 +1239,7 @@ void TextManager::InternalDraw(bool use2D)
                     unsigned char i; // cursed
                     unsigned int vramOffset = textureArena_1e28_->GetImageVRAMOffset();
                     unsigned char fontIndex = fontIndex_19dc_;
-                    const FontIndexFile::Glyph* glyph = rglyph->indexGlyph;
+                    const FontIndexFile::Glyph* glyph = NULL; //rglyph->indexGlyph;
                     if (glyph != NULL)
                     {
                         unsigned char effects = TextManager::GetInstance()->effects_195b_;
@@ -1287,8 +1287,8 @@ void TextManager::InternalDraw(bool use2D)
             rglyph->Draw(color_187c_, pViewport, alphaDst);
         }
 
-        if (rglyph->indexGlyph != NULL)
-            offsetX += rglyph->indexGlyph->width + 1;
+        //if (rglyph->indexGlyph != NULL)
+        //    offsetX += rglyph->indexGlyph->width + 1;
     }
 
     DrawBlinkingCursor(use2D);
@@ -1566,11 +1566,11 @@ void TextManager::InternalProcessPendingMessage()
         int glyphIdx = GetNextFontGlyphIndex(srcCursor, fontIndex_19dc_);
         if (glyph != NULL && glyphIdx >= 0)
         {
-            int glyphAllocIdx = GetGlyphIndex(glyph);
+            int glyphAllocIdx = 0; //GetGlyphIndex(glyph);
             unknown_7c_ += glyph->tagLength;
             if (glyphAllocIdx < 0)
             {
-                unsigned short newAllocIdx = LoadNewGlyph(glyphIdx, glyph, fontIndex_19dc_);
+                unsigned short newAllocIdx = 0;// = LoadNewGlyph(glyphIdx, glyph, fontIndex_19dc_);
                 if (speakerDifference_19c2_ == 0)
                     indexBuffer_1882_[unknown_1942_] = newAllocIdx;
                 *dstCursor = newAllocIdx;
