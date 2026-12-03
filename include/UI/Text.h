@@ -554,9 +554,21 @@ public:
 #elif defined(jpn)
     UIElement* mainUIElement_34_; // jpn: 0x0
     OBJTextUI* objUI_38_; // jpn: 0x4
-    char unk_jp_8[0x44 - 0x8];
+    char unk_jp_8[4];
+    int unknown_40_; // jpn: 0xc
+    int unknown_44_; // jpn: 0x10
+    char unk_jp_14[4];
+    unsigned short* glyphIndexList_4c_; // jpn: 0x18
+    char* currentPageMessage_50_; // jpn: 0x1c
+    char* unknown_54_; // jpn: 0x20
+    char* unknown_58_; // jpn: 0x24
+    char unk_jp_28[0x38 - 0x28];
+    unsigned int glyphIndexListLength_6c_; // jpn: 0x38
+    unsigned int unknown_70_; // jpn: 0x3c
+    unsigned int unknown_74_; // jpn: 0x40
     unsigned int unknown_78_; // jpn: 0x44
-    char unk_jp_48[8];
+    char unk_jp_48[4];
+    void* unknown_8c_; // jpn: 0x4c
     DialogueOptionManager dialogueOptions_90_; // jpn: 0x50
     char unk_jp_218[4];
     unsigned char substruct_2cc_[4]; // jpn: 0x21c
@@ -565,27 +577,33 @@ public:
     OBJSpriteSet::Metatile* cursorMetatiles_2dc_; // jpn: 0x22c, haven't placed this one yet
     OBJSpriteSet::List* cursorSpriteList_2e0_; // jpn: 0x230
     short unknown_2e4_; // jpn: 0x234
-    char unk_jp_236[0x7e4 - 0x236];
+    char unk_jp_236[0x7e2 - 0x236];
+    char voiceSoundEffectTimer_912_; // jpn: 0x7e2
+    char unk_jp_7e3[1];
     TextBox mainTextBox_914_; // jpn: 0x7e4
     char unk_jp_800[0x824 - 0x800];
     int chosenAnswer_954_; // jpn: 0x824
     int unknown_958_; // jpn: 0x828
-    char unk_jp_828[0x60 - 0x2c];
+    char unk_jp_828[0x5c - 0x2c];
+    int questionType_98c_; // jpn: 0x85c
     int centerX_990_; // jpn: 0x860
     int unknown_994_; // jpn: 0x864
-    char unk_jp_868[4];
+    int unknown_998_; // jpn: 0x868
     int speakerVoiceType_99c_; // jpn: 0x86c
     int pauseType_9a0_; // jpn: 0x870
     int gyouParameter_9a4_; // jpn: 0x874
-    char unk_jp_874[0xc];
+    int fadeFullVisibilityLength_9a8_; // jpn: 0x878
+    int fadeFullVisibilityTimer_9ac_; // jpn: 0x87c
+    int fadeRescaledAlpha_9b0_; // jpn: 0x880
     int numGlyphsInUse_9b4_; // jpn: 0x884
     // holds data about glyphs that are used in the current message
     RenderGlyph glyphs_[0x80]; // jpn: 0x888
     // number of times a glyph is used within message
     unsigned char glyphRefcounts_17b8_[0x80]; // jpn: 0x1688
-    char unk_jp_1708[8];
+    int npcID_1838_; // jpn: 0x1708
+    char unk_jp_170c[4];
     fix32_t turnAngle_1840_; // jpn: 0x1710
-    char unk_jp_1714[4];
+    fix32_t npcAngleToUse_1844_; // jpn: 0x1714
     int unknown_1848_[4]; // jpn: 0x1718
     int unknown_1858_; // jpn: 0x1728
     int unknown_185c_; // jpn: 0x172c
@@ -601,7 +619,9 @@ public:
     char tagSTArray1_194e_[4]; // jpn: 0x177c
     char tagSTArray2_1952_[4]; // jpn: 0x1780
     char tagSTArrayIndex_1956_; // jpn: 0x1784
-    char unk_jp_1785[4];
+    char unk_jp_1785[2];
+    unsigned char npcReactionSoundTimer_1959_;
+    char unk_jp_1788[1];
     // 0x2: shadow (used e.g. by pickup text)
     // 0x4: text will fade in & out
     // --> 0x8: text currently fading in
@@ -610,7 +630,8 @@ public:
     // 0x40: vertically centered text
     // 0x80: outline
     unsigned char effects_195b_; // jpn: 0x1789
-    char unk_jpn_178a[2];
+    unsigned char unknown_195c_; // jpn: 0x178a
+    unsigned char boxShakeTimer_195d_; // jpn: 0x178b
     unsigned char autoValue_195e_; // jpn: 0x178c
     unsigned char autoRemainingTime_195f_; // ???, jpn: 0x178d ?
     unsigned char pageTValue_1960_; // jpn: 0x178e
@@ -623,20 +644,30 @@ public:
     unsigned char showWindow_19b1_; // jpn: 0x17e1
     unsigned char unknown_19b2_; // jpn: 0x17e2
     unsigned char voicePlaybackState_19b3_; // jpn: 0x17e3
-    char unk_jp_17e4[0x8 - 0x4];
+    char unk_jp_17e4[2];
+    bool npcTurnInProgress_19b6_; // jpn: 0x17e6
+    unsigned char npcReactionSoundPlaying_19b7_; // jpn: 0x17e7
     unsigned char cenTag_19b8_; // jpn: 0x17e8
     char unk_jp_17e9[1];
     unsigned char unknown_19ba_; // jpn: 0x17ea
     char skipTag_19bb_; // jpn: 0x17eb
-    char unk_jp_17ec[0xf7 - 0xec];
+    char unk_jp_17ec[0xf0 - 0xec];
+    bool boxShakeActive_19c0_; // jpn: 0x17f0
+    bool boxShakePending_19c1_; // jpn: 0x17f1
+    char unk_jp_17f1[0xf7 - 0xf2];
     bool recoveryParam_19c6_; // jpn: 0x17f7
     bool recoveryParam_19c7_; // jpn: 0x17f8
     char unk_jp_17f9[2];
     bool cursorPresent_19ca_; // jpn: 0x17fb
     char unk_jp_17fc[1];
     unsigned char unknown_19cc_; // jpn: 0x17fd
-    unsigned char unknown_19cd_;
-    char unk_jp_17ff[5];
+    unsigned char unknown_19cd_; // jpn: 0x17fe
+    unsigned char unk_jp_17ff_0 : 2;
+    unsigned char unknown_19d0_ : 1; // jpn: 0x17ff.2
+    unsigned char unk_jp_17ff_3 : 1;
+    unsigned char unknown_19d2_ : 1; // jpn: 0x17ff.3
+    unsigned char unk_jp_17ff_5 : 3;
+    char unk_jp_1800[4];
     TextBoxGraphics textBoxGraphics_19e0_; // jpn: 0x1804
     TextureArena* textureArena_1e28_; // jpn: 0x1c4c
     
@@ -653,32 +684,17 @@ public:
     char maybeNumAlive_31_;
     char pad_32[2];
     int unknown_3c_;
-    int unknown_40_;
-    int unknown_44_;
     char* fullMessage_48_;
-    // up to 0x80 different glyphs can be displayed at once (see the
-    // RenderGlyph array below), this stores indices into that array
-    // for each character of the message. Shared between speaker and
-    // main message
-    unsigned short* glyphIndexList_4c_;
-    char* currentPageMessage_50_;
-    char* unknown_54_;
-    char* unknown_58_; // accessed as unsigned in 0206b224
-    // unknown pointer (copied from 02107824) of size 0x960
     void* ptr_5c;
     // holds pointer at 02107818, size 0x960
     char* pageScratchBuffer_60_;
     // holds pointer at 0210780c, size 0x960
     char* scratchBuffer_64_;
     unsigned int length_68_;
-    unsigned int glyphIndexListLength_6c_;
-    unsigned int unknown_70_;
-    unsigned int unknown_74_;
     int unknown_7c_;
     int unknown_80_;
     int mainMessageStartOffset_84_;
     unsigned int glyphIndexListMainMessageStart_88_;
-    void* unknown_8c_;
     int unknown_2c8_;
     int cursorObjectsLoadHandle_2d0_;
     // has 0x400 bytes allocated to it
@@ -701,21 +717,13 @@ public:
     unsigned char valueAlignments_8f1_[16];
     char unknown_901_;
     unsigned char valueWidths_902_[16];
-    char voiceSoundEffectTimer_912_; // counts up, when >= 4 subtract 4 and play the sound effect
     char unk_913[1];
     TextBox speakerTextBox_930_;
     int unknown_94c_;
     int unknown_950_;
     char substructOrArray_95c_[0x20];
     char substructOrArray_97c_[0x10];
-    int questionType_98c_;
-    int unknown_998_;
-    int fadeFullVisibilityLength_9a8_;
-    int fadeFullVisibilityTimer_9ac_;
-    int fadeRescaledAlpha_9b0_;
-    int npcID_1838_;
     fix32_t npcPriorRotation_183c_;
-    fix32_t npcAngleToUse_1844_;
     int unknown_1868_;
     char partyMemberIndex_1880_;
     char unk_1881[1];
@@ -726,26 +734,18 @@ public:
     short unknown_1946_;
     char unknown_1957_;
     char unknown_1958_;
-    unsigned char npcReactionSoundTimer_1959_;
     char unknown_195a_;
-    unsigned char unknown_195c_;
-    // low 2 bits determine which offset among (-2, 0), (0, 0), (0, -3), (0, 0) to apply to speaker name
-    unsigned char boxShakeTimer_195d_;
     unsigned char unknown_1962_;
     char unk_1963[1];
     ClipWindow clipWindows_[2];
     char unknown_19ac_;
     unsigned char unknown_19b4_;
     char unknown_19b5_;
-    bool npcTurnInProgress_19b6_;
-    unsigned char npcReactionSoundPlaying_19b7_;
     unsigned char unknown_19b9_;
     unsigned char unknown_19bc_;
     char unknown_19bd_;
     unsigned char unknown_19be_;
     unsigned char unknown_19bf_;
-    bool boxShakeActive_19c0_;
-    bool boxShakePending_19c1_;
     unsigned char speakerDifference_19c2_;
     unsigned char unknown_19c3_;
     unsigned char unknown_19c4_;
@@ -755,9 +755,7 @@ public:
     unsigned char unknown_19cb_;
     bool unknown_19ce_;
     unsigned char unknown_19cf_;
-    unsigned char unknown_19d0_;
     unsigned char unknown_19d1_;
-    unsigned char unknown_19d2_;
     unsigned char unknown_19d3_;
     char unknown_19d4_;
     // Q: does this count for a group of enemies too?
@@ -1152,7 +1150,8 @@ public:
     void SubstituteControlTags(char* input, char* output);
     
 #ifdef jpn
-    
+    bool IsWordControl(unsigned short word) const;
+    int GetControlWordNumExtraWords(unsigned short word) const;
     void SubstituteJpnTags(char* input, char* output);
     void AdvanceTextCursorTo(char** cursor, const char* target, unsigned int targetLength) const;
 #endif
@@ -1168,8 +1167,10 @@ public:
 
     // usa: func_0206aa28
     void CopyPage();
+#ifdef usa
     // usa: func_0206abf8
     int GetControlWordNumExtraWords(const char* input) const;
+#endif
     // usa: func_0206ac6c
     bool IsNextCharacterControl(const char* input) const;
     // usa: func_0206ac94
@@ -1181,9 +1182,13 @@ public:
 
     // usa: func_0206b104
     void ReleaseMainMessageGlyphs();
+#if defined(usa)
     // usa: func_0206b198
-    // decreases the refcount for a character (ascii or control)
+    // decreases the refcount for a character (glyph allocation index or control)
     void ReleaseGlyphByIndex(unsigned short ch);
+#elif defined(jpn)
+    void ReleaseGlyphByIndex(unsigned char fontSize, unsigned short ch);
+#endif
     // usa: func_0206b224
     void LoadNextPage();
     // usa: func_0206b2c8

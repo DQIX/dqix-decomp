@@ -2426,7 +2426,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
     {
         unsigned short indexBufferLength = unknown_1942_;
         for (unsigned short i = 0; i < indexBufferLength; i++)
-            ReleaseGlyphByIndex(indexBuffer_1882_[i]);
+            ReleaseGlyphByIndex(12, indexBuffer_1882_[i]);
 
         // bug? this writes 0x01 and not 0xff01
         memset(indexBuffer_1882_, 0xff01, sizeof(indexBuffer_1882_));

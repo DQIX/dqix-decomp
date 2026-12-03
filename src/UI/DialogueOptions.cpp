@@ -193,7 +193,11 @@ void DialogueOptionManager::AddOption(const char* text)
     numTouchRegions_dc_++;
 }
 
+#if defined(usa)
 void DialogueOptionManager::ConfigureTouchRegions(bool alignWidth, int widthAdjust)
+#elif defined(jpn)
+void DialogueOptionManager::ConfigureTouchRegions()
+#endif
 {
     (void)TextManager::GetInstance();
     int numOptions = gridMenu_1c_.keyInput_54_.gridHeight_c_;
@@ -201,7 +205,7 @@ void DialogueOptionManager::ConfigureTouchRegions(bool alignWidth, int widthAdju
     textBox_b4_.width = textWidth_d0_ + 24;
     textBox_b4_.height = minHeight + (numOptions - 1) * (verticalSpacing_d8_ - 12);
 
-#ifndef jpn
+#ifdef usa
     if (alignWidth)
     {
         short roundedUp = (textBox_b4_.width + 7) & ~7;

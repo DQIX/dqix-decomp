@@ -73,8 +73,12 @@ public:
 
     // usa: func_0205cb74
     void AddOption(const char* text);
+#if defined(usa)
     // usa: func_0205cc50
     void ConfigureTouchRegions(bool alignWidth, int widthAdjust);
+#elif defined(jpn)
+    void ConfigureTouchRegions();
+#endif
     // usa: func_0205cd28
     void Show();
     // usa: func_0205cd94
