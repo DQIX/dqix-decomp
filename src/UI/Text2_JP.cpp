@@ -42,6 +42,8 @@ extern "C"
 
     int func_02042764(const char*);
 
+    int func_020474b4(TextManager*, int);
+
     int func_02047944(void*);
     int func_02047980(void*, int);
 
@@ -75,7 +77,10 @@ extern "C"
     void func_020d0c74(int*);
 
     // alternative strlen implementation
-    int func_020d2ff0(const char*);
+    int func_020d4a54(const char*);
+
+    // get name of item?
+    void func_020de968(short itemID, char* outName);
 
     void func_ov017_0218c1e0(int, char);
     void func_ov017_0218c218(char);
@@ -148,14 +153,15 @@ extern const char data_020e888c[25];
 typedef char JPNColorName[3];
 extern const JPNColorName data_020e88a5[10];
 
+extern char* data_020f0784[]; // strings representing, according to google, "lord", "host", "PC", "independent", "beginning"
 extern void (TextManager::*data_020f079c[2])(int);
 
 extern char data_020f07b4[]; // "???" (yes)
 extern char data_020f07b9[]; // "??????" (no)
 extern char data_020f07c0[]; // "??????" (accept?)
 extern char data_020f07c7[]; // "????" (decline?)
-extern char data_020f07ce[]; // "?u"
-extern char data_020f07d1[]; // "??"
+extern char data_020f07ce[]; // "「"
+extern char data_020f07d1[]; // "○" (circle, some kind of control char?)
 extern char data_020f07d4[]; // "[WPN"
 extern char data_020f07d9[]; // "[ACTER"
 extern char data_020f07e0[]; // "[SEL"
@@ -164,14 +170,14 @@ extern char data_020f07ed[]; // "[ACTION"
 extern char data_020f07f5[]; // "[REFLEX"
 extern char data_020f07fd[]; // "[VAL"
 extern char data_020f0802[]; // "%d"
-extern char data_020f0805[]; // "[??????"
-extern char data_020f080d[]; // "[?A?C?e??"
+extern char data_020f0805[]; // "[文字列" ("[String")
+extern char data_020f080d[]; // "[アイテム" ("[Item")
 extern char data_020f0817[]; // "[NUMBER]"
 extern char data_020f0820[]; // "[Number]"
-extern char data_020f0829[]; // "[???l"
+extern char data_020f0829[]; // "[数値" ("[numerical value")
 extern char data_020f082f[]; // "%d<W=%d>"
 extern char data_020f0838[]; // "<W=%d>%d"
-extern char data_020f0841[]; // "?G???["
+extern char data_020f0841[]; // "エラー" ("error")
 extern char data_020f0848[]; // "<SIZE="
 extern char data_020f084f[]; // "<SELECT_ITEM>"
 extern char data_020f085d[]; // "<PAGE_T="
@@ -1268,7 +1274,7 @@ void TextManager::InternalDraw(bool use2D)
     if (unknown_19b9_ == 1)
         pViewport = unknown_1848_;
     
-    if (unknown_54_ == NULL || unknown_58_ == NULL)
+    if (unknown_54_ == NULL | unknown_58_ == NULL)
         return;
     if (glyphIndexListLength_6c_ == 0)
         return;
@@ -1295,8 +1301,7 @@ void TextManager::InternalDraw(bool use2D)
     unsigned short nextWord;
     if (unknown_19c5_ != 0)
     {
-        nextWord = glyphIndexList_4c_[unknown_78_];
-        if (!IsNextCharacterInteractionControl(&nextWord))
+        if (!IsWordInteractionControl(glyphIndexList_4c_[unknown_78_]))
             return;
     }
 
@@ -1437,7 +1442,7 @@ void TextManager::InternalDraw(bool use2D)
     if (textureArena_1e28_ == NULL)
         return;
     
-    unsigned int imageVRAMOffsetDiv8 = textureArena_1e28_->textureImageHandle_ << 16;
+    unsigned int imageVRAMOffset = textureArena_1e28_->GetImageVRAMOffset();
     GXFIFO_MATRIX_PUSH = 0;
     GXFifoWriteTranslate(MAKEFIX32(0), MAKEFIX32(116), MAKEFIX32(1024));
     GXFifoWriteScale(MAKEFIX32(1), MAKEFIX32(1), MAKEFIX32(1));
@@ -1451,7 +1456,7 @@ void TextManager::InternalDraw(bool use2D)
     GXFIFO_SPECULAR_EMISSION = 0x4210; // specular (16,16,16), emission 0, don't use table
     // size 256x128, texture format 3 (4bpp), color 0 transparent, 
     // transformation mode = texcoord source
-    GXFIFO_TEXIMAGE_PARAMS = 0x6e500000 | (imageVRAMOffsetDiv8 >> 16);
+    GXFIFO_TEXIMAGE_PARAMS = 0x6e500000 | ((imageVRAMOffset + 0x700) >> 3);
     GXFIFO_PALETTE_BASE = data_0210773c >> 4;
     // render both front/back, alpha = 31, id = 0x3e = 62
     GXFIFO_POLYGON_ATTRIBUTES = 0x3e1f00c0;
@@ -1635,808 +1640,6 @@ void TextManager::ProcessUkeYameInput(int input)
     }
 }
 
-bool TextManager::IsNextCharacterInteractionControl(const void *input) const
-{
-    unsigned short word;
-    memcpy(&word, input, 2);
-    if (word >= 0xff01 && word <= 0xff0d)
-        return true;
-    return false;
-}
-
-void TextManager::InternalProcessPendingMessage()
-{
-    if (unknown_54_ == NULL || unknown_58_ == NULL || unknown_70_ <= glyphIndexListLength_6c_)
-        return;
-
-    while (glyphIndexListLength_6c_ < unknown_70_)
-    {
-        char* srcCursor = 0;//currentPageMessage_50_ + unknown_7c_;
-        unsigned short* dstCursor = glyphIndexList_4c_ + glyphIndexListLength_6c_;
-
-        unsigned short control;
-        memcpy(&control, srcCursor, 2);
-        if (IsNextCharacterControlAlt(&control))
-        {
-            *dstCursor = control;
-            unknown_7c_ += 2;
-            glyphIndexListLength_6c_++;
-            int numExtraWords = GetControlWordNumExtraWords(&control);
-            memcpy(dstCursor + 1, srcCursor + 2, numExtraWords * 2);
-            unknown_7c_ += numExtraWords * 2;
-            glyphIndexListLength_6c_ += numExtraWords;
-            continue;
-        }
-
-        if (speakerDifference_19c2_ == 0)
-        {
-            unknown_19c4_ = true;
-            if (unknown_1946_ <= 0)
-                unknown_19c4_ = false;
-            if (memcmp(srcCursor, data_EN_020f08dc, 2) == 0)
-            {
-                if (unknown_1942_ == 0)
-                    unknown_19c4_ = false;
-                else
-                {
-                    short widthAlignPadding = 8 - (speakerNameWidth_1944_ & 7);
-                    speakerTextBox_930_.width = speakerNameWidth_1944_ + 18 + widthAlignPadding;
-                    speakerTextBox_930_.height = 22;
-                    speakerDifference_19c2_ = true;
-                }
-                unknown_19c3_ = true;
-            }
-        }
-
-        FontIndexFile::Glyph* glyph = GetNextFontGlyph(srcCursor, fontIndex_19dc_);
-        int glyphIdx = GetNextFontGlyphIndex(srcCursor, fontIndex_19dc_);
-        if (glyph != NULL && glyphIdx >= 0)
-        {
-            int glyphAllocIdx = 0; //GetGlyphIndex(glyph);
-            unknown_7c_ += glyph->tagLength;
-            if (glyphAllocIdx < 0)
-            {
-                unsigned short newAllocIdx = 0;// = LoadNewGlyph(glyphIdx, glyph, fontIndex_19dc_);
-                if (speakerDifference_19c2_ == 0)
-                    indexBuffer_1882_[unknown_1942_] = newAllocIdx;
-                *dstCursor = newAllocIdx;
-                glyphIndexListLength_6c_++;
-                numGlyphsInUse_9b4_++;
-                numGlyphsInUse_9b4_ &= 0x7f;
-                break;
-            }
-            unsigned short allocIdx16 = (unsigned short)glyphAllocIdx;
-            if (speakerDifference_19c2_ == 0)
-            {
-                indexBuffer_1882_[unknown_1942_] = allocIdx16;
-                unknown_1942_++;
-                unknown_1942_ &= 0x3f;
-            }
-            *dstCursor = allocIdx16;
-            if (glyphRefcounts_17b8_[allocIdx16] < 255)
-                glyphRefcounts_17b8_[allocIdx16]++;
-        }
-        else
-        {
-            char nextCh = *srcCursor;
-            if (speakerDifference_19c2_ == 0 && nextCh == ' ')
-            {
-                indexBuffer_1882_[unknown_1942_] = ControlWord_Unknown_ff19;
-                unknown_1942_++;
-                unknown_1942_ &= 0x3f;
-            }
-            *dstCursor = ControlWord_Unknown_ff19;
-            unknown_7c_++;
-        }
-        glyphIndexListLength_6c_++;
-    }
-
-    if (speakerDifference_19c2_ == 0)
-    {
-        unknown_1942_++;
-        unknown_1942_ &= 0x3f;
-    }
-}
-
-void TextManager::InternalUpdatePendingMessages(unsigned int minTicks)
-{
-    if (minTicks == 0)
-        return;
-    unsigned int dt = GameState::GetInstance()->GetTickCount();
-    int loopCounter = minTicks;
-    if (loopCounter < dt)
-        loopCounter = dt;
-    while (loopCounter > 0)
-    {
-        InternalProcessPendingMessage();
-        if (loopCounter != 0)
-            loopCounter--;
-    }
-}
-
-void TextManager::ProcessTextContinuation(const char* message)
-{
-    ReleaseMainMessageGlyphs();
-    memset(fullMessage_48_, 0, 0x960);
-    char* bufferA = pageScratchBuffer_60_;
-    char* bufferB = scratchBuffer_64_;
-    SubstituteValueTags(message, bufferA);
-    SubstituteUnsupportedCharacters(bufferA, bufferB, fontIndex_19dc_);
-    SubstituteConditionals(bufferB, bufferA, fontIndex_19dc_);
-    SubstituteNamesAndArticles(bufferA, bufferB, fontIndex_19dc_);
-    SubstituteCaps(bufferB, bufferA, fontIndex_19dc_);
-    SubstituteControlTags(bufferA, bufferB);
-    LoadFirstPage(bufferB, 227);
-    pauseType_9a0_ = 5;
-}
-
-void CapitalizeSection(char* str, int numChars)
-{
-    if (str == NULL)
-        return;
-    for (int i = 0; i < numChars; i++)
-    {
-        if (*str == 0)
-            break;
-
-        int c = *str;
-        if (c >= 'a' && c <= 'z')
-            c -= ('a' - 'A');
-        *str = c;
-        str++;
-    }
-}
-
-CBool DoesTextStartWithVowel(const Noun* noun, const char* text, int fontType)
-{
-    if (noun != NULL && noun->startsWithVowel_)
-        return true;
-
-    if (text == NULL)
-        return false;
-
-    FontIndexFile::Glyph* glyph = GetNextFontGlyph(text, fontType);
-    if (glyph != NULL)
-        return glyph->isVowel;
-    else
-        return false;
-}
-
-CBool DoesTextStartWithFrenchVowel(const Noun* noun, const char* text, int fontType)
-{
-    if (noun != NULL && !noun->specialVowelBehavior_)
-        return noun->startsWithVowel_;
-
-    FontIndexFile::Glyph* glyph = GetNextFontGlyph(text, fontType);
-    if (glyph != NULL)
-    {
-        if (glyph->isVowel)
-            return true;
-        char ch = *text;
-        const char* nextText = text + glyph->tagLength;
-        if (ch == 'h')
-        {
-            FontIndexFile::Glyph* nextGlyph = GetNextFontGlyph(nextText, fontType);
-            if (nextGlyph != NULL && nextGlyph->isVowel)
-            {
-                return !DoesTextStartWithVowel(noun, nextText + nextGlyph->tagLength, fontType);
-            }
-        }
-        else if (ch == 'y')
-        {
-            return !DoesTextStartWithVowel(noun, nextText, fontType);
-        }
-    }
-    return false;
-}
-
-void CapitalizeFirstGlyph(const char *input, char *output, int fontIndex)
-{
-    if (input == NULL)
-        return;
-
-    sprintf(output, input);
-    if (*input == 0)
-        return;
-    FontIndexFile::Glyph* glyph = GetNextFontGlyph(input, fontIndex);
-    if (glyph == NULL || !glyph->unk_5_bit_7)
-        return;
-    CapitalizeSection(output, glyph->tagLength);
-}
-
-int GetNextNumberInString(const char* str)
-{
-    while (*str != 0)
-    {
-        if (*str >= '0' && *str <= '9')
-            return func_020059b0(str);
-        str++;
-    }
-    return 0;
-}
-
-void ProcessVALTag(const char* input, char** ppOutput, TextManager* manager, int index)
-{
-    int lookupIndex = GetNextNumberInString(input);
-    
-    int value = manager->valueLookup_8b0_[lookupIndex - 1];
-    int totalWidth = manager->valueWidths_902_[lookupIndex - 1];
-    int alignment = manager->valueAlignments_8f1_[lookupIndex - 1];
-
-    if (totalWidth != 0)
-    {
-        int padding = totalWidth * 8 - MeasureNumberTextWidth(0, value);
-        switch (alignment)
-        {
-        case 0: // pad on the right?
-            *ppOutput += sprintf(*ppOutput, data_EN_020f08df, value, padding);
-            break;
-        case 1: // pad on the left?
-            *ppOutput += sprintf(*ppOutput, data_EN_020f08e8, padding, value);
-            break;
-        default:
-            *ppOutput += sprintf(*ppOutput, data_EN_020f08f1, value);
-            break;
-        }
-    }
-    else
-    {
-        *ppOutput += sprintf(*ppOutput, data_EN_020f08f1, value);
-    }
-}
-
-typedef void(*PFNProcessVALTag)(const char*, char**, TextManager*, int);
-extern const TextProcessingCallback<PFNProcessVALTag> data_020e7e5c[];
-
-void TextManager::SubstituteValueTags(const char *input, char *argOutput)
-{
-    if (input == NULL || argOutput == NULL)
-        return;
-    char* output = argOutput;
-
-    while (true)
-    {
-        if (*input == 0)
-            break;
-        
-        if (*input == '<')
-        {
-            const char* tagEnd = GetTextTagEnd((char*)input); // don't remove this cast
-            if (tagEnd != NULL)
-            {
-                bool processedTag = false;
-                const TextProcessingCallback<PFNProcessVALTag>* candidate;
-                const char* tagInterior = input + 1;
-                for (candidate = data_020e7e5c; candidate->tag != NULL; candidate++)
-                {
-                    if (!DoesStringBeginWith(tagInterior, candidate->tag))
-                        continue;
-                    if (candidate->callback != NULL)
-                    {
-                        int valueIndex = 0;
-                        int tagPrefixLength = func_020d2ff0(candidate->tag);
-                        char digit = tagInterior[tagPrefixLength];
-                        if (digit >= '1' && digit <= '9')
-                            valueIndex = func_020059b0(tagInterior + tagPrefixLength) - 1;
-                        candidate->callback(tagInterior, &output, this, valueIndex);
-                    }
-                    input = tagEnd + 1;
-                    processedTag = true;
-                    break;
-                }
-
-                if (processedTag)
-                    continue;
-            }
-        }
-
-        *output = *input++;
-        output++;
-    }
-
-    *output = *input;
-}
-
-void TextManager::SubstituteUnsupportedCharacters(char* input, char* output, unsigned char fontType)
-{
-    if (input == NULL || output == NULL)
-        return;
-
-    while (true)
-    {
-        char nextInputChar = *input;
-        if (nextInputChar == 0)
-            break;
-
-        if (input[0] == '\\' && input[1] == 'n')
-        {
-            output[0] = input[0];
-            output[1] = input[1];
-            output += 2;
-            input += 2;
-            continue;
-        }
-
-        FontIndexFile::Glyph* glyph = GetNextFontGlyph(input, fontType);
-        if (glyph != NULL)
-        {
-            int tagLength = glyph->tagLength;
-            memcpy(output, input, tagLength);
-            input += tagLength;
-            output += tagLength;
-            continue;
-        }
-
-        if (nextInputChar == '<')
-        {
-            const char* tagEnd = GetTextTagEnd(input);
-            if (tagEnd != NULL)
-            {
-                memcpy(output, input, tagEnd - input + 1);
-                CapitalizeSection(output, tagEnd - input + 1);
-                int copyLength = tagEnd - input;
-                input += copyLength + 1;
-                output += copyLength + 1;
-                continue;
-            }
-        }
-
-        if (nextInputChar == ' ' || nextInputChar == '/' || nextInputChar == '\n')
-        {
-            *output++ = *input++;
-            continue;
-        }
-
-        memcpy(output, data_EN_020f08f4, 3);
-        input++;
-        output += 3;
-    }
-
-    *output = *input;
-}
-
-// Takes a string of form
-// .....[match]....[open]....[close]
-// and cuts out [open]....[close] in place
-// (no square brackets in the actual string)
-// Returns a pointer past the end of [match].
-// if open == close then only [open] will be cut out
-char* RemoveTextBetweenTags(char* input, const char* match, const char* open, const char* close)
-{
-    char* searchStart = strstr(input, match);
-    if (searchStart != NULL)
-    {
-        char* firstOpen = strstr(searchStart, open);
-        if (firstOpen != NULL)
-        {
-            char* firstClose = strstr(firstOpen, close);
-            if (firstClose != NULL)
-            {
-                input = searchStart + func_020d2ff0(match);
-                char* afterClose = firstClose + func_020d2ff0(close);
-
-                char* copyDest = input;
-                char* copySource = input;
-                while (true)
-                {
-                    if (copySource == firstOpen)
-                        copySource = afterClose;
-                    char ch = *copySource;
-                    *copyDest = ch;
-                    if (ch == 0)
-                        break;
-                    copyDest++;
-                    copySource++;
-                }
-            }
-        }
-    }
-    return input;
-}
-
-struct ConditionProcessor
-{
-    struct TagWordSet
-    {
-        char indices[4];
-    };
-
-    TagWordSet tagWordSets[4];
-    int (*callback)(GameState*, TextManager*, int);
-};
-typedef char TagWord[12];
-
-extern const TagWord data_020e80cc[];
-extern const ConditionProcessor data_020e833c[];
-
-void BuildConditionTag(const ConditionProcessor::TagWordSet& words, char* out)
-{
-    if (words.indices[0] < 0)
-        return;
-
-    char stringBuilder[48] = {0};
-    const char* indexPtr = words.indices;
-    for (int i = 0; i < 4; i++)
-    {
-        if (*indexPtr < 0)
-            break;
-        if (i != 0)
-            strcat(stringBuilder, data_020f08f8);
-        strcat(stringBuilder, data_020e80cc[*indexPtr]);
-        indexPtr++;
-    }
-    sprintf(out, data_EN_020f08fa, stringBuilder);
-}
-
-void TextManager::SubstituteConditionals(char *input, char *output, unsigned char fontType)
-{
-    GameState* gameState = GameState::GetInstance();
-    while (true)
-    {
-        char nextChar = *input;
-        if (nextChar == '\0')
-            break;
-        
-        if (nextChar == '<' && CaseInsensitiveDoesStringBeginWith(input, data_EN_020f08ff) && GetTextTagEnd(input) != NULL)
-        {
-            char* inputNoSkip = input;
-            for (const ConditionProcessor* condition = data_020e833c; condition->callback != NULL; condition++)
-            {
-                char ifTag[48] = {0};
-                BuildConditionTag(condition->tagWordSets[0], ifTag);
-                if (CaseInsensitiveDoesStringBeginWith(input, ifTag))
-                {
-                    int evaluation = condition->callback(gameState, this, fontType);
-                    char elseOrSecondTag[48] = {0};
-                    char thirdTag[48] = {0};
-                    char endifTag[48] = {0};
-                    BuildConditionTag(condition->tagWordSets[1], elseOrSecondTag);
-                    BuildConditionTag(condition->tagWordSets[2], thirdTag);
-                    BuildConditionTag(condition->tagWordSets[3], endifTag);     
-                    switch (evaluation)
-                    {
-                    case 0:
-                        // turns <if>A<else>B<endif>blah into <if>Ablah within input,
-                        // then input skips past the <if>
-                        input = RemoveTextBetweenTags(input, ifTag, elseOrSecondTag, endifTag);
-                        break;
-                    case 1:
-                        if (thirdTag[0] != '\0')
-                        {
-                            // <if>A<if2>B<if3>C<endif> becomes <if>A<if2>B
-                            // and pointer skips to B
-                            input = RemoveTextBetweenTags(input, elseOrSecondTag, thirdTag, endifTag);
-                        }
-                        else
-                        {
-                            // <if>A<else>B<endif> becomes <if>A<else>B
-                            // and pointer skips to B
-                            input = RemoveTextBetweenTags(input, elseOrSecondTag, endifTag, endifTag);
-                        }
-                        break;
-                    case 2:
-                        // <if1>A<if2>B<if3>C<endif> becomes <if1>A<if2>B<if3>C
-                        // and pointer skips to C
-                        input = RemoveTextBetweenTags(input, thirdTag, endifTag, endifTag);
-                        break;
-                    default: // assume <if> is the right one
-                        input = RemoveTextBetweenTags(input, ifTag, elseOrSecondTag, endifTag);
-                        break;
-                    }   
-                    break; // out of inner for loop
-                }
-            }
-            if (input != inputNoSkip)
-                continue;
-        }
-
-        *output = nextChar;
-        output++;
-        input++;
-    }
-
-    *output = '\0';
-}
-
-void ConvertHeroTag(const char* input, char** output, TextManager* mgr, int num)
-{
-    PartyMember* hero = GameState::GetInstance()->GetPartyMemberByIndex(0);
-    if (hero == NULL)
-        return;
-    
-    // silly matching hack
-    BaseCombatStats* stats = *(BaseCombatStats* volatile*)&hero->baseStats_;
-    *output += sprintf(*output, stats->name);
-}
-
-void ConvertLeaderTag(const char* input, char** output, TextManager* mgr, int num)
-{
-    PartyMember* leader = GameState::GetInstance()->GetPartyLeader();
-    if (leader == NULL)
-        return;
-    
-    // silly matching hack
-    BaseCombatStats* stats = *(BaseCombatStats* volatile*)&leader->baseStats_;
-    *output += sprintf(*output, stats->name);
-}
-
-void ConvertAddresseeTag(const char* input, char** output, TextManager* mgr, int num)
-{
-    PartyMember* addressee = GameState::GetInstance()->GetCartridgeProtagonist();
-    if (addressee == NULL)
-        return;
-    
-    // silly matching hack
-    BaseCombatStats* stats = *(BaseCombatStats* volatile*)&addressee->baseStats_;
-    *output += sprintf(*output, stats->name);
-}
-
-void ConvertTmapSecTag(const char* input, char** output, TextManager* mgr, int)
-{
-    int index = GetNextNumberInString(input) - 1;
-    char* source = mgr->tmapSecStrings_2ec_[index];
-    if (source == NULL)
-        return;
-    *output += sprintf(*output, source);
-}
-
-void ConvertStrTag(const char* input, char** output, TextManager* mgr, int)
-{
-    int index = GetNextNumberInString(input) - 1;
-    char* source = mgr->customStrings_4ac_[index];
-    if (source == NULL)
-        return;
-    *output += sprintf(*output, source);
-}
-
-struct NameTagProcessor
-{
-    const char* tag;
-    void (*callback)(const char*, char**, TextManager*, int);
-};
-
-extern const NameTagProcessor data_020e7e8c[6];
-
-struct GrammarTagProcessingData
-{
-    const char* tag;
-    // 0 = definitiveness, 1 = article?, 2 = plural?, 3 = case, 
-    // 4 = use item data, 5 = use monster data, 6 = use actor data
-    // 7 = use target data, 8 = use action data, 9 = use reflex(?) data
-    char infoType;
-    // e.g. if infoType = 3, specifies which case to use
-    char infoValue;
-};
-
-extern const GrammarTagProcessingData data_020e7f04[16];
-
-void TextManager::SubstituteNamesAndArticles(char *input, char *argOutput, unsigned char /*fontType*/) 
-{
-    if (input == NULL || argOutput == NULL)
-        return;
-    char* output = argOutput;
-    while (true)
-    {
-        char ch = *input;
-        if (ch == 0)
-            break;
-
-        if (ch == '<')
-        {
-            char* tagEnd = GetTextTagEnd(input);
-            if (tagEnd != NULL)
-            {
-                bool matchedTag = false;
-                char* tagInterior = input + 1;
-                for (const NameTagProcessor* candidate = data_020e7e8c; candidate->tag != NULL; candidate++)
-                {
-                    if (!DoesStringBeginWith(tagInterior, candidate->tag))
-                        continue;
-                    if (candidate->callback != NULL)
-                    {
-                        int numeric = 0;
-                        int numberOffsetInTag = func_020d2ff0(candidate->tag);
-                        if (tagInterior[numberOffsetInTag] >= '1' && tagInterior[numberOffsetInTag] <= '9')
-                            numeric = func_020059b0(tagInterior + numberOffsetInTag) - 1;
-                        candidate->callback(tagInterior, &output, this, numeric);
-                    }
-                    input = tagEnd + 1;
-                    matchedTag = true;
-                    break;
-                }
-
-                if (matchedTag)
-                    continue;
-
-                int indefinite = -1;
-                int article = 0;
-                int plural = -1;
-                int gcase = -1;
-                Noun* noun = NULL;
-
-                GrammarTagProcessingData grammarTags[16];
-                COPY_ARRAY(grammarTags, data_020e7f04);
-
-                matchedTag = false;
-                const GrammarTagProcessingData* grammarPart = grammarTags;
-                for (;; grammarPart++)
-                {
-                    const char* candidateTag = grammarPart->tag;
-                    if (candidateTag == NULL)
-                        break;
-                    int tagLength = func_020d2ff0(candidateTag);
-                    if (memcmp(tagInterior, candidateTag, tagLength) != 0)
-                        continue;
-                    
-                    matchedTag = true;
-                    tagInterior += tagLength;
-                    int nounIndex = 0;
-                    
-                    if (grammarPart->infoValue < 0 && *tagInterior >= '1' && *tagInterior <= '9')
-                        nounIndex = func_020059b0(tagInterior) - 1;
-                    switch (grammarPart->infoType)
-                    {
-                    case 0:
-                        indefinite = grammarPart->infoValue;
-                        break;
-                    case 1:
-                        article = grammarPart->infoValue;
-                        break;
-                    case 2:
-                        plural = grammarPart->infoValue;
-                        break;
-                    case 3:
-                        gcase = grammarPart->infoValue;
-                        break;
-                    case 4:
-                        noun = items_18_[nounIndex];
-                        break;
-                    case 5:
-                        noun = monsters_20_[nounIndex];
-                        break;
-                    case 6:
-                        noun = actors_0_[nounIndex];
-                        break;
-                    case 7:
-                        noun = targets_10_[nounIndex];
-                        break;
-                    case 8:
-                        noun = actions_8_[nounIndex];
-                        break;
-                    case 9:
-                        noun = reflex_2c_;
-                        break;
-                    }
-                }
-
-                if (noun != NULL)
-                    output = AddArticleAndDeclineNoun(&output, noun, indefinite, article, plural, gcase);
-
-                if (matchedTag)
-                {
-                    input = tagEnd + 1;
-                    continue;
-                }
-            }
-        }
-        else if (ch == '[')
-        {
-            if (memcmp(input, data_EN_020f0904, 4) == 0) // [WPN
-            {
-                input += 4;
-                PartyMember* member = (PartyMember*)GameState::GetInstance()->GetObject100(partyMemberIndex_1880_);
-                if (member != NULL)
-                {
-                    intptr_t intptr_foo = (intptr_t)member->partyMemberStats_ + 0x294;
-                    struct Foo { 
-                        char unk_0[4];
-                        const char* weaponName;
-                        unsigned int thing_we_care_about : 4;
-                        unsigned int other_shit : 28;
-                        char unk_c[0xc];
-                        short other_thing_we_care_about;
-                    } *pFoo = (Foo*)intptr_foo;
-                    if (pFoo != NULL && pFoo->other_thing_we_care_about > 0 && pFoo->thing_we_care_about == 0)
-                    {
-                        output += sprintf(output, pFoo->weaponName);
-                    }
-                }
-            }
-            else if (memcmp(input, data_EN_020f0909, 6) == 0) // [ACTER= [sic]
-            {
-                input += 6;
-                output += sprintf(output, actorBuffer_3ac_);
-            }
-            else
-            {
-                input++;
-                *output = ch;
-                output++;
-                continue;
-            }
-            
-            while (*input != ']' && *input != 0)
-                input++;
-
-            if (*input == 0)
-            {
-                output += sprintf(output, data_EN_020f0910);
-                break;
-            }
-            else
-            {
-                input++;
-                continue;
-            }
-
-        }
-
-        *output = *input;
-        output++;
-        input++;
-    }
-    *output = 0;
-}
-
-void TextManager::SubstituteCaps(char *input, char *output, unsigned char fontType)
-{
-    while (true)
-    {
-        if (*input == 0)
-            break;
-
-        if (*input == '<')
-        {
-            const char* tagEnd = GetTextTagEnd(input);
-            if (tagEnd != NULL && memcmp(input + 1, data_020f0916, 4) == 0)
-            {
-                input = (char*)tagEnd + 1;
-                FontIndexFile::Glyph* glyph = GetNextFontGlyph(input, fontType);
-                if (glyph != NULL && glyph->unk_5_bit_7)
-                {
-                    int tagLength = glyph->tagLength;
-                    memcpy(output, input, tagLength);
-                    CapitalizeSection(output, tagLength);
-                    input += tagLength;
-                    output += tagLength;
-                }
-
-                continue;
-            }
-        }
-
-        *output = *input;
-        output++;
-        input++;
-    }
-
-    *output = 0;
-}
-
-int ReadNumbersInTag(const char* text, int* output, int readCount)
-{
-    for (int i = 0; i < readCount; i++)
-    {
-        // if this sees anything that isn't a number the loop just ends without
-        // doing anything else
-        if (*text != 0 && ((*text >= '0' && *text <= '9') || *text == '-'))
-        {
-            output[i] = func_020059b0(text);
-            while (true)
-            {
-                if (*text == 0)
-                    break;
-                if (*text == ',' || *text == '>')
-                {
-                    text++;
-                    break;
-                }
-                text++;
-            }
-        }
-    }
-    return 0;
-}
 
 bool TextManager::IsWordInteractionControl(unsigned short word) const
 {
@@ -2483,6 +1686,139 @@ bool TextManager::IsWordControlOrJump(unsigned short word) const
     return false;
 }
 
+void TextManager::InternalProcessPendingMessage()
+{
+    if (unknown_54_ == NULL | unknown_58_ == NULL)
+        return;
+    if (unknown_70_ <= glyphIndexListLength_6c_)
+        return;
+
+    char sjisBuffer[3] = {0};
+
+    while (glyphIndexListLength_6c_ < unknown_70_)
+    {
+        unsigned short* srcCursor = currentPageMessage_50_ + glyphIndexListLength_6c_;
+        unsigned short word = *srcCursor;
+        unsigned short* dstCursor;
+        unsigned char fontSize = unknown_195a_;
+        dstCursor = glyphIndexList_4c_ + glyphIndexListLength_6c_;
+
+        if (IsWordControl(word))
+        {
+            if (word == ControlWord_ActivateFurigana)
+                unknown_jp_17f2_ = true;
+            else if (word == ControlWord_CloseFurigana)
+                unknown_jp_17f2_ = false;
+            *dstCursor = word;
+            glyphIndexListLength_6c_++;
+            int numExtraWords = GetControlWordNumExtraWords(word);
+            memcpy(dstCursor + 1, srcCursor + 1, numExtraWords * 2);
+            glyphIndexListLength_6c_ += numExtraWords;
+            continue;
+        }
+        memcpy(sjisBuffer, srcCursor, 2);
+        if (speakerDifference_19c2_ == 0)
+        {
+            unknown_19c4_ = true;
+            if (unknown_1946_ <= 0)
+                unknown_19c4_ = false;
+            fontSize = 10;
+            if (memcmp(sjisBuffer, data_020f07ce, 2) == 0)
+            {
+                if (unknown_1942_ == 0)
+                    unknown_19c4_ = false;
+                else
+                {
+                    int speakerNameWidth = unknown_1942_ * fontSize;
+                    short widthAlignPadding = 8 - (speakerNameWidth & 7);
+                    speakerTextBox_930_.width = widthAlignPadding + (speakerNameWidth + 18);
+                    speakerTextBox_930_.height = 22;
+                }
+                unknown_19c3_ = true;
+                speakerDifference_19c2_ = true;
+                fontSize = unknown_195a_;
+            }
+        }
+        if (unknown_jp_17f2_)
+            fontSize = 6;
+        int glyphIdx = GetJPNFontGlyphIndex(fontSize, sjisBuffer);
+        if (glyphIdx >= 0)
+        {
+            int glyphAllocIdx = GetGlyphIndex(sjisBuffer, fontSize);
+            if (glyphAllocIdx < 0)
+            {
+                unsigned short newAllocIdx = LoadNewGlyph(sjisBuffer, glyphIdx, fontSize);
+                if (speakerDifference_19c2_ == 0)
+                    indexBuffer_1882_[unknown_1942_] = newAllocIdx;
+                *dstCursor = newAllocIdx;
+                glyphIndexListLength_6c_++;
+                numGlyphsInUse_9b4_++;
+                numGlyphsInUse_9b4_ &= 0x7f;
+                break;
+            }
+            unsigned short allocIdx16 = (unsigned short)glyphAllocIdx;
+            if (speakerDifference_19c2_ == 0)
+            {
+                indexBuffer_1882_[unknown_1942_] = allocIdx16;
+                unknown_1942_++;
+                unknown_1942_ &= 0xf;
+            }
+            *dstCursor = allocIdx16;
+            if (glyphRefcounts_17b8_[allocIdx16] < 255)
+                glyphRefcounts_17b8_[allocIdx16]++;
+        }
+        else
+        {
+            if (speakerDifference_19c2_ == 0)
+            {
+                indexBuffer_1882_[unknown_1942_] = ControlWord_Unknown_ff19;
+                unknown_1942_++;
+                unknown_1942_ &= 0xf;
+            }
+            *dstCursor = ControlWord_Unknown_ff19;
+        }
+        glyphIndexListLength_6c_++;
+    }
+
+    if (speakerDifference_19c2_ == 0)
+    {
+        unknown_1942_++;
+        unknown_1942_ &= 0xf;
+    }
+}
+
+void TextManager::InternalUpdatePendingMessages(unsigned int minTicks)
+{
+    if (minTicks == 0)
+        return;
+    unsigned int dt = GameState::GetInstance()->GetTickCount();
+    int loopCounter = minTicks;
+    if (loopCounter < dt)
+        loopCounter = dt;
+    while (loopCounter != 0 || unknown_jp_17f2_ != 0)
+    {
+        InternalProcessPendingMessage();
+        if (loopCounter != 0)
+            loopCounter--;
+    }
+}
+
+void TextManager::ProcessTextContinuation(const char* message)
+{
+    ReleaseMainMessageGlyphs();
+    memset(fullMessage_48_, 0, 0x960);
+    char* bufferA = pageScratchBuffer_60_;
+    char* bufferB = scratchBuffer_64_;
+    SubstituteValueTags(message, bufferA);
+    SubstituteUnsupportedCharacters(bufferA, bufferB, fontIndex_19dc_);
+    SubstituteConditionals(bufferB, bufferA, fontIndex_19dc_);
+    SubstituteNamesAndArticles(bufferA, bufferB, fontIndex_19dc_);
+    SubstituteCaps(bufferB, bufferA, fontIndex_19dc_);
+    SubstituteControlTags(bufferA, bufferB);
+    LoadFirstPage(bufferB, 227);
+    pauseType_9a0_ = 5;
+}
+
 static inline void CopyControlWord(char* buffer, unsigned short word)
 {
     memcpy(buffer, &word, 2);
@@ -2491,6 +1827,202 @@ static inline void CopyControlWord(char* buffer, unsigned short word)
 static inline bool TestShiftJIS(char* buf, int target)
 {
     return ((unsigned char)buf[0] == (target & 0xff)) && (buf[1] == ((target >> 8) & 0xff));
+}
+
+void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, char* output)
+{
+    if (input == NULL || output == NULL)
+        return;
+    unsigned char fontSize = argFontSize;
+    while (*input != 0)
+    {
+        if (DoesStringBeginWith(input, data_020f07d1)) // character/party member names
+        {
+            GameState* gs = GameState::GetInstance();
+            char partyIndices[5] = {
+                0, 0, func_0200ff0c(gs), func_0200ff04(gs), func_0200ff0c(gs)
+            };
+            unsigned char i = 0;
+            bool matchedString = false;
+            for (char** pTestString = data_020f0784; *pTestString != NULL; i++, pTestString++)
+            {
+                if (!DoesStringBeginWith(input + 2, *pTestString + 2))
+                    continue;
+                PartyMember* member = gs->GetPartyMemberByIndex(partyIndices[i]);
+                if (member != NULL)
+                {
+                    input += func_020d4a54(*pTestString);
+                    output += sprintf(output, member->baseStats_->name);
+                    matchedString = true;
+                }
+                break;
+            }
+            if (matchedString)
+                continue;
+        }
+
+        char ch = *input;
+        if (ch == '[')
+        {
+            bool errorOccurred = false;
+            if (memcmp(input, data_020f07d4, 4) == 0)
+            {
+                input += 4;
+                PartyMember* member = (PartyMember*)GameState::GetInstance()->GetObject100(partyMemberIndex_1880_);
+                if (member != NULL)
+                {
+                    intptr_t intptr_foo = (intptr_t)member->partyMemberStats_ + 0x294;
+                    struct Foo { 
+                        char unk_0[4];
+                        const char* weaponName;
+                        unsigned int thing_we_care_about : 4;
+                        unsigned int other_shit : 28;
+                        char unk_c[0xc];
+                        short other_thing_we_care_about;
+                    } *pFoo = (Foo*)intptr_foo;
+                    if (pFoo != NULL && pFoo->other_thing_we_care_about > 0 && pFoo->thing_we_care_about == 0)
+                    {
+                        output += sprintf(output, pFoo->weaponName);
+                    }
+                }
+            }
+            else if (memcmp(input, data_020f07d9, 6) == 0)
+            {
+                input += 6;
+                output += sprintf(output, actorBuffer_3ac_);
+            }
+            else if (memcmp(input, data_020f07e0, 4) == 0)
+            {
+                input += 4;
+                output += sprintf(output, jpSelBuffer_jp_27c_);
+            }
+            else if (memcmp(input, data_020f07e5, 7) == 0)
+            {
+                input += 7;
+                output += sprintf(output, jpTargetBuffer_jp_2bc_);
+            }
+            else if (memcmp(input, data_020f07ed, 7) == 0)
+            {
+                input += 7;
+                output += sprintf(output, jpActionBuffer_jp_2fc_);
+            }
+            else if (memcmp(input, data_020f07f5, 7) == 0)
+            {
+                input += 7;
+                output += sprintf(output, jpReflexBuffer_jp_33c_);
+            }
+            else if (memcmp(input, data_020f07fd, 4) == 0)
+            {
+                input += 4;
+                output += sprintf(output, data_020f0802, jpValue_77c_);
+            }
+            else if (memcmp(input, data_020f0805, 7) == 0)
+            {
+                input += 7;
+                int stringIndex = func_020059b0(input) - 1;
+                if (stringIndex >= 0 && stringIndex < 16)
+                    output += sprintf(output, customStrings_4ac_[stringIndex]);
+                else
+                    errorOccurred = true;
+            }
+            else if (memcmp(input, data_020f080d, 9) == 0)
+            {
+                input += 9;
+            }
+            else if (memcmp(input, data_020f0817, 8) == 0 || memcmp(input, data_020f0820, 8) == 0)
+            {
+                input += 8;
+            }
+            else if (memcmp(input, data_020f0829, 5) == 0)
+            {
+                input += 5;
+                int numberIndex = func_020059b0(input) - 1;
+                if (numberIndex >= 0 && numberIndex < 16)
+                {
+                    int number = valueLookup_8b0_[numberIndex];
+                    unsigned char digitSpace = valueWidths_902_[numberIndex];
+                    if (digitSpace != 0)
+                    {
+                        unsigned char spareDigits = digitSpace - func_020474b4(this, number);
+                        int spaceSizePixels = spareDigits * fontSize;
+                        switch (valueAlignments_8f1_[numberIndex])
+                        {
+                        case 0:
+                            output += sprintf(output, data_020f082f, number, spaceSizePixels);
+                            break;
+                        case 1:
+                            output += sprintf(output, data_020f0838, spaceSizePixels, number);
+                            break;
+                        default:
+                            output += sprintf(output, data_020f0802, number);
+                        }
+                    }
+                    else
+                        output += sprintf(output, data_020f0802, number);
+                }
+                else
+                    errorOccurred = true;
+            }
+            else
+            {
+                *output = ch;
+                output++;
+                input++;
+                continue;
+            }
+
+            while (*input != ']' && *input != 0)
+                input++;
+            if (*input == 0)
+            {
+                output += sprintf(output, data_020f0841);
+                break;
+            }
+            input++;
+            if (errorOccurred)
+                output += sprintf(output, data_020f0841);
+            continue;
+        }
+
+        if (ch == '<')
+        {
+            if (memcmp(input, data_020f0848, 6) == 0)
+            {
+                // input pointer doesn't get advanced here...?
+                unsigned char newSize = func_020059b0(input + 6);
+                switch (newSize)
+                {
+                case 8:
+                    fontSize = 8;
+                    break;
+                case 10:
+                    fontSize = 10;
+                    break;
+                case 12:
+                    fontSize = 12;
+                    break;
+                default:
+                    fontSize = argFontSize;
+                    break;
+                }
+            }
+            if (memcmp(input, data_020f084f, 13) == 0)
+            {
+                input += 13;
+                GameState* gs = GameState::GetInstance();
+                char itemName[0x30] = {0};
+                func_020de968(*(short*)((intptr_t)gs + 0x6f9c), itemName);
+                if (func_020d4a54(itemName) != 0)
+                    output += sprintf(output, itemName);
+            }
+        }
+
+        unsigned char encodingTestByte = *input;
+        if ((encodingTestByte >= 0x81 && encodingTestByte <= 0x9f) || (encodingTestByte >= 0xe0 && encodingTestByte <= 0xea))
+            *output++ = *input++;
+        *output++ = *input++;
+    }
+    *output = 0;
 }
 
 void TextManager::SubstituteJpnTags(char* input, char* output)
@@ -3745,14 +3277,14 @@ void TextManager::LoadFirstPage(const char* inFullMsg, int boxWidth)
     if (inFullMsg == NULL)
         return;
     char* copyDest = 0;//fullMessage_48_;
-    length_68_ = func_020d2ff0(inFullMsg);
+    length_68_ = func_020d4a54(inFullMsg);
     memcpy(copyDest, inFullMsg, length_68_);
     //unknown_54_ = unknown_58_ = fullMessage_48_;
     memset(glyphIndexList_4c_, 0, 0x280);
     memset(currentPageMessage_50_, 0, 0x280);
     CopyPage();
     //CalculateNewlines(true, currentPageMessage_50_, pageScratchBuffer_60_, boxWidth, 0, true, 1);
-    int finalCopyLength = func_020d2ff0(pageScratchBuffer_60_);
+    int finalCopyLength = func_020d4a54(pageScratchBuffer_60_);
     memcpy(currentPageMessage_50_, pageScratchBuffer_60_, finalCopyLength);
 }
 
@@ -3812,7 +3344,7 @@ void TextManager::CopyPage()
             if (IsControlWordJump(*source))
             {
                 unsigned short jumpIdx = GetJumpControlIndex(*source) + 0xffd0;
-                source = (unsigned short*)FindControlCharacter(jumpIdx, fullMessage_48_);
+                source = FindControlCharacter(jumpIdx, fullMessage_48_);
                 if (source == NULL)
                 {
                     unsigned char old = unknown_19cc_;
@@ -4022,8 +3554,8 @@ void TextManager::LoadNextPage()
     ReleaseMainMessageGlyphs();
     memset(glyphIndexList_4c_, 0, 0x140);
     memset(currentPageMessage_50_, 0, 0x140);
-    unknown_54_ = 0;//unknown_58_ + 2;
-    unknown_58_ = 0;//unknown_54_;
+    unknown_54_ = unknown_58_ + 1;
+    unknown_58_ = unknown_54_;
     CopyPage();
 }
 
@@ -4045,63 +3577,69 @@ void TextManager::SubmitQuestionResponse(unsigned short response, unsigned short
     pauseType_9a0_ = 5;
 }
 
-int TextManager::MeasureLine(const char* text) const
+int TextManager::MeasureLine(const unsigned short* text) const
 {
     if (text == NULL)
         return 0;
-    unsigned char defaultSpacing = GetFontSpaceSize(fontIndex_19dc_);
-    int currentGlyphIndex = 0xff;
-    
-    unsigned char lastGlyphIndex = currentGlyphIndex;
-    int tagLength;
-    
+
+    unsigned short word;
     int totalWidth = 0;
-    while (!IsNextCharacterControlOrJump(text))
+    bool furigana = false;
+    while (!IsWordControlOrJump(*text))
     {
-        unsigned short control;
-        memcpy(&control, text, 2);
-        if (IsNextCharacterControlAlt(&control))
+        word = *text;
+        if (IsWordControl(word))
         {
-            int numExtraWords = GetControlWordNumExtraWords(&control);
-            short extraWord;
-            switch (control)
+            int numExtraWords = GetControlWordNumExtraWords(word);
+            switch (word)
             {
-            case ControlWord_Unknown_ff19:
-                lastGlyphIndex = 0xff;
-                totalWidth += GetFontGlyphKerning(lastGlyphIndex, currentGlyphIndex, fontIndex_19dc_);
+            case ControlWord_Unknown_ff19: // dc
+                totalWidth += unknown_195a_;
                 break;
-            case ControlWord_Unknown_ff20:
-                lastGlyphIndex = 0xff;
-                memcpy(&extraWord, text + 2, 2);
-                if (totalWidth < extraWord)
-                    totalWidth = extraWord;
+            case ControlWord_FullSpace: // e8
+                switch (unknown_195a_)
+                {
+                case 8:
+                case 10:
+                    totalWidth += unknown_195a_;
+                    break;
+                case 12:
+                    totalWidth += unknown_3c_;
+                    break;
+                }
                 break;
-            case ControlWord_Unknown_ff23:
-                lastGlyphIndex = 0xff;
-                memcpy(&extraWord, text + 2, 2);
-                totalWidth += extraWord;
+            case ControlWord_HalfSpace: // 110
+                totalWidth += unknown_195a_ >> 1;
+                break;
+            case ControlWord_X: // 11c
+                if (totalWidth < text[1])
+                    totalWidth = text[1];
+                break;
+            case ControlWord_W: // 12c
+                totalWidth += text[1];
+                break;
+            case ControlWord_ActivateFurigana:
+                furigana = true;
+                break;
+            case ControlWord_CloseFurigana:
+                furigana = false;
                 break;
             }
-            text = text + 2 + (2 * numExtraWords);
+            text += numExtraWords;
+            text++;
         }
-        else
+        else // 140
         {
-            tagLength = 1;
-            int glyphWidth = defaultSpacing;
-            FontIndexFile::Glyph* glyph = GetNextFontGlyph(text, fontIndex_19dc_);
-            if (glyph != NULL)
+            if (furigana)
+                text++;
+            else
             {
-                currentGlyphIndex = (unsigned char)GetNextFontGlyphIndex(text, fontIndex_19dc_);
-                totalWidth += GetFontGlyphKerning(lastGlyphIndex, currentGlyphIndex, fontIndex_19dc_);
-                lastGlyphIndex = currentGlyphIndex;
-                currentGlyphIndex = 0xff;
-                tagLength = glyph->tagLength;
-                glyphWidth = glyph->width;
+                text++;
+                totalWidth += mojiArg1_1860_;
             }
-            totalWidth += glyphWidth + 1;
-            text += tagLength;
         }
     }
+    
     return totalWidth;
 }
 
@@ -4109,40 +3647,28 @@ void TextManager::InternalGetLineCenteringOffsets(int* outXs, int* outYs) const
 {
     int middle = centerX_990_;
     int outIndex;
-    const char* textPtr = 0;//currentPageMessage_50_ + mainMessageStartOffset_84_;
-    
+    const unsigned short* textPtr = currentPageMessage_50_ + unknown_74_;
+    const unsigned short* textEnd = currentPageMessage_50_ + unknown_78_;
+
+    outIndex = 0;
     outXs[0] = middle - (MeasureLine(textPtr) >> 1);
     outYs[0] = 0;
-
-    outIndex = 1;
-    while (true)
+    textPtr++;
+    outIndex++;
+    
+    while (textPtr != textEnd)
     {
-        char nextChar = *textPtr;
-        if (nextChar == 0)
+        if (IsWordInteractionControl(*textPtr))
             return;
+        if (IsWordControlOrJump(*textPtr))
+        {
+            textPtr++;
+            outXs[outIndex] = middle - (MeasureLine(textPtr) >> 1);
+            outYs[outIndex] = 0;
+            outIndex++;
+        }
 
-        if (IsNextCharacterControl(textPtr))
-        {
-            if (IsNextCharacterInteractionControl(textPtr))
-                return;
-            if (IsNextCharacterControlOrJump(textPtr))
-            {
-                textPtr += 2;
-                outXs[outIndex] = middle - (MeasureLine(textPtr) >> 1);
-                outYs[outIndex] = 0;
-                outIndex++;
-            }
-            else
-                textPtr = textPtr + 2 + GetControlWordNumExtraWords(textPtr) * 2;
-        }
-        else
-        {
-            int tagLength = 1;
-            FontIndexFile::Glyph* glyph = GetNextFontGlyph(textPtr, fontIndex_19dc_);
-            if (glyph != NULL)
-                tagLength = glyph->tagLength;
-            textPtr += tagLength;
-        }
+        textPtr++;
     }
 }
 
@@ -4177,38 +3703,21 @@ void TextManager::AdvanceLine()
 
 void TextManager::CenterTextVertical()
 {
-    char* textCursor = 0;//currentPageMessage_50_;
+    unsigned short* textCursor = unknown_54_;
+    unsigned short* textEnd = unknown_58_;
     int numLineBreaks = 0;
 
-    while (true)
+    while (textCursor != textEnd)
     {
-        unsigned char nextCh = *textCursor;
-        if (nextCh == 0)
+        if (*textCursor == ControlWord_End || 
+            *textCursor == ControlWord_PageT ||
+            *textCursor == ControlWord_Page)
             break;
-
-        unsigned short controlInner, controlOuter;
-        memcpy(&controlOuter, textCursor, 2);
-        if ((controlOuter & 0xff00) == 0xff00)
-        {
-            memcpy(&controlInner, textCursor, 2);
-            if (controlInner == ControlWord_End || 
-                controlInner == ControlWord_PageT ||
-                controlInner == ControlWord_Page)
-                break;
-            if (controlInner == ControlWord_LineBreak)
-                numLineBreaks++;
-            textCursor += 2;
-        }
-        else
-        {
-            int cursorAdvance = 1;
-            FontIndexFile::Glyph* glyph = GetNextFontGlyph(textCursor, fontIndex_19dc_);
-            if (glyph != NULL)
-                cursorAdvance = glyph->tagLength;
-            textCursor += cursorAdvance;
-        }
+        if (*textCursor == ControlWord_LineBreak)
+            numLineBreaks++;
+        textCursor++;
     }
-    int approxHeight = (numLineBreaks - 1) * mojiArg2_1864_ + 8;
+    int approxHeight = (numLineBreaks - 1) * mojiArg2_1864_ + 12;
     int top = ((192 - approxHeight) >> 1) - 16;
     ConfigureMainTextBox(2, top, 252, 192 - top);
 }

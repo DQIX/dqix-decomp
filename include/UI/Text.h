@@ -320,6 +320,9 @@ void LoadCustomFonts(SafeAllocator* alloc);
 // usa: func_020429d4
 void* GetFontStagingSpace();
 JPNFont* GetJPNFont(int size);
+#if defined(jpn)
+int GetJPNFontGlyphIndex(int fontSize, const char* text);
+#endif
 
 // usa: func_02042a50
 const void* GetJPNCharacterBitmap(int size, const char* sjis);
@@ -554,7 +557,7 @@ public:
 #elif defined(jpn)
     UIElement* mainUIElement_34_; // jpn: 0x0
     OBJTextUI* objUI_38_; // jpn: 0x4
-    char unk_jp_8[4];
+    int unknown_3c_; // jpn: 0x8, I don't know if this is the same one
     int unknown_40_; // jpn: 0xc
     int unknown_44_; // jpn: 0x10
     unsigned short* fullMessage_48_; // jpn: 0x14
@@ -562,8 +565,10 @@ public:
     unsigned short* currentPageMessage_50_; // jpn: 0x1c
     unsigned short* unknown_54_; // jpn: 0x20
     unsigned short* unknown_58_; // jpn: 0x24
-    char unk_jp_28[0x34 - 0x28];
-    unsigned int length_68_;
+    char unk_jp_28[4];
+    char* pageScratchBuffer_60_; // jpn: 0x2c
+    char* scratchBuffer_64_; // jpn: 0x30
+    unsigned int length_68_; // jpn: 0x34
     unsigned int glyphIndexListLength_6c_; // jpn: 0x38
     unsigned int unknown_70_; // jpn: 0x3c
     unsigned int unknown_74_; // jpn: 0x40
@@ -579,7 +584,19 @@ public:
     OBJSpriteSet::List* cursorSpriteList_2e0_; // jpn: 0x230
     short unknown_2e4_; // jpn: 0x234
     unsigned char unknown_2e6_; // jpn: 0x236
-    char unk_jp_237[0x7e2 - 0x237];
+    char unk_jp_237[0xc - 0x7];
+    char actorBuffer_3ac_[0x40]; // jpn: 0x23c
+    char jpSelBuffer_jp_27c_[0x40]; // jpn: 0x27c
+    char jpTargetBuffer_jp_2bc_[0x40]; // jpn: 0x2bc
+    char jpActionBuffer_jp_2fc_[0x40]; // jpn: 0x2fc
+    char jpReflexBuffer_jp_33c_[0x40]; // jpn: 0x33c
+    char customStrings_4ac_[16][0x40]; // jpn: 0x37c
+    int jpValue_77c_; // jpn: 0x77c
+    int valueLookup_8b0_[16]; // jpn: 0x780
+    char unk_jp_7c0[1];
+    unsigned char valueAlignments_8f1_[16]; // jpn: 0x7c1
+    char unk_jp_7d1[1];
+    unsigned char valueWidths_902_[16]; // jpn: 0x7d2
     char voiceSoundEffectTimer_912_; // jpn: 0x7e2
     char unk_jp_7e3[1];
     TextBox mainTextBox_914_; // jpn: 0x7e4
@@ -617,7 +634,8 @@ public:
     int waitTimeLengths_186c_[4]; // jpn: 0x173c
     unsigned short color_187c_; // jpn: 0x174c
     unsigned short recoveryAmount_187e_; // jpn: 0x174e
-    char unk_jp_1750[2];
+    char partyMemberIndex_1880_; // jpn: 0x1750
+    char unk_jp_1751[1];
     unsigned short indexBuffer_1882_[0x10]; // (size 0x10 instead of 0x40!) jpn: 0x1752
     unsigned short unknown_1942_; // jpn: 0x1772
     short unknown_1946_; // jpn: 0x1774
@@ -629,7 +647,7 @@ public:
     char unknown_1957_; // jpn: 0x1785
     char unknown_1958_; // jpn: 0x1786
     unsigned char npcReactionSoundTimer_1959_;
-    char unknown_195a_; // jpn: 0x1788
+    unsigned char unknown_195a_; // jpn: 0x1788
     // 0x2: shadow (used e.g. by pickup text)
     // 0x4: text will fade in & out
     // --> 0x8: text currently fading in
@@ -660,7 +678,7 @@ public:
     bool npcTurnInProgress_19b6_; // jpn: 0x17e6
     unsigned char npcReactionSoundPlaying_19b7_; // jpn: 0x17e7
     unsigned char cenTag_19b8_; // jpn: 0x17e8
-    char unk_jp_17e9[1];
+    unsigned char unknown_19b9_; // jpn: 0x17e9
     unsigned char unknown_19ba_; // jpn: 0x17ea
     char skipTag_19bb_; // jpn: 0x17eb
     unsigned char unknown_19bc_; // jpn: 0x17ec
@@ -669,7 +687,8 @@ public:
     unsigned char unknown_19bf_; // jpn: 0x17ef
     bool boxShakeActive_19c0_; // jpn: 0x17f0
     bool boxShakePending_19c1_; // jpn: 0x17f1
-    char unk_jp_17f2[2];
+    unsigned char unknown_jp_17f2_; // jpn: 0x17f2
+    unsigned char speakerDifference_19c2_; // jpn: 0x17f3
     unsigned char unknown_19c3_; // jpn: 0x17f4
     unsigned char unknown_19c4_; // jpn: 0x17f5
     unsigned char unknown_19c5_; // jpn: 0x17f6
@@ -705,12 +724,7 @@ public:
     char maybePartySize_30_;
     char maybeNumAlive_31_;
     char pad_32[2];
-    int unknown_3c_;
     void* ptr_5c;
-    // holds pointer at 02107818, size 0x960
-    char* pageScratchBuffer_60_;
-    // holds pointer at 0210780c, size 0x960
-    char* scratchBuffer_64_;
     int unknown_7c_;
     int unknown_80_;
     int mainMessageStartOffset_84_;
@@ -721,30 +735,19 @@ public:
     unsigned char cursorObjectLoadStatus_2e7_;
     int unknown_2e8_;
     char tmapSecStrings_2ec_[3][0x40];
-    char actorBuffer_3ac_[0x40];
     char buffer_3ec_[0x40];
     char buffer_42c_[0x40];
     char buffer_46c_[0x40];
-    char customStrings_4ac_[16][0x40];
     int unknown_8ac_;
-    // not sure about size. Text can have markers <val_1>, <val_2> or similar
-    // which get replaced by game quantities e.g. amount of gold, this array
-    // stores the replacement values
-    int valueLookup_8b0_[16]; // @ 0x8b0
     char unknown_8f0_;
-    unsigned char valueAlignments_8f1_[16];
     char unknown_901_;
-    unsigned char valueWidths_902_[16];
     char unk_913[1];
     char substructOrArray_95c_[0x20];
     char substructOrArray_97c_[0x10];
-    char partyMemberIndex_1880_;
     char unk_1881[1];
     char buffer_1902_[0x40];
     short speakerNameWidth_1944_;
     char unk_1963[1];
-    unsigned char unknown_19b9_;
-    unsigned char speakerDifference_19c2_;
     char unknown_19d4_;
     // Q: does this count for a group of enemies too?
     // I couldn't find any uses of the <IF_TARGET_PARTY> tag anywhere...
@@ -1148,6 +1151,7 @@ public:
 #ifdef jpn
     bool IsWordControl(unsigned short word) const;
     int GetControlWordNumExtraWords(unsigned short word) const;
+    void SubstituteJpnVariables(int fontSize, const char* input, char* output);
     void SubstituteJpnTags(char* input, char* output);
     void AdvanceTextCursorTo(char** cursor, const char* target, unsigned int targetLength) const;
 #endif
@@ -1195,12 +1199,14 @@ public:
     // usa: func_0206b2c8
     // Specify the response as a control word (e.g. 0xff14 for yes)
     void SubmitQuestionResponse(unsigned short response, char* searchStart);
-#elif defined(jpn)
-    void SubmitQuestionResponse(unsigned short response, unsigned short* searchStart);
-#endif
-
     // usa: func_0206b37c
     int MeasureLine(const char* text) const;
+#elif defined(jpn)
+    void SubmitQuestionResponse(unsigned short response, unsigned short* searchStart);
+    int MeasureLine(const unsigned short* text) const;
+#endif
+
+    
     // usa: func_0206b528
     void InternalGetLineCenteringOffsets(int* outXs, int* outYs) const;
     // usa: func_0206b61c
