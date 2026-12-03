@@ -1162,8 +1162,12 @@ public:
     // that can't be processed here)
     char* HandleImmediateTags(char* input);
 
+#if defined(usa)
     // usa: func_0206a974
     void LoadFirstPage(const char* fullMessage, int boxWidth);
+#elif defined(jpn)
+    void LoadFirstPage(const char* fullMessage);
+#endif
 
     // usa: func_0206aa28
     void CopyPage();

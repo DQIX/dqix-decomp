@@ -2512,7 +2512,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
         SubstituteNamesAndArticles(tempBufferA, tempBufferB, fontIndex_19dc_);
         SubstituteCaps(tempBufferB, tempBufferA, fontIndex_19dc_);
         SubstituteControlTags(tempBufferA, tempBufferB);
-        LoadFirstPage(tempBufferB, width);
+        LoadFirstPage(tempBufferB);
         ConfigureMainTextBox(2, 116, 252, 74);
         unknown_1858_ = 2;
         unknown_185c_ = 126;

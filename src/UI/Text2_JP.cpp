@@ -1806,27 +1806,16 @@ void TextManager::InternalUpdatePendingMessages(unsigned int minTicks)
 void TextManager::ProcessTextContinuation(const char* message)
 {
     ReleaseMainMessageGlyphs();
-    memset(fullMessage_48_, 0, 0x960);
-    char* bufferA = pageScratchBuffer_60_;
-    char* bufferB = scratchBuffer_64_;
-    SubstituteValueTags(message, bufferA);
-    SubstituteUnsupportedCharacters(bufferA, bufferB, fontIndex_19dc_);
-    SubstituteConditionals(bufferB, bufferA, fontIndex_19dc_);
-    SubstituteNamesAndArticles(bufferA, bufferB, fontIndex_19dc_);
-    SubstituteCaps(bufferB, bufferA, fontIndex_19dc_);
-    SubstituteControlTags(bufferA, bufferB);
-    LoadFirstPage(bufferB, 227);
+    memset(fullMessage_48_, 0, 0x800);
+    SubstituteJpnVariables(unknown_195a_, message, pageScratchBuffer_60_);
+    SubstituteJpnTags(pageScratchBuffer_60_, scratchBuffer_64_);
+    LoadFirstPage(scratchBuffer_64_);
     pauseType_9a0_ = 5;
 }
 
 static inline void CopyControlWord(char* buffer, unsigned short word)
 {
     memcpy(buffer, &word, 2);
-}
-
-static inline bool TestShiftJIS(char* buf, int target)
-{
-    return ((unsigned char)buf[0] == (target & 0xff)) && (buf[1] == ((target >> 8) & 0xff));
 }
 
 void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, char* output)
@@ -3272,22 +3261,6 @@ char* TextManager::HandleImmediateTags(char* input)
     return input;
 }
 
-void TextManager::LoadFirstPage(const char* inFullMsg, int boxWidth)
-{
-    if (inFullMsg == NULL)
-        return;
-    char* copyDest = 0;//fullMessage_48_;
-    length_68_ = func_020d4a54(inFullMsg);
-    memcpy(copyDest, inFullMsg, length_68_);
-    //unknown_54_ = unknown_58_ = fullMessage_48_;
-    memset(glyphIndexList_4c_, 0, 0x280);
-    memset(currentPageMessage_50_, 0, 0x280);
-    CopyPage();
-    //CalculateNewlines(true, currentPageMessage_50_, pageScratchBuffer_60_, boxWidth, 0, true, 1);
-    int finalCopyLength = func_020d4a54(pageScratchBuffer_60_);
-    memcpy(currentPageMessage_50_, pageScratchBuffer_60_, finalCopyLength);
-}
-
 void TextManager::AdvanceTextCursorTo(char** cursor, const char* target, unsigned int targetLength) const
 {
     if (cursor == NULL || target == NULL)
@@ -3300,6 +3273,19 @@ void TextManager::AdvanceTextCursorTo(char** cursor, const char* target, unsigne
         shifted++;
     }
     *cursor = shifted;
+}
+
+void TextManager::LoadFirstPage(const char* inFullMsg)
+{
+    if (inFullMsg == NULL)
+        return;
+    unsigned short* copyDest = fullMessage_48_;
+    length_68_ = func_020d4a54(inFullMsg);
+    memcpy(copyDest, inFullMsg, length_68_);
+    unknown_54_ = unknown_58_ = fullMessage_48_;
+    memset(glyphIndexList_4c_, 0, 0x140);
+    memset(currentPageMessage_50_, 0, 0x140);
+    CopyPage();
 }
 
 void TextManager::CopyPage()
