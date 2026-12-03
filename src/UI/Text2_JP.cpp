@@ -40,7 +40,9 @@ extern "C"
     fix32_t func_02040edc(void*);
     fix32_t func_02040f1c(void*);
 
-    int func_02046b24(void*);
+    int func_02042764(const char*);
+
+    int func_02047944(void*);
     int func_02047980(void*, int);
 
     int func_020546a8(PartyMember*);
@@ -64,7 +66,7 @@ extern "C"
     int func_0209e7a4(void*);
 
     // is overlay loaded
-    CBool func_020a18f4(unsigned int);
+    CBool func_020a366c(unsigned int);
 
     int func_020a453c(void*);
 
@@ -105,21 +107,7 @@ struct TextProcessingCallback
     FuncPtr callback;
 };
 
-struct Struct_020e7e04
-{
-    char unk_0[2];
-    unsigned short newlineWord;
-    char unk_4[0x8];
-    char shakeXValues[12];
-    char shakeYValues[12];
-    short array_24[2];
-} extern const data_EN_020e7e04;
-
 extern const unsigned char data_020e87e0[];
-extern const short data_EN_020e7e3c[];
-extern const short data_EN_020e7e44[];
-extern const short data_EN_020e7e4c[];
-extern const short data_EN_020e7e54[];
 
 extern char data_EN_020f08dc[]; // "//"
 extern char data_EN_020f08df[]; // "%d<W=%d>"
@@ -131,21 +119,8 @@ extern char data_EN_020f08ff[]; // "<IF_"
 extern char data_EN_020f0904[]; // "[WPN"
 extern char data_EN_020f0909[]; // "[ACTER" (typo?)
 extern char data_EN_020f0910[]; // "error"
-extern char data_EN_020f0934[]; // "<N_TURN>"
-extern char data_EN_020f093d[]; // "<EXC>"
-extern char data_EN_020f0943[]; // "<QES>"
-extern char data_EN_020f0949[]; // "<RECT="
-extern char data_EN_020f0950[]; // "<WIN>"
-extern char data_EN_020f0956[]; // "<CEN>"
-extern char data_EN_020f095c[]; // "<GYOU="
-extern char data_EN_020f096a[]; // "<COLOR="
-extern char data_EN_020f0972[]; // "<SKIP>"
 extern char data_EN_020f0979[]; // "*:"
 extern char data_EN_020f097c[]; // "*<:>"
-extern char data_EN_020f0981[]; // "<PAGE>"
-extern char data_EN_020f0988[]; // "//"
-extern char data_EN_020f098c[]; // "[-]"
-extern char data_EN_020f0992[]; // "\n" (the special character, not backslash and an n)
  /* jpn */
 
 struct Rodata_020e87dc
@@ -160,10 +135,18 @@ struct Rodata_020e87dc
 } extern const data_020e87dc;
 extern const char data_020e87f4[4];
 extern const char data_020e8818[4];
+extern const short data_020e881c[4];
+extern const short data_020e8824[4];
+extern const short data_020e882c[4];
+extern const short data_020e8834[4];
 extern const char data_020e883c[14];
+extern const unsigned short data_020e884a[10];
 extern const char data_020e885e[21];
 extern const char* data_020e8874[6];
 extern const char data_020e888c[25];
+
+typedef char JPNColorName[3];
+extern const JPNColorName data_020e88a5[10];
 
 extern void (TextManager::*data_020f079c[2])(int);
 
@@ -310,12 +293,12 @@ static void WriteTextureCoords(fix32_t x, fix32_t y)
 
 void Unknown_02065418(int arg)
 {
-    if (!func_020a18f4(OVERLAY_ID(17)))
+    if (!func_020a366c(OVERLAY_ID(17)))
         return;
     void* ptr = func_0200f9e8(GameState::GetInstance())->unknown_ptr_array_36fc[0];
     if (ptr == NULL)
         return;
-    if (func_02046b24(ptr) == 45 || func_02046b24(ptr) == 42)
+    if (func_02047944(ptr) == 45 || func_02047944(ptr) == 42)
         return;
     if (arg != 0)
         return;
@@ -323,35 +306,82 @@ void Unknown_02065418(int arg)
     ColorEffect_ConfigureAlphaBlend(ADDR_BLDCNT, 1 << 1, 1 << 0, 10, 6);
 }
 
+void RenderGlyph2DToBuffer(void* buffer, short bufWidth, short bufHeight,
+    RenderGlyph* glyph, short x, short y, unsigned char colorIndex)
+{
+    char str[3] = {0};
+    str[0] = glyph->characterBytes[0];
+    str[1] = glyph->characterBytes[1];
+
+    const void* sourceBitmap = GetJPNCharacterBitmap(glyph->fontSize, str);
+    if (sourceBitmap == NULL)
+        return;
+    JPNFont* font = GetJPNFont(glyph->fontSize);
+    if (font == NULL)
+        return;
+    unsigned char sourceWidth = font->glyphWidth;
+    unsigned char sourceHeight = font->glyphHeight;
+
+    unsigned char effects = TextManager::GetInstance()->effects_195b_;
+    if (effects & 0x80)
+    {
+        for (unsigned char i = 0; i < 4; i++)
+        {
+            Blit1BitBitmapTo4BitPixelBuffer(x + data_020e881c[i], y + data_020e8824[i],
+                colorIndex, sourceBitmap, sourceWidth, sourceHeight,
+                buffer, bufWidth, bufHeight);
+        }
+        Blit1BitBitmapTo4BitPixelBuffer(x + 1, y + 1,
+            colorIndex, sourceBitmap, sourceWidth, sourceHeight,
+            buffer, bufWidth, bufHeight);
+    }
+    else if (effects & 2)
+    {
+        Blit1BitBitmapTo4BitPixelBuffer(x + 1, y + 1,
+            1, sourceBitmap, sourceWidth, sourceHeight,
+            buffer, bufWidth, bufHeight);
+        Blit1BitBitmapTo4BitPixelBuffer(x, y,
+            colorIndex, sourceBitmap, sourceWidth, sourceHeight,
+            buffer, bufWidth, bufHeight);
+    }
+    else
+    {
+        Blit1BitBitmapTo4BitPixelBuffer(x, y,
+            colorIndex, sourceBitmap, sourceWidth, sourceHeight,
+            buffer, bufWidth, bufHeight);
+    }
+}
+
 void TextManager::RenderGlyph2D(UIElement *renderer, RenderGlyph *glyph, short x, short preShiftY, unsigned char colorIndex)
 {
-//    if (glyph->indexGlyph == NULL)
-//        return;
+    char str[3] = {0};
+    str[0] = glyph->characterBytes[0];
+    str[1] = glyph->characterBytes[1];
 
-    const char* str = NULL; //glyph->indexGlyph->tag;
     short y = preShiftY - (short)(mainUIElement_34_->topTile_ae_ * 8);
-    
+    unsigned char i;
+    unsigned char fontSize = glyph->fontSize;
     unsigned char effects = TextManager::GetInstance()->effects_195b_;
 
     short outX, outY;
 
     if (effects & 0x80)
     {
-        for (unsigned char i = 0; i < 4; i++)
+        for (i = 0; i < 4; i++)
         {
-            renderer->RenderText(x + data_EN_020e7e4c[i], y + data_EN_020e7e44[i], str,
-                10, 1, &outX, &outY);
+            renderer->RenderText(x + data_020e882c[i], y + data_020e8834[i], str,
+                fontSize, 1, &outX, &outY);
         }
-        renderer->RenderText(x + 1, y + 1, str, 10, colorIndex, &outX, &outY);
+        renderer->RenderText(x + 1, y + 1, str, fontSize, colorIndex, &outX, &outY);
     } else if (effects & 2)
     {
         int shadowX = x + 1, shadowY = y + 1;
         int mainX = x, mainY = y;
-        renderer->RenderText(shadowX, shadowY, str, 10, 1, &outX, &outY);
-        renderer->RenderText(mainX, mainY, str, 10, colorIndex, &outX, &outY);
+        renderer->RenderText(shadowX, shadowY, str, fontSize, 1, &outX, &outY);
+        renderer->RenderText(mainX, mainY, str, fontSize, colorIndex, &outX, &outY);
     } else
     {
-        renderer->RenderText(x, y, str, 10, colorIndex, &outX, &outY);
+        renderer->RenderText(x, y, str, fontSize, colorIndex, &outX, &outY);
     }
 }
 
@@ -1025,12 +1055,105 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
     }
 }
 
-void TextManager::DrawSpeakerName(bool noOffsets)
+int TextManager::DrawFurigana(int x, int y, const unsigned short* mainText,
+    const unsigned short* furiganaText, int alpha, bool use2D)
+{
+    RenderGlyph* dumbGlyph;
+
+    int furiganaWidth = 0;
+    int mainLength = 0;
+    while (mainText[mainLength] != ControlWord_ActivateFurigana)
+        mainLength++;
+    
+    int furiganaLength = 0;
+    while (furiganaText[furiganaLength] != ControlWord_CloseFurigana)
+    {
+        unsigned short word = furiganaText[furiganaLength];
+        if (!IsWordControl(word) && word < 0x80)
+        {
+            dumbGlyph = &glyphs_[word];
+            char glyphString[3] = {0};
+            glyphString[0] = dumbGlyph->characterBytes[0];
+            glyphString[1] = dumbGlyph->characterBytes[1];
+            furiganaWidth += func_02042764(glyphString);
+        }
+        furiganaLength++;
+    }
+
+    int drawX = x + (((mainLength - 2) * mojiArg1_1860_ + 12 - furiganaWidth) >> 1);
+    // you can't make any of these implicit, you have to actively go out of your
+    // way to pick these types and declare them in this order. very cool
+    int drawY = y - 7;
+    int objDrawY;
+    short bufferedDrawY;
+    short use2DDrawY;
+    RenderGlyph* glyphs;
+    unsigned short color = 0x56b5;
+    if (!showWindow_19b1_)
+        color = 0x6b5a;
+    glyphs = glyphs_;
+    objDrawY = drawY - 116;
+    bufferedDrawY = drawY - 116;
+    use2DDrawY = drawY + 2;
+
+    for (const unsigned short* loopFurigana = furiganaText;
+            *loopFurigana != ControlWord_CloseFurigana; loopFurigana++)
+    {
+        unsigned short word = *loopFurigana;
+        if (IsWordControl(word))
+            continue;
+
+        RenderGlyph* glyph = &glyphs[word];
+        if (use2D)
+        {
+            RenderGlyph2D(mainUIElement_34_, glyph, drawX, use2DDrawY, 6);
+        }
+        else if (unknown_19ce_)
+        {
+            if (unknown_44_ != unknown_78_)
+            {
+                void* stagingMemory = AllocateVRAMStagingMemory(0x3000);
+                if (stagingMemory != NULL)
+                {
+                    unsigned int offset = textureArena_1e28_->GetImageVRAMOffset();
+                    RenderGlyph2DToBuffer(stagingMemory, 256, 96, glyph,
+                        drawX, bufferedDrawY, (!showWindow_19b1_ ? 1 : 0) + 6);
+                    StageMemoryToVRAM(VRAMSubregion_TextureImage, stagingMemory, offset + 0x700, 
+                        0x3000, true, false);
+                    FreeVRAMStagingMemory(stagingMemory);
+                }
+            }
+        }
+        else if (objUI_38_ != NULL)
+        {
+            char glyphString[3] = {0};
+            glyphString[0] = glyph->characterBytes[0];
+            glyphString[1] = glyph->characterBytes[1];
+            objUI_38_->DrawText(0, drawX, objDrawY, glyphString, 6, 6);
+        }
+        else
+        {
+            glyph->drawX = drawX;
+            glyph->drawY = drawY;
+            glyph->drawZ = 0;
+            glyph->Draw(color, NULL, alpha);
+        }
+
+        char glyphString[3] = {0};
+        glyphString[0] = glyph->characterBytes[0];
+        glyphString[1] = glyph->characterBytes[1];
+        drawX += func_02042764(glyphString);
+    }
+
+    return furiganaLength - 1;
+}
+
+void TextManager::DrawSpeakerName(bool use2D)
 {
     if (!unknown_19c4_)
         return;
     TextBoxGraphics* boxHandler = &textBoxGraphics_19e0_;
-    int count;
+    unsigned int count;
     unsigned short* indices;
     RenderGlyph* glyph;
     int i;
@@ -1055,18 +1178,18 @@ void TextManager::DrawSpeakerName(bool noOffsets)
         }
         if (boxHandler->activeBox_ != NULL)
             boxHandler->activeBox_->status = 2;
-        if (noOffsets)
+        if (use2D)
             boxHandler->SetBoxPosition(x, y);
         else
         {
             boxHandler->SetBoxPosition(x + shakeX, y + shakeY);
             boxHandler->Draw(true, 0);
         }
-        short widthRounding = 8 - (speakerNameWidth_1944_ & 7);
+        int speakerNameWidth = count * 10;
+        short widthRounding = 8 - (speakerNameWidth & 7);
         x += (widthRounding + 18) >> 1;
         y += 5;
-        unsigned char fontWidth = GetFontSpaceSize(fontIndex_19dc_);
-        for (i = 0; i < count; i++) {
+        for (unsigned char i = 0; i < count; i++) {
             unsigned short code = indices[i];
             if ((code & 0xff00) == 0xff00)
             {
@@ -1074,20 +1197,30 @@ void TextManager::DrawSpeakerName(bool noOffsets)
                     break;
                 if (code == ControlWord_Unknown_ff19)
                 {
-                    x += fontWidth + 1;
+                    x += 10;
                     continue;
                 }
+                if (code == ControlWord_FullSpace)
+                {
+                    x += 10;
+                    continue;
+                }
+                if (code == ControlWord_HalfSpace)
+                {
+                    x += 5;
+                    continue;
+                }
+                code &= 0x7f;
             }
             glyph = &glyphs_[code];
-            if (noOffsets)
+            if (use2D)
                 RenderGlyph2D(mainUIElement_34_, glyph, x, y, 15);
             else
             {
                 glyph->SetPosition(x, y, 0);
                 glyph->Draw(color_187c_, 0, 31);
             }
-            //if (glyph->indexGlyph != NULL)
-            //    x += glyph->indexGlyph->width + 1;
+            x += 10;
         }
     }
     boxHandler->activeBox_ = &mainTextBox_914_;
@@ -1253,26 +1386,26 @@ void TextManager::InternalDraw(bool use2D)
                             {
                                 short baseX = offsetX;
                                 short baseY = offsetY - 116;
-                                BlitGlyphTo4BitPixelBuffer(data_EN_020e7e54[i] + baseX, data_EN_020e7e3c[i] + baseY, 
-                                    glyph, staging, 256, 96, 15, fontIndex);
+                                //BlitGlyphTo4BitPixelBuffer(data_EN_020e7e54[i] + baseX, data_EN_020e7e3c[i] + baseY, 
+                                //    glyph, staging, 256, 96, 15, fontIndex);
                             }
                             short baseX = offsetX;
                             short baseY = offsetY - 116;
-                            BlitGlyphTo4BitPixelBuffer(baseX + 1, baseY + 1, glyph, staging,
-                                256, 96, 15, fontIndex);
+                            //BlitGlyphTo4BitPixelBuffer(baseX + 1, baseY + 1, glyph, staging,
+                            //    256, 96, 15, fontIndex);
                         }
                         else if (effects & 2)
                         {
                             short baseY = offsetY - 116;
                             short baseX = offsetX;
-                            BlitGlyphTo4BitPixelBuffer(baseX + 1, baseY + 1, glyph, staging, 256, 96, 15, fontIndex);
-                            BlitGlyphTo4BitPixelBuffer(baseX, baseY, glyph, staging, 256, 96, 15, fontIndex);
+                            //BlitGlyphTo4BitPixelBuffer(baseX + 1, baseY + 1, glyph, staging, 256, 96, 15, fontIndex);
+                            //BlitGlyphTo4BitPixelBuffer(baseX, baseY, glyph, staging, 256, 96, 15, fontIndex);
                         }
                         else
                         {
                             short baseX = offsetX;
                             short baseY = offsetY - 116;
-                            BlitGlyphTo4BitPixelBuffer(baseX, baseY, glyph, staging, 256, 96, 15, fontIndex);
+                            //BlitGlyphTo4BitPixelBuffer(baseX, baseY, glyph, staging, 256, 96, 15, fontIndex);
                         }
                     }
                     StageMemoryToVRAM(VRAMSubregion_TextureImage, staging, vramOffset, 256 * 96 / 2, true, false);
@@ -1511,17 +1644,6 @@ bool TextManager::IsNextCharacterInteractionControl(const void *input) const
     return false;
 }
 
-bool TextManager::IsNextCharacterControlOrJump(const void* input) const
-{
-    unsigned short word;
-    memcpy(&word, input, 2);
-    if (word >= 0xff01 && word <= 0xff18)
-        return true;
-    if (IsControlWordJump(word))
-        return true;
-    return false;
-}
-
 void TextManager::InternalProcessPendingMessage()
 {
     if (unknown_54_ == NULL || unknown_58_ == NULL || unknown_70_ <= glyphIndexListLength_6c_)
@@ -1529,7 +1651,7 @@ void TextManager::InternalProcessPendingMessage()
 
     while (glyphIndexListLength_6c_ < unknown_70_)
     {
-        char* srcCursor = currentPageMessage_50_ + unknown_7c_;
+        char* srcCursor = 0;//currentPageMessage_50_ + unknown_7c_;
         unsigned short* dstCursor = glyphIndexList_4c_ + glyphIndexListLength_6c_;
 
         unsigned short control;
@@ -2316,6 +2438,12 @@ int ReadNumbersInTag(const char* text, int* output, int readCount)
     return 0;
 }
 
+bool TextManager::IsWordInteractionControl(unsigned short word) const
+{
+    if (word >= ControlWord_End && word <= ControlWord_Page)
+        return true;
+    return false;
+}
 
 bool TextManager::IsWordControl(unsigned short word) const
 {
@@ -2344,6 +2472,15 @@ int TextManager::GetControlWordNumExtraWords(unsigned short word) const
         break;
     }
     return numExtra;
+}
+
+bool TextManager::IsWordControlOrJump(unsigned short word) const
+{
+    if (word >= ControlWord_End && word <= ControlWord_LineBreak)
+        return true;
+    if (IsControlWordJump(word))
+        return true;
+    return false;
 }
 
 static inline void CopyControlWord(char* buffer, unsigned short word)
@@ -3334,7 +3471,7 @@ char* TextManager::HandleImmediateTags(char* input)
     npcReactionSoundPlaying_19b7_ = false;
     while (moreTagsToGo)
     {
-        if (DoesStringBeginWith(input, data_EN_020f0934)) // <N_TURN>
+        if (DoesStringBeginWith(input, data_020f0a2c)) // <N_TURN>
         {
             npcAngleToUse_1844_ = npcPriorRotation_183c_;
             npcTurnInProgress_19b6_ = false;
@@ -3342,7 +3479,7 @@ char* TextManager::HandleImmediateTags(char* input)
             continue;
         }
 
-        if (DoesStringBeginWith(input, data_EN_020f093d)) // <EXC>
+        if (DoesStringBeginWith(input, data_020f0a54)) // <EXC>
         {
             npcReactionSoundTimer_1959_ = 60;
             npcReactionSoundPlaying_19b7_ = true;
@@ -3352,7 +3489,7 @@ char* TextManager::HandleImmediateTags(char* input)
             continue;
         }
 
-        if (DoesStringBeginWith(input, data_EN_020f0943)) // <QES>
+        if (DoesStringBeginWith(input, data_020f0a5a)) // <QES>
         {
             npcReactionSoundTimer_1959_ = 60;
             npcReactionSoundPlaying_19b7_ = true;
@@ -3362,7 +3499,7 @@ char* TextManager::HandleImmediateTags(char* input)
             continue;
         }
 
-        if (CaseInsensitiveDoesStringBeginWith(input, data_EN_020f0949)) // <RECT=
+        if (CaseInsensitiveDoesStringBeginWith(input, data_020f0abb)) // <RECT=
         {
             bool outOfTagParameters = false;
             
@@ -3446,21 +3583,21 @@ char* TextManager::HandleImmediateTags(char* input)
             continue;
         }
 
-        if (CaseInsensitiveDoesStringBeginWith(input, data_EN_020f0950)) // <WIN>
+        if (CaseInsensitiveDoesStringBeginWith(input, data_020f0ac2)) // <WIN>
         {
             showWindow_19b1_ = 0;
             input += 5;
             continue;
         }
 
-        if (CaseInsensitiveDoesStringBeginWith(input, data_EN_020f0956)) // <CEN>
+        if (CaseInsensitiveDoesStringBeginWith(input, data_020f0ac8)) // <CEN>
         {
             cenTag_19b8_ = 1;
             input += 5;
             continue;
         }
 
-        if (CaseInsensitiveDoesStringBeginWith(input, data_EN_020f095c)) // <GYOU=
+        if (CaseInsensitiveDoesStringBeginWith(input, data_020f0ace)) // <GYOU=
         {
             int tagLength = 6;
             int argument = func_020059b0(input + 6);
@@ -3477,7 +3614,7 @@ char* TextManager::HandleImmediateTags(char* input)
             continue;
         }
 
-        if (CaseInsensitiveDoesStringBeginWith(input, NULL)) // <MOJI=
+        if (CaseInsensitiveDoesStringBeginWith(input, data_020f0ad5)) // <MOJI=
         {
             int argReadOffset = 6;
             int totalTagLength = 6;
@@ -3512,7 +3649,7 @@ char* TextManager::HandleImmediateTags(char* input)
             continue;
         }
         
-        if (CaseInsensitiveDoesStringBeginWith(input, data_EN_020f096a)) // <COLOR=
+        if (CaseInsensitiveDoesStringBeginWith(input, data_020f0adc)) // <COLOR=
         {
             int argReadOffset = 7;
             int totalTagLength = 7;
@@ -3524,6 +3661,23 @@ char* TextManager::HandleImmediateTags(char* input)
             }
 
             bool outOfTagParameters = false;
+            char jpnColorName[3] = {0};
+            char jpnColorNameIdx = 0;
+            memcpy(jpnColorName, input + argReadOffset, 2);
+
+            for (; data_020e88a5[jpnColorNameIdx][0] != 0; jpnColorNameIdx++)
+            {
+                if (memcmp(jpnColorName, data_020e88a5[jpnColorNameIdx], 2) != 0)
+                    continue;
+                color_187c_ = data_020e884a[jpnColorNameIdx];
+                input += totalTagLength + 1;
+                outOfTagParameters = true;
+                break;
+            }
+
+            if (outOfTagParameters)
+                continue;
+            
             int argRed = func_020059b0(input + argReadOffset);
             if (argRed < 0)
                 argRed = 255;
@@ -3574,7 +3728,7 @@ char* TextManager::HandleImmediateTags(char* input)
             continue;
         }
 
-        if (CaseInsensitiveDoesStringBeginWith(input, data_EN_020f0972)) // <SKIP>
+        if (CaseInsensitiveDoesStringBeginWith(input, data_020f0ae4)) // <SKIP>
         {
             skipTag_19bb_ = false;
             input += 6;
@@ -3590,91 +3744,16 @@ void TextManager::LoadFirstPage(const char* inFullMsg, int boxWidth)
 {
     if (inFullMsg == NULL)
         return;
-    char* copyDest = fullMessage_48_;
+    char* copyDest = 0;//fullMessage_48_;
     length_68_ = func_020d2ff0(inFullMsg);
     memcpy(copyDest, inFullMsg, length_68_);
-    unknown_54_ = unknown_58_ = fullMessage_48_;
+    //unknown_54_ = unknown_58_ = fullMessage_48_;
     memset(glyphIndexList_4c_, 0, 0x280);
     memset(currentPageMessage_50_, 0, 0x280);
     CopyPage();
-    CalculateNewlines(true, currentPageMessage_50_, pageScratchBuffer_60_, boxWidth, 0, true, 1);
+    //CalculateNewlines(true, currentPageMessage_50_, pageScratchBuffer_60_, boxWidth, 0, true, 1);
     int finalCopyLength = func_020d2ff0(pageScratchBuffer_60_);
     memcpy(currentPageMessage_50_, pageScratchBuffer_60_, finalCopyLength);
-}
-
-void TextManager::CopyPage()
-{
-    unknown_7c_ = 0;
-    glyphIndexListLength_6c_ = 0;
-    unknown_70_ = 0;
-    unknown_74_ = 0;
-    unknown_78_ = 0;
-    char* source = unknown_54_;
-    char* dest = currentPageMessage_50_;
-    bool foundNormalGlyph = false;
-    while (true)
-    {
-        if (*source == 0)
-            break;
-        int controlWordByteCount = 0;
-        if (IsNextCharacterControl(source))
-        {
-            controlWordByteCount = (GetControlWordNumExtraWords(source) + 1) * 2;
-            memcpy(dest, source, controlWordByteCount);
-            dest += controlWordByteCount;
-            unknown_70_ += controlWordByteCount;
-        }
-        if (length_68_ < (source - fullMessage_48_))
-        {
-            unknown_998_ = 0;
-            break;
-        }
-        if (IsNextCharacterControl(source))
-        {
-            if (IsNextCharacterInteractionControl(source))
-            {
-                if (foundNormalGlyph)
-                {
-                    unknown_58_ = source;
-                    break;
-                }
-                unsigned char old = unknown_19cc_;
-                Cleanup();
-                ResetTextBGLayers();
-                unknown_19cc_ = old;
-                break;
-            }
-            unsigned short control;
-            memcpy(&control, source, 2);
-            source += controlWordByteCount;
-            if (IsControlWordJump(control))
-            {
-                control = GetJumpControlIndex(control) + 0xffd0;
-                source = FindControlCharacter(control, fullMessage_48_);
-                if (source == NULL)
-                {
-                    unsigned char old = unknown_19cc_;
-                    Cleanup();
-                    ResetTextBGLayers();
-                    unknown_19cc_ = old;
-                    break;
-                }
-            }
-        }
-        else 
-        {
-            foundNormalGlyph = true;
-            int copyLength = 1;
-            FontIndexFile::Glyph* glyph = GetNextFontGlyph(source, fontIndex_19dc_);
-            if (glyph != NULL)
-                copyLength = glyph->tagLength;
-            memcpy(dest, source, copyLength);
-            dest += copyLength;
-            unknown_70_++;
-            source += copyLength;
-        }
-    }
-    ComputeSpeaker();
 }
 
 void TextManager::AdvanceTextCursorTo(char** cursor, const char* target, unsigned int targetLength) const
@@ -3691,50 +3770,84 @@ void TextManager::AdvanceTextCursorTo(char** cursor, const char* target, unsigne
     *cursor = shifted;
 }
 
-bool TextManager::IsNextCharacterControl(const char* input) const
+void TextManager::CopyPage()
 {
-    unsigned short word;
-    memcpy(&word, input, 2);
-    if ((word & 0xff00) == 0xff00)
-        return true;
-    return false;
+    glyphIndexListLength_6c_ = 0;
+    unknown_70_ = 0;
+    unknown_74_ = 0;
+    unknown_78_ = 0;
+    unsigned short* source = unknown_54_;
+    unsigned short* dest = currentPageMessage_50_;
+
+    bool foundNormalGlyph = false;
+    while (source != NULL) // probably was intended to be (*source != 0)
+    {
+        *dest = *source;
+        dest++;
+        unknown_70_++;
+        if (length_68_ < source - fullMessage_48_)
+        {
+            unknown_998_ = 0;
+            break;
+        }
+
+        if (IsWordControl(*source))
+        {
+            if (*source == ControlWord_FullSpace || *source == ControlWord_HalfSpace)
+                foundNormalGlyph = true;
+
+            if (IsWordInteractionControl(*source))
+            {
+                if (!foundNormalGlyph)
+                {
+                    unknown_70_--;
+                    source++;
+                    unknown_54_ = source;
+                    dest--;
+                    continue;
+                }
+                unknown_58_ = source;
+                break;
+            }
+            if (IsControlWordJump(*source))
+            {
+                unsigned short jumpIdx = GetJumpControlIndex(*source) + 0xffd0;
+                source = (unsigned short*)FindControlCharacter(jumpIdx, fullMessage_48_);
+                if (source == NULL)
+                {
+                    unsigned char old = unknown_19cc_;
+                    Cleanup();
+                    ResetTextBGLayers();
+                    unknown_19cc_ = old;
+                    break;
+                }
+            }
+        }
+        else
+            foundNormalGlyph = true;
+        source++;
+    }
+    ComputeSpeaker();
 }
 
-char* TextManager::FindControlCharacter(unsigned short control, char* input) const
+unsigned short* TextManager::FindControlCharacter(unsigned short control, unsigned short* input) const
 {
     if (input == NULL)
         return NULL;
     if (!IsWordControl(control))
         return NULL;
-
+    
     unsigned int bytesSearched = 0;
-    while (true)
+    while (input != NULL)
     {
-        if (*(unsigned char*)input == 0)
-            break;
+        if (*input == control)
+            return input;
 
-        if (IsNextCharacterControl(input))
-        {
-            if (memcmp(&control, input, 2) == 0)
-                return input;
-            int skipLength = 2 * GetControlWordNumExtraWords(input) + 2;
-            input += skipLength;
-            bytesSearched += skipLength;
-            continue;
-        }
-
-        int glyphMarkupLength = 1;
-        const FontIndexFile::Glyph* glyph = GetNextFontGlyph(input, fontIndex_19dc_);
-        if (glyph != NULL)
-            glyphMarkupLength = glyph->tagLength;
-        
-        bytesSearched += glyphMarkupLength;
-        input += glyphMarkupLength;
-        
+        bytesSearched++;
+        input++;
         if (length_68_ < bytesSearched)
             break;
     }
-
     return NULL;
 }
 
@@ -3754,7 +3867,7 @@ void TextManager::ComputeSpeaker()
     char speakerBuffer[64] = {0};
 
     char* speakerPtr;
-    char* textPtr = currentPageMessage_50_;
+    char* textPtr = 0;//currentPageMessage_50_;
     char* speakerStart = strstr(textPtr, data_EN_020f08dc);
     char* noSpeakerStart = strstr(textPtr, data_EN_020f0979);
     char* altNoSpeakerStart = strstr(textPtr, data_EN_020f097c);
@@ -3909,14 +4022,14 @@ void TextManager::LoadNextPage()
     ReleaseMainMessageGlyphs();
     memset(glyphIndexList_4c_, 0, 0x140);
     memset(currentPageMessage_50_, 0, 0x140);
-    unknown_54_ = unknown_58_ + 2;
-    unknown_58_ = unknown_54_;
+    unknown_54_ = 0;//unknown_58_ + 2;
+    unknown_58_ = 0;//unknown_54_;
     CopyPage();
 }
 
-void TextManager::SubmitQuestionResponse(unsigned short response, char* searchStart)
+void TextManager::SubmitQuestionResponse(unsigned short response, unsigned short* searchStart)
 {
-    char* newPos = FindControlCharacter(response, searchStart);
+    unsigned short* newPos = FindControlCharacter(response, searchStart);
     if (newPos == NULL)
     {
         Cleanup();
@@ -3996,7 +4109,7 @@ void TextManager::InternalGetLineCenteringOffsets(int* outXs, int* outYs) const
 {
     int middle = centerX_990_;
     int outIndex;
-    const char* textPtr = currentPageMessage_50_ + mainMessageStartOffset_84_;
+    const char* textPtr = 0;//currentPageMessage_50_ + mainMessageStartOffset_84_;
     
     outXs[0] = middle - (MeasureLine(textPtr) >> 1);
     outYs[0] = 0;
@@ -4040,16 +4153,20 @@ void TextManager::AdvanceLine()
     unsigned short* wordPtr = glyphIndexList_4c_ + unknown_74_;
     while (moreChars)
     {
-        if (IsNextCharacterControlOrJump(wordPtr))
+        if (IsWordControlOrJump(*wordPtr))
             moreChars = false;
-        if (IsNextCharacterControlAlt(wordPtr))
+        if (IsWordControl(*wordPtr))
         {
-            int numExtraWords = GetControlWordNumExtraWords(wordPtr);
+            int numExtraWords = GetControlWordNumExtraWords(*wordPtr);
             wordPtr += numExtraWords;
             wordSkip += numExtraWords;
         }
         else
+        {
+            ReleaseGlyphByIndex(unknown_195a_, *wordPtr);
             ReleaseGlyphByIndex(12, *wordPtr);
+            ReleaseGlyphByIndex(6, *wordPtr);
+        }
         wordPtr++;
         wordSkip++;
     }
@@ -4060,7 +4177,7 @@ void TextManager::AdvanceLine()
 
 void TextManager::CenterTextVertical()
 {
-    char* textCursor = currentPageMessage_50_;
+    char* textCursor = 0;//currentPageMessage_50_;
     int numLineBreaks = 0;
 
     while (true)

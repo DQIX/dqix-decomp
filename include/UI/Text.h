@@ -557,12 +557,13 @@ public:
     char unk_jp_8[4];
     int unknown_40_; // jpn: 0xc
     int unknown_44_; // jpn: 0x10
-    char unk_jp_14[4];
+    unsigned short* fullMessage_48_; // jpn: 0x14
     unsigned short* glyphIndexList_4c_; // jpn: 0x18
-    char* currentPageMessage_50_; // jpn: 0x1c
-    char* unknown_54_; // jpn: 0x20
-    char* unknown_58_; // jpn: 0x24
-    char unk_jp_28[0x38 - 0x28];
+    unsigned short* currentPageMessage_50_; // jpn: 0x1c
+    unsigned short* unknown_54_; // jpn: 0x20
+    unsigned short* unknown_58_; // jpn: 0x24
+    char unk_jp_28[0x34 - 0x28];
+    unsigned int length_68_;
     unsigned int glyphIndexListLength_6c_; // jpn: 0x38
     unsigned int unknown_70_; // jpn: 0x3c
     unsigned int unknown_74_; // jpn: 0x40
@@ -616,7 +617,9 @@ public:
     int waitTimeLengths_186c_[4]; // jpn: 0x173c
     unsigned short color_187c_; // jpn: 0x174c
     unsigned short recoveryAmount_187e_; // jpn: 0x174e
-    char unk_jp_1750[0x74 - 0x50];
+    char unk_jp_1750[2];
+    unsigned short indexBuffer_1882_[0x10]; // (size 0x10 instead of 0x40!) jpn: 0x1752
+    unsigned short unknown_1942_; // jpn: 0x1772
     short unknown_1946_; // jpn: 0x1774
     short questIndex_1948_; // jpn: 0x1776
     char voiceVolumeLookup_194a_[4]; // jpn: 0x1778
@@ -626,7 +629,7 @@ public:
     char unknown_1957_; // jpn: 0x1785
     char unknown_1958_; // jpn: 0x1786
     unsigned char npcReactionSoundTimer_1959_;
-    char unk_jp_1788[1];
+    char unknown_195a_; // jpn: 0x1788
     // 0x2: shadow (used e.g. by pickup text)
     // 0x4: text will fade in & out
     // --> 0x8: text currently fading in
@@ -703,13 +706,11 @@ public:
     char maybeNumAlive_31_;
     char pad_32[2];
     int unknown_3c_;
-    char* fullMessage_48_;
     void* ptr_5c;
     // holds pointer at 02107818, size 0x960
     char* pageScratchBuffer_60_;
     // holds pointer at 0210780c, size 0x960
     char* scratchBuffer_64_;
-    unsigned int length_68_;
     int unknown_7c_;
     int unknown_80_;
     int mainMessageStartOffset_84_;
@@ -739,11 +740,8 @@ public:
     char substructOrArray_97c_[0x10];
     char partyMemberIndex_1880_;
     char unk_1881[1];
-    unsigned short indexBuffer_1882_[0x40];
     char buffer_1902_[0x40];
-    unsigned short unknown_1942_;
     short speakerNameWidth_1944_;
-    char unknown_195a_;
     char unk_1963[1];
     unsigned char unknown_19b9_;
     unsigned char speakerDifference_19c2_;
@@ -986,10 +984,14 @@ public:
     void AdvanceAutoTimer(unsigned int ticks);
     // usa: func_02065990
     void InternalUpdate(unsigned int numTicks);
+#ifdef jpn
+    // jpn: func_02067ea0
+    int DrawFurigana(int x, int y, const unsigned short* mainText,
+        const unsigned short* furiganaText, int alpha, bool use2D);
+#endif
 
     // usa: func_02066a6c
-    // The bool probably has some deeper meaning
-    void DrawSpeakerName(bool noOffsets);
+    void DrawSpeakerName(bool use2D);
 
     // usa: func_02066cf0
     void InternalDraw(bool use2D);
@@ -1011,6 +1013,11 @@ public:
     bool IsNextCharacterInteractionControl(const void* input) const;
     // usa: func_02067ad8
     bool IsNextCharacterControlOrJump(const void* input) const;
+
+#ifdef jpn
+    bool IsWordInteractionControl(unsigned short word) const;
+    bool IsWordControlOrJump(unsigned short word) const;
+#endif
 
     // usa: func_02067b28
     void InternalProcessPendingMessage();
@@ -1162,9 +1169,13 @@ public:
 #endif
     // usa: func_0206ac6c
     bool IsNextCharacterControl(const char* input) const;
+#if defined(usa)
     // usa: func_0206ac94
     // might be supposed to take unsigned char* input
     char* FindControlCharacter(unsigned short control, char* input) const;
+#elif defined(jpn)
+    unsigned short* FindControlCharacter(unsigned short control, unsigned short* input) const;
+#endif
 
     // usa: func_0206ad74
     void ComputeSpeaker();
@@ -1180,9 +1191,13 @@ public:
 #endif
     // usa: func_0206b224
     void LoadNextPage();
+#if defined(usa)
     // usa: func_0206b2c8
     // Specify the response as a control word (e.g. 0xff14 for yes)
     void SubmitQuestionResponse(unsigned short response, char* searchStart);
+#elif defined(jpn)
+    void SubmitQuestionResponse(unsigned short response, unsigned short* searchStart);
+#endif
 
     // usa: func_0206b37c
     int MeasureLine(const char* text) const;
@@ -1209,9 +1224,15 @@ public:
 
 void CapitalizeFirstGlyph(const char* input, char* output, int fontIndex);
 
+#if defined(usa)
 // these need to go somewhere else I think
 void BlitGlyphTo4BitPixelBuffer(int x, int y, const FontIndexFile::Glyph* glyph, unsigned char* dstBuffer,
     int bufferW, int bufferH, unsigned char color, unsigned char fontIndex);
+#elif defined(jpn)
+void Blit1BitBitmapTo4BitPixelBuffer(short x, short y, unsigned char color,
+    const void* argsrc, short srcWidth, short srcHeight,
+    void* argdst, short dstWidth, short dstHeight);
+#endif
 
 #if defined(usa)
 extern unsigned int data_021077fc;

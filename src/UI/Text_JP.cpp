@@ -53,10 +53,10 @@ struct Struct_02107740
     
     unsigned short* glyphIndexBuffer;
     char* secondaryScratchBuffer;
-    char* fullMessageBuffer;
+    unsigned short* fullMessageBuffer;
     char* primaryScratchBuffer;
     void* buffer_24;
-    char* currentPageMessageBuffer;
+    unsigned short* currentPageMessageBuffer;
     FontIndexFile* pFontIndexFiles[2];
     FontDataFile* pFontDataFiles[2];
 } extern data_02107740;
@@ -528,9 +528,9 @@ void InitializeTextSystem(SafeAllocator* alloc)
     data_02107740.manager = (TextManager*)alloc->Allocate(sizeof(TextManager));
     data_02107740.stagingSpace = (StagingSpace*)alloc->Allocate(0xf99);
     data_02107740.manager->mainUIElement_34_ = (UIElement*)alloc->Allocate(sizeof(UIElement));
-    data_02107740.fullMessageBuffer = (char*)alloc->Allocate(0x960);
+    data_02107740.fullMessageBuffer = (unsigned short*)alloc->Allocate(0x960);
     data_02107740.glyphIndexBuffer = (unsigned short*)alloc->Allocate(0x280);
-    data_02107740.currentPageMessageBuffer = (char*)alloc->Allocate(0x280);
+    data_02107740.currentPageMessageBuffer = (unsigned short*)alloc->Allocate(0x280);
     data_02107740.buffer_24 = alloc->Allocate(0x960);
     data_02107740.primaryScratchBuffer = (char*)alloc->Allocate(0x960);
     data_02107740.secondaryScratchBuffer = (char*)alloc->Allocate(0x960);
