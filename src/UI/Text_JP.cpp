@@ -162,9 +162,9 @@ extern "C"
     // probably atoi
     int func_020059b0(const char*);
 
-    void* func_0203dce4(void*, int);
-    void* func_0203cf4c();
-    void func_02040af0(void*, fix32_t);
+    void* func_0203e1e0(void*, int);
+    void* func_0203d484();
+    void func_02040fec(void*, fix32_t);
 
     void func_0205e944(void*, int);
     void func_0205fd8c(void*, int, void*);
@@ -173,7 +173,7 @@ extern "C"
     void func_020656e4(TextManager*, int);
 
     // close quest screen maybe?
-    void func_0208beb4(void*);
+    void func_0208c78c(void*);
 
     void* func_020952d4();
     void func_02094a10(void*);
@@ -1212,8 +1212,8 @@ void TextManager::Destroy()
 void TextManager::DestroyRenderGlyphs()
 {
     memset(substruct_2cc_, 0, sizeof(substruct_2cc_));
-    numGlyphsInUse_9b4_ = 0;
-    for (int i = 0; i < 0x80; i++)
+    numGlyphsInUse_9b4_ = 14;
+    for (int i = 14; i < 0x80; i++)
     {
         glyphs_[i].Reset2();
         glyphRefcounts_17b8_[i] = 0;
@@ -1271,8 +1271,8 @@ void TextManager::Cleanup()
 void TextManager::Close()
 {
     unknown_19cc_ = false;
-    numGlyphsInUse_9b4_ = 0;
-    for (int i = 0; i < 0x80; i++)
+    numGlyphsInUse_9b4_ = 14;
+    for (int i = 14; i < 0x80; i++)
     {
         glyphs_[i].Reset2();
         glyphRefcounts_17b8_[i] = 0;
@@ -1420,7 +1420,6 @@ void DrawTextBoxBorder2D(UIElement* renderer, const TextBoxBounds* bounds)
     bottom -= renderer->topTile_ae_ * 8;
     right -= 8;
     bottom -= 8;
-    if (left < 0 || top < 0 || bottom < 0 || right < 0) return;
     for (short x = left + 8; x < right; x += 8)
         DrawTextBoxBorderTile(renderer, x, top, 1);
     for (short x = left + 8; x < right; x += 8)
@@ -1738,9 +1737,9 @@ bool TextManager::TryAdvanceMessage()
             return false;
         if (GetNextWord() == ControlWord_EndRTurn)
         {
-            void* npc = func_0203dce4(func_0203cf4c(), npcID_1838_);
+            void* npc = func_0203e1e0(func_0203d484(), npcID_1838_);
             if (npc != NULL)
-                func_02040af0(npc, npcPriorRotation_183c_);
+                func_02040fec(npc, npcPriorRotation_183c_);
         }
         return true;
     case 1: // waiting for A, no cursor
@@ -1751,8 +1750,8 @@ bool TextManager::TryAdvanceMessage()
         unknown_44_ = 0;
         voiceSoundEffectTimer_912_ = 0;
         ReleaseMainMessageGlyphs();
-        pauseType_9a0_ = 5;
         LoadNextPage();
+        pauseType_9a0_ = 5;
         if (unknown_19d3_ == 0)
             func_0205fd8c(&data_021086a4, 1, NULL);
         break;
@@ -1765,9 +1764,9 @@ bool TextManager::TryAdvanceMessage()
             while (unknown_78_ < glyphIndexListLength_6c_)
             {
                 unsigned short nextWord = glyphIndexList_4c_[unknown_78_];
-                if (IsNextCharacterControlAlt(&nextWord))
+                if (IsWordControl(nextWord))
                 {
-                    int numExtraWords = GetControlWordNumExtraWords(&nextWord);
+                    int numExtraWords = GetControlWordNumExtraWords(nextWord);
                     if (numExtraWords != 0)
                     {
                         unknown_78_ += numExtraWords;
@@ -1785,7 +1784,7 @@ bool TextManager::TryAdvanceMessage()
                     else if (nextWord == ControlWord_SlashQuest)
                     {
                         if (unknown_8c_ != NULL)
-                            func_0208beb4(unknown_8c_);
+                            func_0208c78c(unknown_8c_);
                     }
                 }
                 unknown_78_++;

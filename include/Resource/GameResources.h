@@ -161,12 +161,12 @@ struct GameResources
     // JPN: +0x4108
     void* unknown_ptr_4328;
 
+    char unknown_432c[0x28]; // jpn: 0x410c
+    unsigned char unknown_4354; // jpn: 0x4134
 #if defined(usa)
-    char unknown_432c[0x4354 - 0x432c];
-    unsigned char unknown_4354;
     char unk_4355[0x441c - 0x4355];
 #elif defined(jpn)
-    char unknown_432c[0x60]; // jpn: 0x410c
+    char unk_jpn_4135[0x6c - 0x35];
 #endif
 
     void* unknown_ptr_441c; // jpn: 0x416c

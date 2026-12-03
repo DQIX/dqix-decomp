@@ -570,18 +570,21 @@ public:
     char unk_jp_48[4];
     void* unknown_8c_; // jpn: 0x4c
     DialogueOptionManager dialogueOptions_90_; // jpn: 0x50
-    char unk_jp_218[4];
+    int unknown_2c8_; // jpn: 0x218
     unsigned char substruct_2cc_[4]; // jpn: 0x21c
     char unk_jp_220[8];
     OBJSpriteSet* cursorObjects_2d8_; // jpn: 0x228
     OBJSpriteSet::Metatile* cursorMetatiles_2dc_; // jpn: 0x22c, haven't placed this one yet
     OBJSpriteSet::List* cursorSpriteList_2e0_; // jpn: 0x230
     short unknown_2e4_; // jpn: 0x234
-    char unk_jp_236[0x7e2 - 0x236];
+    unsigned char unknown_2e6_; // jpn: 0x236
+    char unk_jp_237[0x7e2 - 0x237];
     char voiceSoundEffectTimer_912_; // jpn: 0x7e2
     char unk_jp_7e3[1];
     TextBox mainTextBox_914_; // jpn: 0x7e4
-    char unk_jp_800[0x824 - 0x800];
+    TextBox speakerTextBox_930_; // jpn: 0x800
+    int unknown_94c_; // jpn: 0x81c
+    int unknown_950_; // jpn: 0x820
     int chosenAnswer_954_; // jpn: 0x824
     int unknown_958_; // jpn: 0x828
     char unk_jp_828[0x5c - 0x2c];
@@ -601,7 +604,7 @@ public:
     // number of times a glyph is used within message
     unsigned char glyphRefcounts_17b8_[0x80]; // jpn: 0x1688
     int npcID_1838_; // jpn: 0x1708
-    char unk_jp_170c[4];
+    fix32_t npcPriorRotation_183c_; // jpn: 0x170c
     fix32_t turnAngle_1840_; // jpn: 0x1710
     fix32_t npcAngleToUse_1844_; // jpn: 0x1714
     int unknown_1848_[4]; // jpn: 0x1718
@@ -609,17 +612,19 @@ public:
     int unknown_185c_; // jpn: 0x172c
     int mojiArg1_1860_; // jpn: 0x1730
     int mojiArg2_1864_; // jpn: 0x1734
-    char unk_jp_1738[4];
+    int unknown_1868_; // jpn: 0x1738
     int waitTimeLengths_186c_[4]; // jpn: 0x173c
     unsigned short color_187c_; // jpn: 0x174c
     unsigned short recoveryAmount_187e_; // jpn: 0x174e
-    char unk_jp_1750[0x76 - 0x50];
+    char unk_jp_1750[0x74 - 0x50];
+    short unknown_1946_; // jpn: 0x1774
     short questIndex_1948_; // jpn: 0x1776
     char voiceVolumeLookup_194a_[4]; // jpn: 0x1778
     char tagSTArray1_194e_[4]; // jpn: 0x177c
     char tagSTArray2_1952_[4]; // jpn: 0x1780
     char tagSTArrayIndex_1956_; // jpn: 0x1784
-    char unk_jp_1785[2];
+    char unknown_1957_; // jpn: 0x1785
+    char unknown_1958_; // jpn: 0x1786
     unsigned char npcReactionSoundTimer_1959_;
     char unk_jp_1788[1];
     // 0x2: shadow (used e.g. by pickup text)
@@ -636,7 +641,10 @@ public:
     unsigned char autoRemainingTime_195f_; // ???, jpn: 0x178d ?
     unsigned char pageTValue_1960_; // jpn: 0x178e
     unsigned char pageTRemainingTime_1961_; // ???, jpn: 0x178f ?
-    char unk_jp_178f[0xdd - 0x90];
+    unsigned char unknown_1962_; // jpn: 0x1790
+    char unk_jp_1791[3];
+    ClipWindow clipWindows_[2]; // jpn: 0x1794
+    char unknown_19ac_; // jpn: 0x17dc
     char waitTimeQueueIndex_19ad_; // jpn: 0x17dd
     char cursorBlinkTimer_19ae_; // jpn: 0x17de
     bool cursorVisibleThisFrame_19af_; // jpn: 0x17df
@@ -644,30 +652,41 @@ public:
     unsigned char showWindow_19b1_; // jpn: 0x17e1
     unsigned char unknown_19b2_; // jpn: 0x17e2
     unsigned char voicePlaybackState_19b3_; // jpn: 0x17e3
-    char unk_jp_17e4[2];
+    unsigned char unknown_19b4_; // jpn: 0x17e4
+    char unknown_19b5_; // jpn: 0x17e5
     bool npcTurnInProgress_19b6_; // jpn: 0x17e6
     unsigned char npcReactionSoundPlaying_19b7_; // jpn: 0x17e7
     unsigned char cenTag_19b8_; // jpn: 0x17e8
     char unk_jp_17e9[1];
     unsigned char unknown_19ba_; // jpn: 0x17ea
     char skipTag_19bb_; // jpn: 0x17eb
-    char unk_jp_17ec[0xf0 - 0xec];
+    unsigned char unknown_19bc_; // jpn: 0x17ec
+    char unknown_19bd_; // jpn: 0x17ed
+    unsigned char unknown_19be_; // jpn: 0x17ee
+    unsigned char unknown_19bf_; // jpn: 0x17ef
     bool boxShakeActive_19c0_; // jpn: 0x17f0
     bool boxShakePending_19c1_; // jpn: 0x17f1
-    char unk_jp_17f1[0xf7 - 0xf2];
+    char unk_jp_17f2[2];
+    unsigned char unknown_19c3_; // jpn: 0x17f4
+    unsigned char unknown_19c4_; // jpn: 0x17f5
+    unsigned char unknown_19c5_; // jpn: 0x17f6
     bool recoveryParam_19c6_; // jpn: 0x17f7
     bool recoveryParam_19c7_; // jpn: 0x17f8
-    char unk_jp_17f9[2];
+    unsigned char unknown_19c8_; // jpn: 0x17f9
+    unsigned char unknown_19c9_; // jpn: 0x17fa
     bool cursorPresent_19ca_; // jpn: 0x17fb
-    char unk_jp_17fc[1];
+    unsigned char unknown_19cb_; // jpn: 0x17fc
     unsigned char unknown_19cc_; // jpn: 0x17fd
     unsigned char unknown_19cd_; // jpn: 0x17fe
-    unsigned char unk_jp_17ff_0 : 2;
+    unsigned char unknown_19ce_ : 1; // jpn: 0x17ff.0
+    unsigned char unknown_19cf_ : 1; // jpn: 0x17ff.1
     unsigned char unknown_19d0_ : 1; // jpn: 0x17ff.2
-    unsigned char unk_jp_17ff_3 : 1;
-    unsigned char unknown_19d2_ : 1; // jpn: 0x17ff.3
-    unsigned char unk_jp_17ff_5 : 3;
-    char unk_jp_1800[4];
+    unsigned char unknown_19d1_ : 1; // jpn: 0x17ff.3
+    unsigned char unknown_19d2_ : 1; // jpn: 0x17ff.4
+    unsigned char unknown_19d3_ : 1; // jpn: 0x17ff.5
+    unsigned char unk_jp_17ff_6 : 2;
+    short unknown_19da_;
+    char unk_jp_1802[2];
     TextBoxGraphics textBoxGraphics_19e0_; // jpn: 0x1804
     TextureArena* textureArena_1e28_; // jpn: 0x1c4c
     
@@ -695,11 +714,9 @@ public:
     int unknown_80_;
     int mainMessageStartOffset_84_;
     unsigned int glyphIndexListMainMessageStart_88_;
-    int unknown_2c8_;
     int cursorObjectsLoadHandle_2d0_;
     // has 0x400 bytes allocated to it
     SafeAllocator* cursorObjectsAllocator_2d4_;
-    unsigned char unknown_2e6_;
     unsigned char cursorObjectLoadStatus_2e7_;
     int unknown_2e8_;
     char tmapSecStrings_2ec_[3][0x40];
@@ -718,45 +735,18 @@ public:
     char unknown_901_;
     unsigned char valueWidths_902_[16];
     char unk_913[1];
-    TextBox speakerTextBox_930_;
-    int unknown_94c_;
-    int unknown_950_;
     char substructOrArray_95c_[0x20];
     char substructOrArray_97c_[0x10];
-    fix32_t npcPriorRotation_183c_;
-    int unknown_1868_;
     char partyMemberIndex_1880_;
     char unk_1881[1];
     unsigned short indexBuffer_1882_[0x40];
     char buffer_1902_[0x40];
     unsigned short unknown_1942_;
     short speakerNameWidth_1944_;
-    short unknown_1946_;
-    char unknown_1957_;
-    char unknown_1958_;
     char unknown_195a_;
-    unsigned char unknown_1962_;
     char unk_1963[1];
-    ClipWindow clipWindows_[2];
-    char unknown_19ac_;
-    unsigned char unknown_19b4_;
-    char unknown_19b5_;
     unsigned char unknown_19b9_;
-    unsigned char unknown_19bc_;
-    char unknown_19bd_;
-    unsigned char unknown_19be_;
-    unsigned char unknown_19bf_;
     unsigned char speakerDifference_19c2_;
-    unsigned char unknown_19c3_;
-    unsigned char unknown_19c4_;
-    unsigned char unknown_19c5_;
-    unsigned char unknown_19c8_;
-    unsigned char unknown_19c9_;
-    unsigned char unknown_19cb_;
-    bool unknown_19ce_;
-    unsigned char unknown_19cf_;
-    unsigned char unknown_19d1_;
-    unsigned char unknown_19d3_;
     char unknown_19d4_;
     // Q: does this count for a group of enemies too?
     // I couldn't find any uses of the <IF_TARGET_PARTY> tag anywhere...
@@ -766,7 +756,6 @@ public:
     // used by <IF_TARGET_MIXED> but I see no usage of this tag
     bool maybeTargetingMultipleGroups_19d8_;
     char unk_19d9[1];
-    short unknown_19da_;
     unsigned char fontIndex_19dc_;
     char unk_19dd[3];
 #endif

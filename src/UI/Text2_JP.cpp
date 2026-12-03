@@ -41,27 +41,27 @@ extern "C"
     fix32_t func_02040f1c(void*);
 
     int func_02046b24(void*);
-    int func_02046b60(void*, int);
+    int func_02047980(void*, int);
 
     int func_020546a8(PartyMember*);
     void func_0205c840(void*);
 
-    void func_0205e944(void*, int);
+    void func_0205fc30(void*, int);
     // play sound effect?
     void func_0205fd8c(void*, int effect, int);
 
-    void func_0208be94(void*);
-    void func_0208beb4(void*);
-    void func_0208bf28(void*, int, int);
+    void func_0208c76c(void*);
+    void func_0208c78c(void*);
+    void func_0208c800(void*, int, int);
 
 
     // probably get quest manager instance or something?
     void* func_020969bc();
-    int func_020965ac(void*, unsigned char);
+    int func_020981fc(void*, unsigned char);
     // maybe convert quest ID to real quest ID?
     unsigned char func_02098210(void*, unsigned char);
-    void func_0209c830(void*, int);
-    int func_0209ca2c(void*);
+    void func_0209e5a8(void*, int);
+    int func_0209e7a4(void*);
 
     // is overlay loaded
     CBool func_020a18f4(unsigned int);
@@ -69,18 +69,18 @@ extern "C"
     int func_020a453c(void*);
 
     // based on usage with quests, probably get day/time data
-    void func_020cf0fc(int*);
-    void func_020cf1a8(int*);
+    void func_020d0bc8(int*);
+    void func_020d0c74(int*);
 
     // alternative strlen implementation
     int func_020d2ff0(const char*);
 
-    void func_ov017_0218b5c0(int, char);
-    void func_ov017_0218b5f8(char);
+    void func_ov017_0218c1e0(int, char);
+    void func_ov017_0218c218(char);
     // heal the party?
-    void func_ov017_0218d7b0(GameResources*, void*);
+    void func_ov017_0218e390(GameResources*, void*);
     int func_ov017_021a58e4(GameResources*);
-    void func_ov017_021a5ab0(void*);
+    void func_ov017_021a64e8(void*);
 
     /* jpn */
     int func_0200ff04(GameState*);
@@ -97,7 +97,6 @@ extern "C"
 }
 
 /* usa */
-extern char data_02109bf4[];
 
 template<class FuncPtr>
 struct TextProcessingCallback
@@ -272,6 +271,8 @@ extern char data_020f0aeb[]; // "?v"
 
 
 extern char data_021086a4[]; // sound effect system?
+
+extern char data_021098ac[];
 
 void ShowBinaryOptionDialogue(DialogueOptionManager* dialogue, int defaultOption, const char* optionA, const char* optionB)
 {
@@ -561,7 +562,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
 
     if (effects_195b_ & 1)
     {
-        if (func_0209ca2c(data_02109bf4) == 0)
+        if (func_0209e7a4(data_021098ac) == 0)
             effects_195b_ &= ~1;
     }
     else
@@ -571,7 +572,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
 
         if (unknown_19c9_)
         {
-            if (func_0209ca2c(data_02109bf4) == 0)
+            if (func_0209e7a4(data_021098ac) == 0)
             {
                 unknown_78_++;
                 unknown_19c9_ = 0;
@@ -603,7 +604,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
         voiceSoundEffectTimer_912_ = 0;
         StopVoiceSoundEffect();
     }
-    else if (glyphIndexListMainMessageStart_88_ < unknown_78_)
+    else // if (glyphIndexListMainMessageStart_88_ < unknown_78_)
     {
         if (voiceSoundEffectTimer_912_>= 4)
         {
@@ -615,25 +616,21 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
         voiceSoundEffectTimer_912_ += GameState::GetInstance()->GetTickCount();
     }
 
+    bool furiganaActive = false;
+
     // wtf?
     if (unknown_19c5_ != 0)
         numTicks = 16;
-    if ((effects_195b_ & 4) && pauseType_9a0_ != 0)
-        numTicks = 24;
-    int var13 = unknown_80_ >> 4;
-    unknown_80_ += numTicks * 16;
-    int numLoopIterations = (unknown_80_ >> 4) - var13;
-    if (unknown_80_ >= 0xffffff)
-        unknown_80_ = 0;
+    int numLoopIterations = numTicks;
 
     while (numLoopIterations != 0)
     {
         if (glyphIndexListLength_6c_ <= unknown_78_)
             return;
         unsigned short glyph = glyphIndexList_4c_[unknown_78_];
-        if (IsNextCharacterControlAlt(&glyph))
+        if (IsWordControl(glyph))
         {
-            int numExtraWords = GetControlWordNumExtraWords(&glyph);
+            int numExtraWords = GetControlWordNumExtraWords(glyph);
             if (numExtraWords != 0)
             {
                 unknown_78_ += numExtraWords;
@@ -714,7 +711,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 recoveryData.unknown_1 = recoveryParam_19c7_ == 0;
                 recoveryData.recoveryAmount = recoveryAmount_187e_;
                 recoveryData.unknown_4 = true;
-                func_ov017_0218d7b0(GetGameResources(), &recoveryData);
+                func_ov017_0218e390(GetGameResources(), &recoveryData);
                 unknown_78_++;
                 return;
             }
@@ -732,8 +729,8 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                         if (var18 == 2) // used for "... returns to life" & "is no longer poisoned"
                         {
                             var17 = -1;
-                            func_ov017_0218b5c0(1, -1);
-                            func_ov017_0218b5f8(-1);
+                            func_ov017_0218c1e0(1, -1);
+                            func_ov017_0218c218(-1);
                         }
                     }
                     if (var17 >= 10 && var17 <= 50)
@@ -741,18 +738,18 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                         int numTens = (var17 / 10) - 1;
                         if ((numTens >= 0 && numTens <= 3) ? 1 : 0)
                         {
-                            func_ov017_0218b5c0(1, numTens);
-                            func_ov017_0218b5f8(numTens);
+                            func_ov017_0218c1e0(1, numTens);
+                            func_ov017_0218c218(numTens);
                         }
                         var17 -= (numTens + 1) * 10;
                     }
                     if ((var17 >= 0 && var17 <= 3) ? 1 : 0)
                     {
-                        func_ov017_0218b5c0(1, var17);
-                        func_ov017_0218b5f8(var17);
+                        func_ov017_0218c1e0(1, var17);
+                        func_ov017_0218c218(var17);
                         GameResources* res = GetGameResources();
-                        if (func_02046b60(res->unknown_ptr_array_36fc[0], 12) != 0)
-                            func_ov017_021a5ab0(res->unknown_ptr_array_371c[0]);
+                        if (func_02047980(res->unknown_ptr_array_36fc[0], 12) != 0)
+                            func_ov017_021a64e8(res->unknown_ptr_array_371c[0]);
                     }
                 }
                 unknown_1957_++;
@@ -881,15 +878,13 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 glyph == ControlWord_YesNo_NotSe || glyph == ControlWord_YesNo_NotSe_IIE)
             {
                 Unknown_02065418(unknown_19cc_);
-                int var25 = 0;
+                int initialOption = 0;
                 if (unknown_2c8_ == 1 || glyph == ControlWord_NoYes)
-                    var25 = 1;
+                    initialOption = 1;
                 unknown_2c8_ = 0;
-                const char* yesString ;//= GetGameString(GameString_Yes);
-                const char* noString ;//= GetGameString(GameString_No);
                 // why does the compiler not allow overloading these?
-                ::ShowBinaryOptionDialogue(&dialogueOptions_90_, var25, yesString, noString);
-                chosenAnswer_954_ = var25;
+                ::ShowBinaryOptionDialogue(&dialogueOptions_90_, initialOption, data_020f07b4, data_020f07b9);
+                chosenAnswer_954_ = initialOption;
                 unknown_19ba_ = true;
                 questionType_98c_ = 0;
                 pauseType_9a0_ = 6;
@@ -901,7 +896,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 if (gs->unknown_5cc8_ == 2)
                     var28 = false;
                 if (res != NULL && var28)
-                    {} //res->unknown_4354 = 10;
+                    res->unknown_4354 = 10;
                 return;
             }
             else if (glyph == ControlWord_UkeYame)
@@ -909,9 +904,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 // enable OBJ layer
                 DISPCNT = (DISPCNT & ~0x1f00) | ((GetMainEnabledLayers() | 0x10) << 8);
                 Unknown_02065418(unknown_19cc_);
-                const char* acceptString ;//= GetGameString(GameString_Accept);
-                const char* declineString ;//= GetGameString(GameString_Decline);
-                ::ShowBinaryOptionDialogue(&dialogueOptions_90_, 0, acceptString, declineString);
+                ::ShowBinaryOptionDialogue(&dialogueOptions_90_, 0, data_020f07c0, data_020f07c7);
                 chosenAnswer_954_ = 0;
                 unknown_19ba_ = true;
                 questionType_98c_ = 1;
@@ -920,45 +913,43 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 func_0205fd8c(data_021086a4, 5, 0);
                 GameResources* res = func_0200f9e8(GameState::GetInstance());
                 if (res != NULL)
-                    {} //res->unknown_4354 = 10;
+                    res->unknown_4354 = 10;
                 return;
             }
             else if (glyph == ControlWord_QuestSE)
             {
                 unsigned short* var37 = (unsigned short*)unknown_8c_;
-                if (var37 != NULL)
-                {
-                    var37[0x6d] |= 0x40;
-                    func_0208bf28(unknown_8c_, questIndex_1948_, 0);
-                    effects_195b_ |= 1;
-                    void* quests = func_020969bc();
-                    int var39 = func_020965ac(quests, questIndex_1948_);
+                // jpn version doesn't check whether this is null
+                var37[0x6d] |= 0x40;
+                func_0208c800(unknown_8c_, questIndex_1948_, 0);
+                effects_195b_ |= 1;
+                void* quests = func_020969bc();
+                int var39 = func_020981fc(quests, questIndex_1948_);
 
-                    int maybeDayData[4];
-                    int maybeTimeData[3];
-                    func_020cf0fc(maybeDayData);
-                    func_020cf1a8(maybeTimeData);
+                int maybeDayData[4];
+                int maybeTimeData[3];
+                func_020d0bc8(maybeDayData);
+                func_020d0c74(maybeTimeData);
 
-                    struct QuestData {
-                        unsigned int unknown_0 : 7;
-                        unsigned int unknown_7 : 4;
-                        unsigned int unknown_b : 5;
-                        unsigned int unknown_10 : 5;
-                        unsigned int unknown_15 : 6;
-                    } data;
-                    data.unknown_0 = maybeDayData[0];
-                    data.unknown_7 = maybeDayData[1];
-                    data.unknown_b = maybeDayData[2];
-                    data.unknown_10 = maybeTimeData[0];
-                    data.unknown_15 = maybeTimeData[1];
-                    ((QuestData*)((char*)quests + 0x178))[var39] = data;
-                    func_0209c830(data_02109bf4, 50);
-                }
+                struct QuestData {
+                    unsigned int unknown_0 : 7;
+                    unsigned int unknown_7 : 4;
+                    unsigned int unknown_b : 5;
+                    unsigned int unknown_10 : 5;
+                    unsigned int unknown_15 : 6;
+                } data;
+                data.unknown_0 = maybeDayData[0];
+                data.unknown_7 = maybeDayData[1];
+                data.unknown_b = maybeDayData[2];
+                data.unknown_10 = maybeTimeData[0];
+                data.unknown_15 = maybeTimeData[1];
+                ((QuestData*)((char*)quests + 0x178))[var39] = data;
+                func_0209e5a8(data_021098ac, 50);
             }
             else if (glyph > ControlWord_MEBase && glyph < ControlWord_MEBase + 21)
             {
                 StopVoiceSoundEffect();
-                func_0209c830(data_02109bf4, glyph - ControlWord_MEBase + 49);
+                func_0209e5a8(data_021098ac, glyph - ControlWord_MEBase + 49);
                 unknown_19c9_ = true;
                 return;
             }
@@ -982,9 +973,9 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 if (questData != NULL)
                 {
                     questData[0x6d] |= 0x200;
-                    func_0208be94((void*)unknown_8c_);
+                    func_0208c76c((void*)unknown_8c_);
                     effects_195b_ |= 1;
-                    func_0209c830(data_02109bf4, 51);
+                    func_0209e5a8(data_021098ac, 51);
                 }
             }
             else if (glyph == ControlWord_QuestFailed)
@@ -993,31 +984,44 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 if (questData != NULL)
                 {
                     questData[0x6d] |= 0x300;
-                    func_0208be94((void*)unknown_8c_);
+                    func_0208c76c((void*)unknown_8c_);
                     effects_195b_ |= 1;
-                    func_0209c830(data_02109bf4, 68);
+                    func_0209e5a8(data_021098ac, 68);
                 }
             }
             else if (glyph == ControlWord_SlashQuest)
             {
                 if (unknown_8c_ != NULL)
-                    func_0208beb4((void*)unknown_8c_);
+                    func_0208c78c((void*)unknown_8c_);
+            }
+            else if (glyph == ControlWord_ActivateFurigana)
+            {
+                furiganaActive = true;
+            }
+            else if (glyph == ControlWord_CloseFurigana)
+            {
+                furiganaActive = false;
             }
             else if (glyph >= ControlWord_VoiceVolumeBase && glyph <= ControlWord_VoiceVolumeBase + 3)
             {
                 int volume = voiceVolumeLookup_194a_[glyph - ControlWord_VoiceVolumeBase];
                 // approximation to map [0, 15] to [0, 127]
-                func_0205e944(data_021086a4, ((volume * 0x21dd) >> 10) & 0x7f);
+                func_0205fc30(data_021086a4, ((volume * 0x21dd) >> 10) & 0x7f);
             }
             else if (glyph == ControlWord_Shake)
             {
                 boxShakeActive_19c0_ = true;
                 boxShakeTimer_195d_ = 30;
             }
+            else if (glyph == ControlWord_FullSpace || glyph == ControlWord_HalfSpace)
+            {
+                numLoopIterations++;
+            }
         }
         pauseType_9a0_ = 5;
         unknown_78_++;
-        numLoopIterations--;
+        if (!furiganaActive)
+            numLoopIterations--;
     }
 }
 
