@@ -160,7 +160,7 @@ extern char data_020f07b4[]; // "???" (yes)
 extern char data_020f07b9[]; // "??????" (no)
 extern char data_020f07c0[]; // "??????" (accept?)
 extern char data_020f07c7[]; // "????" (decline?)
-extern char data_020f07ce[]; // "Åu"
+extern char data_020f07ce[]; // "Åu" (jpn opening quotation mark)
 extern char data_020f07d1[]; // "Åõ" (circle, some kind of control char?)
 extern char data_020f07d4[]; // "[WPN"
 extern char data_020f07d9[]; // "[ACTER"
@@ -256,7 +256,7 @@ extern char data_020f0ace[]; // "<GYOU="
 extern char data_020f0ad5[]; // "<MOJI="
 extern char data_020f0adc[]; // "<COLOR="
 extern char data_020f0ae4[]; // "<SKIP>"
-extern char data_020f0aeb[]; // "?v"
+extern char data_020f0aeb[]; // "Åv" (jpn closing quotation mark)
 
 
 extern char data_021086a4[]; // sound effect system?
@@ -1640,6 +1640,30 @@ void TextManager::ProcessUkeYameInput(int input)
     }
 }
 
+void TextManager::ProcessUnknownSevenWayInput(int input)
+{
+    switch (input)
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        func_0205fd8c(data_021086a4, 1, 0);
+        SubmitQuestionResponse(input + ControlWord_SelBase, unknown_58_);
+        break;
+    case 6:
+        func_0205fd8c(data_021086a4, 1, 0);
+        // fallthrough
+    case -2:
+        SubmitQuestionResponse(ControlWord_SelBase + 6, unknown_58_);
+        break;
+    default:
+        return;
+    }
+    dialogueOptions_90_.Destroy();
+}
 
 bool TextManager::IsWordInteractionControl(unsigned short word) const
 {
@@ -3371,120 +3395,94 @@ unsigned short* TextManager::FindControlCharacter(unsigned short control, unsign
 
 void TextManager::ComputeSpeaker()
 {
-    int speakerLength = 0;
-    mainMessageStartOffset_84_ = 0;
-    glyphIndexListMainMessageStart_88_ = 0;
-    speakerNameWidth_1944_ = 0;
-    unknown_1942_ = 0;
+    unsigned char var2 = 0;
+    unsigned short var1[16] = {0};
+    unsigned short* text = currentPageMessage_50_;
+    bool var4 = false;
     unknown_1946_ = 0;
 
-    unsigned char backupNewSpeaker = speakerDifference_19c2_;
-    CBool newSpeaker = true;
-
-    int numCharsAtStart = 0;
-    char speakerBuffer[64] = {0};
-
-    char* speakerPtr;
-    char* textPtr = 0;//currentPageMessage_50_;
-    char* speakerStart = strstr(textPtr, data_EN_020f08dc);
-    char* noSpeakerStart = strstr(textPtr, data_EN_020f0979);
-    char* altNoSpeakerStart = strstr(textPtr, data_EN_020f097c);
-
-    unsigned char spaceSize = GetFontSpaceSize(fontIndex_19dc_);
-    if (speakerStart != NULL)
+    unsigned char backupSpeakerDifference = speakerDifference_19c2_;
+    while (true)
     {
-        while (true)
+        if (IsWordInteractionControl(*text))
         {
-            if (textPtr == speakerStart)
-                break;
-            unsigned short control;
-            memcpy(&control, textPtr, 2);
-            numCharsAtStart++;
-            if ((control & 0xff00) == 0xff00)
-                textPtr++;
-            textPtr++;
+            var2 = 0;
+            unknown_1946_ = -1;
+            unknown_1942_ = 0;
+            unknown_19c4_ = 0;
+            var4 = true;
+            break;
         }
-
-        char* speaker = speakerStart + 2;
-        char* speakerEnd = strstr(speaker, data_EN_020f08dc);
-        if (speakerEnd != NULL)
+        if (!IsWordControl(*text))
         {
-            speakerLength = speakerEnd - speaker;
-            memcpy(speakerBuffer, speaker, speakerLength);
-            newSpeaker = false;
-            speakerDifference_19c2_ = 0;
-            speakerPtr = speakerBuffer;
-            while (true)
+            if (memcmp(text, data_020f07ce, 2) == 0)
             {
-                if (*speakerPtr == 0)
+                speakerDifference_19c2_ = false;
+                break;
+            }
+            var1[var2] = *text;
+            var2++;
+            var2 &= 15;
+        }
+        unknown_1946_++;
+        text++;
+    }
+    text++;
+    while (true)
+    {
+        if (IsWordInteractionControl(*text))
+            break;
+        if (!IsWordControl(*text))
+        {
+            if (memcmp(text, data_020f0aeb, 2) == 0)
+            {
+                var2 = 0;
+                unknown_1946_ = -1;
+                unknown_1942_ = 0;
+                unknown_19c4_ = 0;
+                speakerDifference_19c2_ = backupSpeakerDifference;
+                var4 = true;
+                break;
+            }
+            if (memcmp(text, data_020f07ce, 2) == 0)
+                break;
+        }
+        text++;
+    }
+
+    if (!speakerDifference_19c2_ && var2 != 0)
+    {
+        unsigned short glyphAllocIndex;
+        for (unsigned char i = 0; i < unknown_1942_; i++)
+        {
+            glyphAllocIndex = indexBuffer_1882_[i];
+            if (!IsWordControl(glyphAllocIndex))
+            {
+                RenderGlyph* glyph = &glyphs_[glyphAllocIndex];
+                if (glyph->bitAllocationIndex >= 0 && glyph->characterWord != var1[i])
+                {
+                    var4 = true;
                     break;
-                FontIndexFile::Glyph* glyph = GetNextFontGlyph(speakerPtr, fontIndex_19dc_);
-                if (glyph != NULL)
-                {
-                    unknown_1942_++;
-                    int thisWidth = glyph->width;
-                    int thisLength = glyph->tagLength;
-                    speakerNameWidth_1944_ += thisWidth + 1;
-                    speakerPtr += thisLength;
-                }
-                else
-                {
-                    unknown_1942_++;
-                    speakerPtr++;
-                    speakerNameWidth_1944_ += spaceSize + 1;
                 }
             }
-            unknown_1946_ = speakerEnd - speakerStart;
-            unknown_1946_ += 3;
-            unknown_1946_ += numCharsAtStart - 2;
-            voiceSoundEffectTimer_912_ = 4;
-            short boxWidthRounding = 8 - (speakerNameWidth_1944_ & 7);
-            speakerTextBox_930_.width = speakerNameWidth_1944_ + 18 + boxWidthRounding;
-            speakerTextBox_930_.height = 22;
-        }
-        else
-        {
-            speakerDifference_19c2_ = backupNewSpeaker;
         }
     }
-    else if (noSpeakerStart != NULL || altNoSpeakerStart != NULL)
-    {
-        voiceSoundEffectTimer_912_ = 3;
-    }
-    else
-    {
-        unknown_1946_ = -1;
-    }
 
-    if (!speakerDifference_19c2_ && speakerLength != 0)
+    if (var4)
     {
-        newSpeaker = strcmp(buffer_1902_, speakerBuffer);
-    }
-
-    if (newSpeaker)
-    {
-        for (int i = 0; i < unknown_1942_; i++)
-            ReleaseGlyphByIndex(12, indexBuffer_1882_[i]);
-        // bug/oversight: memset writes bytes so will just fill with 0x01
+        for (unsigned char i = 0; i < unknown_1942_; i ++)
+            ReleaseGlyphByIndex(10, indexBuffer_1882_[i]);
         memset(indexBuffer_1882_, 0xff01, sizeof(indexBuffer_1882_));
-        memset(buffer_1902_, 0, sizeof(buffer_1902_));
-        memcpy(buffer_1902_, speakerBuffer, speakerLength);
-        unknown_19c3_ = 0;
-        if (unknown_1942_ != 0)
-        {
-            mainMessageStartOffset_84_ = unknown_1946_;
-            glyphIndexListMainMessageStart_88_ = unknown_1942_ + numCharsAtStart + 3;
-        }
+        unknown_19c3_ = false;
     }
     else if (unknown_1942_ != 0)
     {
-        mainMessageStartOffset_84_ = unknown_1946_;
-        glyphIndexListMainMessageStart_88_ = unknown_1942_ + numCharsAtStart + 3;
-        unknown_74_ = unknown_1942_ + numCharsAtStart + 3;
-        unknown_78_ = unknown_1942_ + numCharsAtStart + 3;
-        unknown_1942_++;
+        glyphIndexListLength_6c_ = unknown_1946_;
+        unknown_74_ = unknown_1946_;
+        unknown_78_ = unknown_1946_;
         return;
     }
+    
     unknown_1942_ = 0;
 }
 

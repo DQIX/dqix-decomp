@@ -29,7 +29,10 @@ struct RenderGlyph
 #endif
 
 #ifdef jpn
-    char characterBytes[2];
+    union {
+        char characterBytes[2];
+        unsigned short characterWord;
+    };
     unsigned char fontSize;
 #endif
 
@@ -1011,6 +1014,10 @@ public:
     // usa: func_020679d4
     // 0 = yes, 1 = no, -1 = undecided, 2 = cancelled (no)
     void ProcessUkeYameInput(int input);
+#ifdef jpn
+    // jpn: 0x0206935c
+    void ProcessUnknownSevenWayInput(int input);
+#endif
 
     // usa: func_02067a9c
     bool IsNextCharacterInteractionControl(const void* input) const;
