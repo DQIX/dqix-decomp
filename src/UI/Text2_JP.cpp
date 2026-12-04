@@ -1154,6 +1154,11 @@ int TextManager::DrawFurigana(int x, int y, const unsigned short* mainText,
     return furiganaLength - 1;
 }
 
+int dummy_to_force_emission_of_RenderGlyph_SetPosition(RenderGlyph* glyph)
+{
+    glyph->SetPosition(1, 2, 3);
+}
+
 void TextManager::DrawSpeakerName(bool use2D)
 {
     if (!unknown_19c4_)
@@ -1162,7 +1167,6 @@ void TextManager::DrawSpeakerName(bool use2D)
     unsigned int count;
     unsigned short* indices;
     RenderGlyph* glyph;
-    int i;
     count = 0;
     indices = NULL;
     if (unknown_19c3_ != 0)
@@ -1170,7 +1174,8 @@ void TextManager::DrawSpeakerName(bool use2D)
         indices = indexBuffer_1882_;
         count = unknown_1942_ & 255;
     }
-    if (indices != NULL) {
+    if (indices != NULL)
+    {
         int shakeX, shakeY;
         GetBoxShakeOffset(&shakeX, &shakeY);
         short x, y;
@@ -1195,7 +1200,8 @@ void TextManager::DrawSpeakerName(bool use2D)
         short widthRounding = 8 - (speakerNameWidth & 7);
         x += (widthRounding + 18) >> 1;
         y += 5;
-        for (unsigned char i = 0; i < count; i++) {
+        for (unsigned char i = 0; i < count; i++)
+        {
             unsigned short code = indices[i];
             if ((code & 0xff00) == 0xff00)
             {
@@ -1281,11 +1287,16 @@ void TextManager::InternalDraw(bool use2D)
 
     DrawDialogueOptions(use2D);
 
-    int var48 = 0;
+    unsigned short nextWord;
+    int lineIndex = 0;
     int lineCenteringX[16] = {0};
     int lineCenteringY[16] = {0};
 
-    int alphaSrc = 31, alphaDst = 31;
+    RenderGlyph* rglyph;
+
+    int alphaSrc = 31;
+    int xShift = 0;
+    int alphaDst = 31;
     if (effects_195b_ & 4)
     {
         alphaDst = fadeRescaledAlpha_9b0_ >> 16;
@@ -1298,7 +1309,6 @@ void TextManager::InternalDraw(bool use2D)
         }
     }
 
-    unsigned short nextWord;
     if (unknown_19c5_ != 0)
     {
         if (!IsWordInteractionControl(glyphIndexList_4c_[unknown_78_]))
@@ -1316,121 +1326,160 @@ void TextManager::InternalDraw(bool use2D)
     }
     else
     {
+        if (unknown_1946_ < 0)
+            xShift = 10;
         for (int i = 0; i < 16; i++)
         {
-            lineCenteringX[i] = unknown_1858_ + 12;
+            lineCenteringX[i] = unknown_1858_;
             lineCenteringY[i] = unknown_185c_;
         }
     }
 
-    RenderGlyph* rglyph;
-    
-    unsigned char lastGlyphIndex = 0xff;
-    unsigned char thisGlyphIndex; // var40
     unsigned int numWords = unknown_78_;
     int offsetX, offsetY;
     unsigned int wordIndex = unknown_74_;
-    unsigned int messageStart = glyphIndexListMainMessageStart_88_;
-    if (wordIndex < messageStart)
-        wordIndex = messageStart;
+    
+    if (unknown_19c3_ && unknown_1946_ >= 0 && wordIndex < unknown_1942_)
+        wordIndex = unknown_1946_;
+    
+    bool atLineStart = true;
+    int furiganaX, furiganaY;
+    
+    unsigned short* openFuriganaStart = NULL;
+    unsigned short* activeFuriganaStart = NULL;
 
-    unsigned char spaceSize = GetFontSpaceSize(fontIndex_19dc_);
     offsetY = lineCenteringY[0] - unknown_1868_;
     offsetX = lineCenteringX[0];
 
     for (; wordIndex < numWords; wordIndex++)
     {
         nextWord = glyphIndexList_4c_[wordIndex];
-        if (IsNextCharacterControlAlt(&nextWord))
+        if (IsWordControl(nextWord))
         {
-            if (IsNextCharacterInteractionControl(&nextWord))
+            if (IsWordInteractionControl(nextWord))
                 break;
-            if (nextWord == ControlWord_LineBreak)
+            else if (nextWord == ControlWord_LineBreak)
             {
-                int vSpacing = mojiArg2_1864_;
-                offsetX = lineCenteringX[var48 + 1];
-                var48++;
-                offsetY += vSpacing;
-                lastGlyphIndex = 0xff;
+                lineIndex++;
+                offsetX = lineCenteringX[lineIndex];
+                offsetY += mojiArg2_1864_;
+                atLineStart = true;
+            }
+            else if (nextWord == ControlWord_FullSpace)
+            {
+                if (atLineStart)
+                    offsetX += mojiArg1_1860_;
+                else
+                    offsetX += unknown_3c_;
+            }
+            else if (nextWord == ControlWord_HalfSpace)
+            {
+                offsetX += mojiArg1_1860_ >> 1;
+            }
+            else if (nextWord == ControlWord_Time || nextWord == ControlWord_PadWait ||
+                nextWord == ControlWord_PadT || nextWord == ControlWord_PadWaitNoCursor)
+            {
+            }
+            else if (nextWord == ControlWord_OpenFurigana)
+            {
+                furiganaY = offsetY;
+                furiganaX = offsetX + xShift;
+                openFuriganaStart = &glyphIndexList_4c_[wordIndex];
+            }
+            else if (nextWord == ControlWord_ActivateFurigana)
+            {
+                activeFuriganaStart = &glyphIndexList_4c_[wordIndex];
             }
             else if (nextWord == ControlWord_Unknown_ff19)
             {
-                offsetX += spaceSize + 1;
-                lastGlyphIndex = 0xff;
+                offsetX += mojiArg1_1860_;
+            }
+            else if (nextWord == ControlWord_X)
+            {
+                wordIndex++;
+                offsetX = lineCenteringX[lineIndex] + glyphIndexList_4c_[wordIndex];
+            }
+            else if (nextWord == ControlWord_Y)
+            {
+                wordIndex++;
+                offsetY = lineCenteringY[lineIndex] + glyphIndexList_4c_[wordIndex];
+            }
+            else if (nextWord == ControlWord_XY)
+            {
+                wordIndex++;
+                offsetX = lineCenteringX[lineIndex] + glyphIndexList_4c_[wordIndex];
+                wordIndex++;
+                offsetY = lineCenteringY[lineIndex] + glyphIndexList_4c_[wordIndex];
+            }
+            else if (nextWord == ControlWord_W)
+            {
+                wordIndex++;
+                offsetX += glyphIndexList_4c_[wordIndex];
+            }
+            else if (nextWord == ControlWord_H)
+            {
+                wordIndex++;
+                offsetY += glyphIndexList_4c_[wordIndex];
+            }
+            else if (nextWord == ControlWord_WH)
+            {
+                wordIndex++;
+                offsetX += glyphIndexList_4c_[wordIndex];
+                wordIndex++;
+                offsetY += glyphIndexList_4c_[wordIndex];
             }
             continue;
         }
 
         rglyph = &glyphs_[nextWord];
-        //thisGlyphIndex = rglyph->indexInFontFile;
-        offsetX += GetFontGlyphKerning(lastGlyphIndex, thisGlyphIndex, fontIndex_19dc_);
-        lastGlyphIndex = thisGlyphIndex;
+        atLineStart = false;
+        if (openFuriganaStart != NULL && activeFuriganaStart != NULL)
+        {
+            wordIndex += DrawFurigana(furiganaX, furiganaY, openFuriganaStart, activeFuriganaStart, 
+                alphaDst, use2D);
+            openFuriganaStart = NULL;
+            activeFuriganaStart = NULL;
+            continue;
+        }
 
+        int drawX = offsetX + xShift;
         if (use2D)
         {
             if (unknown_40_ <= wordIndex)
-                RenderGlyph2D(mainUIElement_34_, rglyph, offsetX, offsetY + 2, 15);
+                RenderGlyph2D(mainUIElement_34_, rglyph, drawX, offsetY + 2, 15);
         }
         else if (unknown_19ce_)
         {
             if (unknown_44_ != unknown_78_)
             {
-                unsigned char* staging = (unsigned char*)AllocateVRAMStagingMemory(256 * 96 / 2);
-                if (staging != NULL)
+                void* stagingSpace = AllocateVRAMStagingMemory(256 * 96 / 2);
+                if (stagingSpace != NULL)
                 {
-                    unsigned char i; // cursed
                     unsigned int vramOffset = textureArena_1e28_->GetImageVRAMOffset();
-                    unsigned char fontIndex = fontIndex_19dc_;
-                    const FontIndexFile::Glyph* glyph = NULL; //rglyph->indexGlyph;
-                    if (glyph != NULL)
-                    {
-                        unsigned char effects = TextManager::GetInstance()->effects_195b_;
-                        if (effects & 0x80)
-                        {
-                            for (i = 0; i < 4; i++)
-                            {
-                                short baseX = offsetX;
-                                short baseY = offsetY - 116;
-                                //BlitGlyphTo4BitPixelBuffer(data_EN_020e7e54[i] + baseX, data_EN_020e7e3c[i] + baseY, 
-                                //    glyph, staging, 256, 96, 15, fontIndex);
-                            }
-                            short baseX = offsetX;
-                            short baseY = offsetY - 116;
-                            //BlitGlyphTo4BitPixelBuffer(baseX + 1, baseY + 1, glyph, staging,
-                            //    256, 96, 15, fontIndex);
-                        }
-                        else if (effects & 2)
-                        {
-                            short baseY = offsetY - 116;
-                            short baseX = offsetX;
-                            //BlitGlyphTo4BitPixelBuffer(baseX + 1, baseY + 1, glyph, staging, 256, 96, 15, fontIndex);
-                            //BlitGlyphTo4BitPixelBuffer(baseX, baseY, glyph, staging, 256, 96, 15, fontIndex);
-                        }
-                        else
-                        {
-                            short baseX = offsetX;
-                            short baseY = offsetY - 116;
-                            //BlitGlyphTo4BitPixelBuffer(baseX, baseY, glyph, staging, 256, 96, 15, fontIndex);
-                        }
-                    }
-                    StageMemoryToVRAM(VRAMSubregion_TextureImage, staging, vramOffset, 256 * 96 / 2, true, false);
-                    FreeVRAMStagingMemory(staging);
+                    RenderGlyph2DToBuffer(stagingSpace, 256, 96, rglyph,
+                        drawX, offsetY - 116, 15);
+                    StageMemoryToVRAM(VRAMSubregion_TextureImage, stagingSpace, vramOffset + 0x700,
+                        0x3000, true, false);
+                    FreeVRAMStagingMemory(stagingSpace);
                 }
             }
         }
         else if (objUI_38_ != NULL)
         {
-            const char* tag = rglyph->GetGlyphTag();
-            objUI_38_->DrawText(0, offsetX, offsetY - 116, tag, 15, fontIndex_19dc_);
+            char glyphString[3] = {0};
+            glyphString[0] = rglyph->characterBytes[0];
+            glyphString[1] = rglyph->characterBytes[1];
+            objUI_38_->DrawText(0, drawX, offsetY - 116, glyphString, 12, 15);
         }
         else
         {
-            rglyph->SetPosition(offsetX, offsetY, 0);
+            rglyph->drawX = drawX;
+            rglyph->drawY = offsetY;
+            rglyph->drawZ = 0;
             rglyph->Draw(color_187c_, pViewport, alphaDst);
         }
 
-        //if (rglyph->indexGlyph != NULL)
-        //    offsetX += rglyph->indexGlyph->width + 1;
+        offsetX += mojiArg1_1860_;
     }
 
     DrawBlinkingCursor(use2D);
