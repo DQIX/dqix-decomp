@@ -2806,9 +2806,9 @@ void TextManager::ClearCachedData()
     partyMemberIndex_1880_ = -1;
     memset(tmapSecStrings_2ec_, 0, sizeof(tmapSecStrings_2ec_));
     memset(actorBuffer_3ac_, 0, sizeof(actorBuffer_3ac_));
-    memset(buffer_3ec_, 0, sizeof(buffer_3ec_));
-    memset(buffer_42c_, 0, sizeof(buffer_42c_));
-    memset(buffer_46c_, 0, sizeof(buffer_46c_));
+    memset(selBuffer_3ec_, 0, sizeof(selBuffer_3ec_));
+    memset(targetBuffer_42c_, 0, sizeof(targetBuffer_42c_));
+    memset(actionBuffer_46c_, 0, sizeof(actionBuffer_46c_));
     memset(customStrings_4ac_, 0, sizeof(customStrings_4ac_));
     memset(valueLookup_8b0_, 0, sizeof(valueLookup_8b0_));
     memset(valueAlignments_8f1_, 0, sizeof(valueAlignments_8f1_));
@@ -2856,19 +2856,19 @@ void TextManager::StoreActorString(const char *str)
     CopyStringSafe(str, actorBuffer_3ac_, sizeof(actorBuffer_3ac_));
 }
 
-void TextManager::StoreUnknownString_3ec(const char *str)
+void TextManager::StoreSelString(const char *str)
 {
-    CopyStringSafe(str, buffer_3ec_, sizeof(buffer_3ec_));
+    CopyStringSafe(str, selBuffer_3ec_, sizeof(selBuffer_3ec_));
 }
 
-void TextManager::StoreUnknownString_42c(const char *str)
+void TextManager::StoreTargetString(const char *str)
 {
-    CopyStringSafe(str, buffer_42c_, sizeof(buffer_42c_));
+    CopyStringSafe(str, targetBuffer_42c_, sizeof(targetBuffer_42c_));
 }
 
-void TextManager::StoreUnknownString_46c(const char *str)
+void TextManager::StoreActionString(const char *str)
 {
-    CopyStringSafe(str, buffer_46c_, sizeof(buffer_46c_));
+    CopyStringSafe(str, actionBuffer_46c_, sizeof(actionBuffer_46c_));
 }
 
 void TextManager::StoreCustomString(int index, const char *str)

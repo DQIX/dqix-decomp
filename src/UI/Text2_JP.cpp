@@ -1922,17 +1922,17 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
             else if (memcmp(input, data_020f07e0, 4) == 0)
             {
                 input += 4;
-                output += sprintf(output, jpSelBuffer_jp_27c_);
+                output += sprintf(output, selBuffer_3ec_);
             }
             else if (memcmp(input, data_020f07e5, 7) == 0)
             {
                 input += 7;
-                output += sprintf(output, jpTargetBuffer_jp_2bc_);
+                output += sprintf(output, targetBuffer_42c_);
             }
             else if (memcmp(input, data_020f07ed, 7) == 0)
             {
                 input += 7;
-                output += sprintf(output, jpActionBuffer_jp_2fc_);
+                output += sprintf(output, actionBuffer_46c_);
             }
             else if (memcmp(input, data_020f07f5, 7) == 0)
             {

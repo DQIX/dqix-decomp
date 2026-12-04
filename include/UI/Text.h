@@ -409,9 +409,13 @@ public:
     int unknown_2e8_;
     char tmapSecStrings_2ec_[3][0x40];
     char actorBuffer_3ac_[0x40];
-    char buffer_3ec_[0x40];
-    char buffer_42c_[0x40];
-    char buffer_46c_[0x40];
+    // not entirely sure what these 3 buffers are for in international version,
+    // but in jpn they get filled upon seeing things like [sel], [target] or [action]
+    // and the getter functions appear consistent between versions. would need to look 
+    // at func_ov025_021edb38 (jpn) / func_ov025_021ed634 (usa) to know for sure
+    char selBuffer_3ec_[0x40];
+    char targetBuffer_42c_[0x40];
+    char actionBuffer_46c_[0x40];
     char customStrings_4ac_[16][0x40];
     int unknown_8ac_;
     // not sure about size. Text can have markers <val_1>, <val_2> or similar
@@ -589,9 +593,9 @@ public:
     unsigned char unknown_2e6_; // jpn: 0x236
     char unk_jp_237[0xc - 0x7];
     char actorBuffer_3ac_[0x40]; // jpn: 0x23c
-    char jpSelBuffer_jp_27c_[0x40]; // jpn: 0x27c
-    char jpTargetBuffer_jp_2bc_[0x40]; // jpn: 0x2bc
-    char jpActionBuffer_jp_2fc_[0x40]; // jpn: 0x2fc
+    char selBuffer_3ec_[0x40]; // jpn: 0x27c
+    char targetBuffer_42c_[0x40]; // jpn: 0x2bc
+    char actionBuffer_46c_[0x40]; // jpn: 0x2fc
     char jpReflexBuffer_jp_33c_[0x40]; // jpn: 0x33c
     char customStrings_4ac_[16][0x40]; // jpn: 0x37c
     int jpValue_77c_; // jpn: 0x77c
@@ -738,9 +742,6 @@ public:
     unsigned char cursorObjectLoadStatus_2e7_;
     int unknown_2e8_;
     char tmapSecStrings_2ec_[3][0x40];
-    char buffer_3ec_[0x40];
-    char buffer_42c_[0x40];
-    char buffer_46c_[0x40];
     int unknown_8ac_;
     char unknown_8f0_;
     char unknown_901_;
@@ -951,11 +952,11 @@ public:
     // usa: func_02046404
     void StoreActorString(const char* str);
     // usa: func_02046520
-    void StoreUnknownString_3ec(const char* str);
+    void StoreSelString(const char* str);
     // usa: func_0204653c
-    void StoreUnknownString_42c(const char* str);
+    void StoreTargetString(const char* str);
     // usa: func_02046558
-    void StoreUnknownString_46c(const char* str);
+    void StoreActionString(const char* str);
     // usa: func_02046574
     void StoreCustomString(int index, const char* str);
     // usa: func_020465c0
