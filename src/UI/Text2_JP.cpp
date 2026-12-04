@@ -1942,7 +1942,7 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
             else if (memcmp(input, data_020f07fd, 4) == 0)
             {
                 input += 4;
-                output += sprintf(output, data_020f0802, unknown_8ac_);
+                output += sprintf(output, data_020f0802, combatTextNumber_8ac_);
             }
             else if (memcmp(input, data_020f0805, 7) == 0)
             {

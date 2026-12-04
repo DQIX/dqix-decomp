@@ -979,7 +979,7 @@ void TextManager::Initialize()
     cursorObjectLoadStatus_2e7_ = 0;
     unknown_2e8_ = 0;
     memset(customStrings_4ac_, 0, sizeof(customStrings_4ac_));
-    unknown_8ac_ = 0;
+    combatTextNumber_8ac_ = 0;
     memset(valueLookup_8b0_, 0, sizeof(valueLookup_8b0_));
     voiceSoundEffectTimer_912_ = 0;
     unknown_19b0_ = 0;
@@ -1838,7 +1838,7 @@ void TextManager::GetLineCenteringOffsets(int *outXs, int *outYs) const
 
 void WriteControlWord(char**, int control);
 
-void TextManager::ConvertBoxModifierTags(const char *in, char *out)
+void TextManager::ConvertFormatTagsAndSpecialCharacters(const char *in, char *out)
 {
     if (in == NULL || out == NULL)
         return;
@@ -2582,7 +2582,7 @@ unsigned short TextManager::AcquireText16Bit(const char *text, unsigned short *o
         return 0;
 
     char transformedText[512] = {0};
-    ConvertBoxModifierTags(text, transformedText);
+    ConvertFormatTagsAndSpecialCharacters(text, transformedText);
     unsigned short counter = 0;
     int srcIndex = 0;
     int dstIndex = 0;
@@ -2813,7 +2813,7 @@ void TextManager::ClearCachedData()
     memset(valueLookup_8b0_, 0, sizeof(valueLookup_8b0_));
     memset(valueAlignments_8f1_, 0, sizeof(valueAlignments_8f1_));
     memset(valueWidths_902_, 0, sizeof(valueWidths_902_));
-    unknown_8ac_ = 0;
+    combatTextNumber_8ac_ = 0;
     unknown_901_ = 0;
     unknown_8f0_ = 0;
     unknown_2e8_ = 0;

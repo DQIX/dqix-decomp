@@ -417,7 +417,9 @@ public:
     char targetBuffer_42c_[0x40];
     char actionBuffer_46c_[0x40];
     char customStrings_4ac_[16][0x40];
-    int unknown_8ac_;
+    // matched based on jpn version, where it's used for the total/average
+    // damage from an attack, amount of HP/MP restored at end of turn, ...
+    int combatTextNumber_8ac_;
     // not sure about size. Text can have markers <val_1>, <val_2> or similar
     // which get replaced by game quantities e.g. amount of gold, this array
     // stores the replacement values
@@ -572,7 +574,7 @@ public:
     unsigned short* currentPageMessage_50_; // jpn: 0x1c
     unsigned short* unknown_54_; // jpn: 0x20
     unsigned short* unknown_58_; // jpn: 0x24
-    char unk_jp_28[4];
+    void* ptr_5c; // jpn: 0x28
     char* pageScratchBuffer_60_; // jpn: 0x2c
     char* scratchBuffer_64_; // jpn: 0x30
     unsigned int length_68_; // jpn: 0x34
@@ -580,12 +582,13 @@ public:
     unsigned int unknown_70_; // jpn: 0x3c
     unsigned int unknown_74_; // jpn: 0x40
     unsigned int unknown_78_; // jpn: 0x44
-    char unk_jp_48[4];
+    unsigned int* jpFuriganaSpacingTable_48_; // jpn: 0x48
     void* unknown_8c_; // jpn: 0x4c
     DialogueOptionManager dialogueOptions_90_; // jpn: 0x50
     int unknown_2c8_; // jpn: 0x218
     unsigned char substruct_2cc_[4]; // jpn: 0x21c
-    char unk_jp_220[8];
+    char unk_jp_220[4];
+    SafeAllocator* cursorObjectsAllocator_2d4_;
     OBJSpriteSet* cursorObjects_2d8_; // jpn: 0x228
     OBJSpriteSet::Metatile* cursorMetatiles_2dc_; // jpn: 0x22c, haven't placed this one yet
     OBJSpriteSet::List* cursorSpriteList_2e0_; // jpn: 0x230
@@ -599,7 +602,7 @@ public:
     char actionBuffer_46c_[0x40]; // jpn: 0x2fc
     char jpReflexBuffer_jp_33c_[0x40]; // jpn: 0x33c
     char customStrings_4ac_[16][0x40]; // jpn: 0x37c
-    int unknown_8ac_; // jpn: 0x77c
+    int combatTextNumber_8ac_; // jpn: 0x77c
     int valueLookup_8b0_[16]; // jpn: 0x780
     char unknown_8f0_; // jpn: 0x7c0
     unsigned char valueAlignments_8f1_[16]; // jpn: 0x7c1
@@ -722,26 +725,16 @@ public:
     
     // objects after this aren't placed yet / known to be present, delete and
     // place above as we go
-    Noun* actors_0_[2];
-    Noun* actions_8_[2];
-    Noun* targets_10_[2];
     Noun* items_18_[2];
-    Noun* monsters_20_[2];
-    Noun* vocation_28_;
-    Noun* reflex_2c_;
     char maybePartySize_30_;
     char maybeNumAlive_31_;
     char pad_32[2];
-    void* ptr_5c;
     int unknown_7c_;
     int unknown_80_;
     int mainMessageStartOffset_84_;
     unsigned int glyphIndexListMainMessageStart_88_;
     int cursorObjectsLoadHandle_2d0_;
-    // has 0x400 bytes allocated to it
-    SafeAllocator* cursorObjectsAllocator_2d4_;
     unsigned char cursorObjectLoadStatus_2e7_;
-    char tmapSecStrings_2ec_[3][0x40];
     char unk_913[1];
     char substructOrArray_95c_[0x20];
     char substructOrArray_97c_[0x10];
@@ -861,7 +854,7 @@ public:
     // usa: func_0204483c
     // replaces TIME, RECT, WIN, CEN, MOJI and SKIP tags as well as newlines
     // with control characters
-    void ConvertBoxModifierTags(const char* in, char* out);
+    void ConvertFormatTagsAndSpecialCharacters(const char* in, char* out);
 
     // usa: func_020449a4
     // process modifiers like <CEN> at the start of some text and return
@@ -954,6 +947,9 @@ public:
     void StoreTargetString(const char* str);
     // usa: func_02046558
     void StoreActionString(const char* str);
+#ifdef jpn
+    void StoreCombatTextNumber(int number);
+#endif
     // usa: func_02046574
     void StoreCustomString(int index, const char* str);
     // usa: func_020465c0

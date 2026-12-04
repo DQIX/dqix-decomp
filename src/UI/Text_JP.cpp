@@ -11,6 +11,8 @@
 #include "GameState/GameState.h"
 #include "Util/StringTests.h"
 #include "Resource/PAC.h"
+#include "Resource/Script.h"
+#include "Resource/GameStrings.h"
 #include "Filesystem/GPC.h"
 #include <globaldefs.h>
 #include <asmhacks.h>
@@ -34,35 +36,30 @@ union StagingSpace
 extern unsigned int data_0210773c; // palette VRAM offset for glyphs
 struct Struct_02107740
 {
-    char unk_0[4];
+    unsigned int* opcodefuriganaSpacingTable;
     unsigned char* windowBorderTiles;
-    char unk_8[4];
+    char* secondaryScratchBuffer;
     char unknownSoundData[4];
-    char unk_10[4];
+    unsigned short* glyphIndexBuffer;
     JPNFont* f6MesFile;
-    char unk_18[8];
+    unsigned short* fullMessageBuffer;
+    void* buffer_24;
     JPNFont* f8MesFile;
     JPNFont* f10MesFile;
     JPNFont* f12MesFile;
-    char unk_2c[4];
+    unsigned int* furiganaWidthTable;
     StagingSpace* stagingSpace;
-    char unk_34[4];
+    unsigned short* currentPageMessageBuffer;
     TextManager* manager;
+    char* primaryScratchBuffer;
 
     // unplaced so far
-    
-    unsigned short* glyphIndexBuffer;
-    char* secondaryScratchBuffer;
-    unsigned short* fullMessageBuffer;
-    char* primaryScratchBuffer;
-    void* buffer_24;
-    unsigned short* currentPageMessageBuffer;
     FontIndexFile* pFontIndexFiles[2];
     FontDataFile* pFontDataFiles[2];
 } extern data_02107740;
-extern SafeAllocator data_0210783c;
+extern SafeAllocator data_02107780;
 
-extern char data_01ff9740[];
+extern char data_01ff9760[];
 
 extern const unsigned char data_020e7a50[]; // probably multiple separate things. We only use stuff at offset 8
 extern const unsigned char data_020e7a8c[];
@@ -82,6 +79,18 @@ extern const short data_020e8418[];
 extern const unsigned short data_020e842a[];
 extern const short data_020e843e[];
 
+struct DataSection_020efd90
+{
+    char unk_0[0x58];
+    char* jpStringNumberBase;
+    char* jpStringLatinUpperCaseBase;
+    char* jpStringLatinLowerCaseBase;
+    char unk_64[4];
+    char* asciiSpecialCharacters;
+    char* jpStringSpecialCharReplacements;
+} extern data_020efd90;
+
+extern Script::OpcodeLookupEntry data_020efe20[];
 extern char* data_020efe58[10]; // holds e.g. "”’" (white), "‰©" (yellow) ...
 
 extern char data_020efe80[]; // "<X=%d>"
@@ -131,6 +140,14 @@ extern char data_020f0082[]; // "f12.mes"
 extern char data_020f008a[]; // 0x82 0x60, shiftJIS "A"
 extern char data_020f008d[]; // shiftJIS "a"
 extern char data_020f0090[]; // shiftJIS "0"
+extern char data_020f0093[]; // "data/ani/obj_tm.pac"
+extern char data_020f00a7[]; // "TIME="
+extern char data_020f00ad[]; // "X="
+extern char data_020f00b0[]; // "Y="
+extern char data_020f00b3[]; // "XY="
+extern char data_020f00b7[]; // "W="
+extern char data_020f00ba[]; // "H="
+extern char data_020f00bd[]; // "WH="
 extern char data_020f00c1[]; // "<RECT="
 extern char data_020f00c8[]; // "<WIN>"
 extern char data_020f00ce[]; // "<CEN>"
@@ -140,7 +157,6 @@ extern char data_020f00e2[]; // "<COLOR="
 extern char data_020f00ea[]; // "<SKIP="
 
 extern char data_EN_020efffc[]; // "<XR=%d>%s</XR>"
-extern char data_EN_020f000b[]; // "/data/ani/windata3.bncg"
 extern char data_EN_020f0023[]; // "/data/pack_lv5/font_lv5.gp2"
 extern char data_EN_020f003f[]; // "f8.mes"
 extern char data_EN_020f0046[]; // "%d"
@@ -150,11 +166,9 @@ extern char data_EN_020f0079[]; // "s7"
 extern char data_EN_020f007c[]; // "me"
 extern char data_EN_020f007f[]; // "data/ani/obj_tm.gp2"
 extern char data_EN_020f0093[]; // "obj_tm_<LG>.pac"
-extern char data_EN_020f00a3[]; // "TIME="
 
 extern char data_021086a4[];
 
-static void SetF8MesFile(void* to);
 void FixJPNFontPointers(void* fileData);
 
 extern "C"
@@ -176,9 +190,9 @@ extern "C"
     void func_0208c78c(void*);
 
     void* func_020952d4();
-    void func_02094a10(void*);
-    void func_02094a20(void*, SafeAllocator*);
-    void func_02094a24(void*);
+    void func_020952e4(void*);
+    void func_0209564c(void*, SafeAllocator*);
+    void func_020956bc(void*);
     JPNFont* func_02095b40(void*, int);
 
     void func_020bc078(void*);
@@ -511,6 +525,91 @@ int AddCenteredText(char* buffer, const char* text, int containerWidth, int font
 
 }
 
+int GetFuriganaSpacingFromTable(const unsigned int* table, unsigned char index);
+
+int GetFuriganaSpacing(unsigned short jpnGlyphIndex)
+{
+    if (jpnGlyphIndex >= 0x50)
+        return 0;
+    return GetFuriganaSpacingFromTable(data_02107740.manager->jpFuriganaSpacingTable_48_, jpnGlyphIndex);
+}
+
+int GetFuriganaSpacing(const char* sjis)
+{
+    if (sjis == NULL)
+        return 0;
+    int glyphIndex = GetJPNFontGlyphIndex(6, sjis);
+    if (glyphIndex < 0)
+        return 0;
+    return GetFuriganaSpacing(glyphIndex);
+}
+
+int GetTextCenteringOffset(const char* text, int availableWidth, int fontSize)
+{
+    const char* const furiganaOpenMatch = data_020f001f;
+    const char* furiganaOpen = strstr(text, furiganaOpenMatch);
+
+    char strippedBuffer[0x20];
+    char* strippedPtr = strippedBuffer;
+    memset(strippedBuffer, 0, sizeof(strippedBuffer));
+    if (furiganaOpen != NULL)
+    {
+        do
+        {
+            if (text != furiganaOpen)
+            {
+                unsigned int skipLength = furiganaOpen - text;
+                memcpy(strippedPtr, text, skipLength);
+                text += skipLength;
+                strippedPtr += skipLength;
+            }
+            text++; // skip over the [
+
+            const char* furiganaActivate = strstr(text, data_020f0021);
+            if (furiganaActivate == NULL)
+                break;
+            unsigned int mainLength = furiganaActivate - text;
+            memcpy(strippedPtr, text, mainLength);
+            text += mainLength;
+            strippedPtr += mainLength;
+
+            const char* furiganaClose = strstr(text, data_020f0023);
+            if (furiganaClose == NULL)
+                break;
+            text += (furiganaClose + 1 - text);
+            furiganaOpen = strstr(text, furiganaOpenMatch);
+
+        } while (furiganaOpen != NULL);
+        // no more furigana, just copy the rest
+        memcpy(strippedPtr, text, strlen(text));
+        return (availableWidth - (fontSize * strlen(strippedBuffer) / 2)) >> 1;
+    }
+    else
+        return (availableWidth - (fontSize * strlen(text) / 2)) >> 1;
+}
+
+int LubyScript_StoreValues(Script::Parameter* params, int)
+{
+    unsigned int* storageTable = data_02107740.opcodefuriganaSpacingTable;
+    for (int i = 0; i < 10; i++)
+        storageTable[i] = (params++)->ToInt();
+    
+    return 1;
+}
+
+int LubyScript_Nop(Script::Parameter*, int)
+{
+    return 1;
+}
+
+int GetFuriganaSpacingFromTable(const unsigned int* table, unsigned char index)
+{
+    if (index >= 0x50)
+        return 0;
+    unsigned char shiftedEntry = table[index / 8] >> ((index % 8) * 4);
+    return shiftedEntry & 0xf;
+}
+
 TextManager* TextManager::GetInstance()
 {
     return data_02107740.manager;
@@ -521,24 +620,64 @@ const unsigned char* GetWindataTile(int id)
     return data_02107740.windowBorderTiles + (id * 32);
 }
 
+inline void RunFuriganaScript(unsigned int* table, void* file, unsigned int fileSize)
+{
+    void* fileCopy = file;
+    data_02107740.opcodefuriganaSpacingTable = table;
+    Script furiganaScript;
+    furiganaScript.Initialize();
+    furiganaScript.SetOpcodeLookup(data_020efe20);
+    furiganaScript.Load(fileCopy, fileSize);
+    furiganaScript.Execute();
+}
+
+static inline void SetF6MesFile(void* to)
+{
+    data_02107740.f6MesFile = (JPNFont*)to;
+}
+
+static inline void SetF8MesFile(void* to)
+{
+    if (to != NULL)
+        data_02107740.f8MesFile = (JPNFont*)to;
+}
+
+static inline void SetF10MesFile(void* to)
+{
+    if (to != NULL)
+        data_02107740.f10MesFile = (JPNFont*)to;
+}
+
+static inline void SetF12MesFile(void* to)
+{
+    if (to != NULL)
+        data_02107740.f12MesFile = (JPNFont*)to;
+}
+
 void InitializeTextSystem(SafeAllocator* alloc)
 {
     void* allocatorBuffer = alloc->Allocate(0x400);
-    data_0210783c.CreateTypeA(allocatorBuffer, 0x400);
+    data_02107780.CreateTypeA(allocatorBuffer, 0x400);
     data_02107740.manager = (TextManager*)alloc->Allocate(sizeof(TextManager));
-    data_02107740.stagingSpace = (StagingSpace*)alloc->Allocate(0xf99);
+    data_02107740.stagingSpace = (StagingSpace*)alloc->Allocate(0x1000);
     data_02107740.manager->mainUIElement_34_ = (UIElement*)alloc->Allocate(sizeof(UIElement));
-    data_02107740.fullMessageBuffer = (unsigned short*)alloc->Allocate(0x960);
-    data_02107740.glyphIndexBuffer = (unsigned short*)alloc->Allocate(0x280);
-    data_02107740.currentPageMessageBuffer = (unsigned short*)alloc->Allocate(0x280);
-    data_02107740.buffer_24 = alloc->Allocate(0x960);
-    data_02107740.primaryScratchBuffer = (char*)alloc->Allocate(0x960);
-    data_02107740.secondaryScratchBuffer = (char*)alloc->Allocate(0x960);
-    LoadCustomFonts(alloc);
+    data_02107740.fullMessageBuffer = (unsigned short*)alloc->Allocate(0x800);
+    data_02107740.glyphIndexBuffer = (unsigned short*)alloc->Allocate(0x140);
+    data_02107740.currentPageMessageBuffer = (unsigned short*)alloc->Allocate(0x140);
+    data_02107740.buffer_24 = alloc->Allocate(0x800);
+    data_02107740.primaryScratchBuffer = (char*)alloc->Allocate(0x800);
+    data_02107740.secondaryScratchBuffer = (char*)alloc->Allocate(0x800);
+    data_02107740.furiganaWidthTable = (unsigned int*)alloc->Allocate(0x28);
     BackgroundLoader::AddLockGlobal();
 
+    unsigned int furiganaScriptSize = 0;
+    void* furiganaScriptFile = LoadFileIntoMemory(data_020f0025, g_fileScratchSpace, &furiganaScriptSize);
+    RunFuriganaScript(data_02107740.furiganaWidthTable, furiganaScriptFile, furiganaScriptSize);
+
+    data_02107740.manager->jpFuriganaSpacingTable_48_ = data_02107740.furiganaWidthTable;
+
     unsigned int winDataSize = 0;
-    void* winData = LoadFileIntoMemory(data_EN_020f000b, g_fileScratchSpace, &winDataSize);
+    void* winData = LoadFileIntoMemory(data_020f0038, g_fileScratchSpace, &winDataSize);
     BGLayer::CharacterData charData;
     charData.Reset();
     if (winData != NULL)
@@ -549,38 +688,72 @@ void InitializeTextSystem(SafeAllocator* alloc)
     unsigned char* borderTileSource = g_fileScratchSpace;
     memcpy(data_02107740.windowBorderTiles, borderTileSource + 0x10, winDataVRAMSize);
 
-    unsigned int fontInnerFileOffset;
-    unsigned int zero = 0;
     unsigned int fontInnerFileSize = 0;
+    unsigned int f6AlignedLength;
+    unsigned int f8AlignedLength;
+    unsigned int f10AlignedLength;
+    unsigned int f12AlignedLength;
+    f6AlignedLength = f8AlignedLength = f10AlignedLength = 0;
+    f12AlignedLength = 0;
+    unsigned char* totalStorageStart;
     unsigned char* fontLv5Storage = g_fileScratchSpace;
     unsigned int bufferCapacity = 0x30000;
     ScopedGPCReader reader;
 
-    if (LoadAndDecompressGPCHeaderAndInnerFileInfo(&reader.pGPCFile, &reader.machine, data_EN_020f0023,
+    if (LoadAndDecompressGPCHeaderAndInnerFileInfo(&reader.pGPCFile, &reader.machine, data_020f0050,
             fontLv5Storage, &fontInnerFileSize, bufferCapacity, false, NULL))
     {
-        fontInnerFileOffset = fontInnerFileSize;
+        fontLv5Storage += fontInnerFileSize;
+        bufferCapacity -= fontInnerFileSize;
+        totalStorageStart = fontLv5Storage;
+        
         DecompressFileFromGPCByName(&reader.pGPCFile, &reader.machine, 
-            fontLv5Storage + fontInnerFileOffset, &fontInnerFileSize,
-            bufferCapacity - fontInnerFileOffset, data_EN_020f003f);
-        unsigned int alignedLength = (fontInnerFileSize + 3) & ~3;
+            fontLv5Storage, &fontInnerFileSize, bufferCapacity, data_020f006c);
+        f6AlignedLength = (fontInnerFileSize + 3) & ~3;
+        fontLv5Storage += f6AlignedLength;
+        bufferCapacity -= f6AlignedLength;
+
+        DecompressFileFromGPCByName(&reader.pGPCFile, &reader.machine,
+            fontLv5Storage, &fontInnerFileSize, bufferCapacity, data_020f0073);
+        f8AlignedLength = (fontInnerFileSize + 3) & ~3;
+        fontLv5Storage += f8AlignedLength;
+        bufferCapacity -= f8AlignedLength;
+
+        DecompressFileFromGPCByName(&reader.pGPCFile, &reader.machine,
+            fontLv5Storage, &fontInnerFileSize, bufferCapacity, data_020f007a);
+        f10AlignedLength = (fontInnerFileSize + 3) & ~3;
+        fontLv5Storage += f10AlignedLength;
+        bufferCapacity -= f10AlignedLength;
+
+        DecompressFileFromGPCByName(&reader.pGPCFile, &reader.machine,
+            fontLv5Storage, &fontInnerFileSize, bufferCapacity, data_020f0082);
+        f12AlignedLength = (fontInnerFileSize + 3) & ~3;
+        fontLv5Storage += f12AlignedLength;
+        bufferCapacity -= f12AlignedLength;
+
         reader.Reset();
-        fontInnerFileSize = zero + (zero + (zero + alignedLength));
-        memcpy(data_01ff9740, fontLv5Storage + fontInnerFileOffset, fontInnerFileSize);
+        fontInnerFileSize = f6AlignedLength + f8AlignedLength + f10AlignedLength + f12AlignedLength;
+        memcpy(data_01ff9760, totalStorageStart, fontInnerFileSize);
     }
 
     BackgroundLoader::RemoveLockGlobal();
-    data_0210783c.Reset();
+    data_02107780.Reset();
     TextManager* mgr = data_02107740.manager;
-    mgr->cursorObjectsAllocator_2d4_ = &data_0210783c;
+    mgr->cursorObjectsAllocator_2d4_ = &data_02107780;
 
     void* unknownObject = alloc->Allocate(0x68);
-    func_02094a24(unknownObject);
-    func_02094a20(unknownObject, alloc);
-    func_02094a10(unknownObject);
-    FixJPNFontPointers(data_01ff9740 + zero);
+    func_020956bc(unknownObject);
+    func_0209564c(unknownObject, alloc);
+    func_020952e4(unknownObject);
+    FixJPNFontPointers(data_01ff9760);
+    FixJPNFontPointers(data_01ff9760 + f6AlignedLength);
+    FixJPNFontPointers(data_01ff9760 + f6AlignedLength + f8AlignedLength);
+    FixJPNFontPointers(data_01ff9760 + f6AlignedLength + f8AlignedLength + f10AlignedLength);
 
-    SetF8MesFile(data_01ff9740 + zero);
+    SetF6MesFile(data_01ff9760);
+    SetF8MesFile(data_01ff9760 + f6AlignedLength);
+    SetF10MesFile(data_01ff9760 + f6AlignedLength + f8AlignedLength);
+    SetF12MesFile(data_01ff9760 + f6AlignedLength + f8AlignedLength + f10AlignedLength);
     
     data_02107740.manager->fullMessage_48_ = data_02107740.fullMessageBuffer;
     data_02107740.manager->glyphIndexList_4c_ = data_02107740.glyphIndexBuffer;
@@ -588,231 +761,6 @@ void InitializeTextSystem(SafeAllocator* alloc)
     data_02107740.manager->ptr_5c = data_02107740.buffer_24;
     data_02107740.manager->pageScratchBuffer_60_ = data_02107740.primaryScratchBuffer;
     data_02107740.manager->scratchBuffer_64_ = data_02107740.secondaryScratchBuffer;
-}
-
-char* GetTextTagEnd(char* input)
-{
-    if (input != NULL)
-    {
-        while (*input != 0)
-        {
-            if (input[0] == '>' && input[1] != '>')
-                return input;
-            input++;
-        }
-    }
-    return NULL;
-}
-
-int GetNextFontGlyphIndex(const char* tag, int fontType)
-{
-    if (tag == NULL)
-        return -1;
-    const FontIndexFile* file = data_02107740.pFontIndexFiles[fontType];
-    for (unsigned int i = 0; i < file->numCharEntries; i++)
-    {
-        const FontIndexFile::Glyph& glyph = file->glyphs[i];
-        if (memcmp(glyph.tag, tag, glyph.tagLength) == 0)
-            return i;
-    }
-    return -1;
-}
-
-FontIndexFile::Glyph* GetNextFontGlyph(const char* tag, int fontType)
-{
-    if (tag == NULL)
-        return NULL;
-
-    FontIndexFile* indexFile = data_02107740.pFontIndexFiles[fontType];
-    for (unsigned int i = 0; i < indexFile->numCharEntries; i++)
-    {
-        FontIndexFile::Glyph* glyph = &indexFile->glyphs[i];
-        if (memcmp(glyph->tag, tag, glyph->tagLength) == 0)
-            return glyph;
-    }
-
-    return NULL;
-}
-
-FontIndexFile::Glyph* GetFontGlyphByIndex(int glyph, int fontType)
-{
-    FontIndexFile* file = data_02107740.pFontIndexFiles[fontType];
-    if (glyph >= 0 && glyph < file->numCharEntries)
-        return &file->glyphs[glyph];
-    return NULL;
-}
-
-int GetFontGlyphKerning(int leftGlyph, int rightGlyph, int fontType)
-{
-    FontIndexFile* file = data_02107740.pFontIndexFiles[fontType];
-    unsigned int numKerningEntries = file->numKerningEntries;
-
-    FontIndexFile::KerningEntry* loopEntry = file->kerning;
-    uint16_t targetPair = (leftGlyph & 0xff) | ((rightGlyph & 0xff) << 8);
-    for (unsigned int i = 0; i < numKerningEntries; i++)
-    {
-        if (loopEntry->glyphPair == targetPair)
-            return loopEntry->kerningAmount;
-        loopEntry++;
-    }
-    return 0;
-}
-
-FontDataFile* GetFontDataFile(int fontType)
-{
-    return data_02107740.pFontDataFiles[fontType];
-}
-
-int GetFontSpaceSize(int fontType)
-{
-    return data_020e7a94[fontType];
-}
-
-int MeasureNumberTextWidth(int fontType, int num)
-{
-    char buffer[32] = {0};
-    if (num < 0)
-        num = -num;
-    sprintf(buffer, data_EN_020f0046, num);
-    return MeasureTextWidth(buffer, fontType);
-}
-
-int MeasureNumberTextWidthGivenSize(int fontSize, int num)
-{
-    return MeasureNumberTextWidth(GetFontIDBySize(fontSize), num);
-}
-
-int EncodeDQ9Text(char* decoded, unsigned char* output, int fontType)
-{
-    if (output == NULL)
-        return 0;
-    if (decoded == NULL)
-    {
-        if (output != NULL)
-            output[0] = '\0';
-        return 0;
-    }
-
-    int outputLength = 0;
-    while (true)
-    {
-        char decodedChar = *decoded;
-        if (decodedChar == '\0')
-        {
-            *output = '\0';
-            break;
-        }
-
-        int tagLength = 1;
-        unsigned char outByte = 0;
-
-        FontIndexFile::Glyph* glyph = GetNextFontGlyph(decoded, fontType);
-        if (glyph != NULL)
-        {
-            tagLength = glyph->tagLength;
-        }
-        if (decodedChar == ' ')
-            outByte = 0xff;
-        int lookupGlyphIndex = GetNextFontGlyphIndex(decoded, fontType);
-        if (lookupGlyphIndex > 0)
-            outByte = lookupGlyphIndex;
-
-        *output = outByte;
-        output++;
-        decoded += tagLength;
-        outputLength++;
-    }
-    return outputLength;
-}
-
-void DecodeDQ9Text(const unsigned char* encoded, char* output, int fontType)
-{
-    if (output == NULL)
-        return;
-
-    if (encoded == NULL)
-    {
-        if (output != NULL)
-            output[0] = '\0';
-        return;
-    }
-    
-    while (true)
-    {
-        unsigned char encodedByte = *encoded;
-        if (encodedByte == '\0')
-        {
-            *output = '\0';
-            return;
-        }
-        const unsigned char fallback[] = { data_020e7a50[8], data_020e7a50[9] };
-        const void* copySource = fallback;
-        int copyLength = 1;
-        FontIndexFile::Glyph* glyph = GetFontGlyphByIndex(encodedByte, fontType);
-        if (glyph != NULL)
-        {
-            copySource = glyph->tag;
-            copyLength = glyph->tagLength;
-        }
-
-        memcpy(output, copySource, copyLength);
-        encoded++;
-        output += copyLength;
-    }
-}
-
-void LoadCustomFont(SafeAllocator* alloc, const char* name, FontIndexFile** ppIndex, FontDataFile** ppData)
-{
-    char fileName[64] = {0};
-    sprintf(fileName, data_EN_020f0049, name);
-    unsigned int fileSize = 0;
-    LoadFileIntoMemory(fileName, g_fileScratchSpace, &fileSize);
-
-    if (fileSize != 0)
-    {
-        *ppIndex = (FontIndexFile*)alloc->Allocate(fileSize);
-        memcpy(*ppIndex, g_fileScratchSpace, fileSize);
-        FontIndexFile* basePtr = *ppIndex;
-        intptr_t baseAddr = (intptr_t)basePtr;
-        // convert stored offsets into legitimate pointers
-        basePtr->kerning = (FontIndexFile::KerningEntry*)(baseAddr + (intptr_t)basePtr->kerning);
-        basePtr->glyphs = (FontIndexFile::Glyph*)(baseAddr + (intptr_t)basePtr->glyphs);
-        basePtr->tagPool = (const char*)(baseAddr + (intptr_t)basePtr->tagPool);
-
-        FontIndexFile::Glyph* entry;
-        for (unsigned int i = 0; i < basePtr->numCharEntries; i++)
-        {
-            entry = basePtr->glyphs + i;
-            entry->tag = (const char*)(baseAddr + (intptr_t)entry->tag);
-        }
-    }
-
-    memset(fileName, 0, sizeof(fileName));
-    sprintf(fileName, data_EN_020f0061, name);
-    fileSize = 0;
-    LoadFileIntoMemory(fileName, g_fileScratchSpace, &fileSize);
-
-    if (fileSize != 0)
-    {
-        *ppData = (FontDataFile*)alloc->Allocate(fileSize);
-        memcpy(*ppData, g_fileScratchSpace, fileSize);
-        FontDataFile* basePtr = *ppData;
-        basePtr->ptr_c = (unsigned char*)((intptr_t)basePtr + (intptr_t)basePtr->ptr_c);
-    }
-}
-
-void LoadCustomFonts(SafeAllocator* alloc)
-{
-    BackgroundLoader::AddLockGlobal();
-    LoadCustomFont(alloc, data_EN_020f0079, &data_02107740.pFontIndexFiles[0], &data_02107740.pFontDataFiles[0]);
-    LoadCustomFont(alloc, data_EN_020f007c, &data_02107740.pFontIndexFiles[1], &data_02107740.pFontDataFiles[1]);
-    BackgroundLoader::RemoveLockGlobal();
-}
-
-static void SetF8MesFile(void* to)
-{
-    if (to != NULL)
-        data_02107740.f8MesFile = (JPNFont*)to;
 }
 
 void FixJPNFontPointers(void* fileData)
@@ -1088,7 +1036,7 @@ void TextManager::Initialize()
     cursorObjectLoadStatus_2e7_ = 0;
     unknown_2e8_ = 0;
     memset(customStrings_4ac_, 0, sizeof(customStrings_4ac_));
-    unknown_8ac_ = 0;
+    combatTextNumber_8ac_ = 0;
     memset(valueLookup_8b0_, 0, sizeof(valueLookup_8b0_));
     voiceSoundEffectTimer_912_ = 0;
     unknown_19b0_ = 0;
@@ -1966,9 +1914,12 @@ void TextManager::GetLineCenteringOffsets(int *outXs, int *outYs) const
     InternalGetLineCenteringOffsets(outXs, outYs);
 }
 
+#define LOBYTE(ch) (char)((ch))
+#define HIBYTE(ch) (char)((int)(ch) >> 8)
+
 void WriteControlWord(char**, int control);
 
-void TextManager::ConvertBoxModifierTags(const char *in, char *out)
+void TextManager::ConvertFormatTagsAndSpecialCharacters(const char *in, char *out)
 {
     if (in == NULL || out == NULL)
         return;
@@ -1980,6 +1931,7 @@ void TextManager::ConvertBoxModifierTags(const char *in, char *out)
             break;
         char ch0 = in[0];
         char ch1 = in[1];
+        const char* afterTagEnd;
         if ((ch0 == '\\' && ch1 == 'n') || (ch0 == '\r' && ch1 == '\n'))
         {
             WriteControlWord(&out, ControlWord_LineBreak);
@@ -1992,32 +1944,139 @@ void TextManager::ConvertBoxModifierTags(const char *in, char *out)
             in += 1;
             continue;
         }
+        if (ch0 == HIBYTE(JPCHAR_FULLSPACE) && ch1 == LOBYTE(JPCHAR_FULLSPACE))
+        {
+            WriteControlWord(&out, ControlWord_FullSpace);
+            in += 2;
+            continue;
+        }
+        if (ch0 == ' ')
+        {
+            WriteControlWord(&out, ControlWord_HalfSpace);
+            in += 1;
+            continue;
+        }
+
         if (ch0 == '<')
         {
-            bool processedTag = true;
+            const char* tagInner = in + 1;
             const char* tagEnd = strchr(in, '>');
             if (tagEnd == NULL)
                 break;
-            const char* afterTagEnd = tagEnd + 1;
-            if (CaseInsensitiveDoesStringBeginWith(in + 1, data_EN_020f00a3))
+            afterTagEnd = tagEnd + 1;
+            if (CaseInsensitiveDoesStringBeginWith(tagInner, data_020f00a7))
             {
-                int timeArg = func_020059b0(in + 6);
+                int timeArg = func_020059b0(tagInner + 5);
                 if (timeArg < 0)
                     timeArg = 0;
-                RecordWaitTimeValue(timeArg);
+                RecordWaitTimeValue(timeArg, waitTimeQueueIndex_19ad_);
+                waitTimeQueueIndex_19ad_++;
                 WriteControlWord(&out, ControlWord_Time);
             }
-            else
-                processedTag = false;
-
-            if (processedTag)
+            else if (DoesStringBeginWith(tagInner, data_020f00ad))
             {
-                in = afterTagEnd;
-                continue;
+                short xArg = func_020059b0(tagInner + 2);
+                WriteControlWord(&out, ControlWord_X);
+                WriteControlWord(&out, (unsigned short)xArg);
+            }
+            else if (DoesStringBeginWith(tagInner, data_020f00b0))
+            {
+                short yArg = func_020059b0(tagInner + 2);
+                WriteControlWord(&out, ControlWord_Y);
+                WriteControlWord(&out, (unsigned short)yArg);
+            }
+            else if (DoesStringBeginWith(tagInner, data_020f00b3))
+            {
+                const char* secondParam = strchr(tagInner + 3, ',');
+                if (secondParam != NULL)
+                {
+                    short xArg = func_020059b0(tagInner + 3);
+                    short yArg = func_020059b0(secondParam + 1);
+                    WriteControlWord(&out, ControlWord_XY);
+                    WriteControlWord(&out, (unsigned short)xArg);
+                    WriteControlWord(&out, (unsigned short)yArg);
+                }
+            }
+            else if (DoesStringBeginWith(tagInner, data_020f00b7))
+            {
+                short wArg = func_020059b0(tagInner + 2);
+                WriteControlWord(&out, ControlWord_W);
+                WriteControlWord(&out, (unsigned short)wArg);
+            }
+            else if (DoesStringBeginWith(tagInner, data_020f00ba))
+            {
+                short hArg = func_020059b0(tagInner + 2);
+                WriteControlWord(&out, ControlWord_H);
+                WriteControlWord(&out, (unsigned short)hArg);
+            }
+            else if (DoesStringBeginWith(tagInner, data_020f00bd))
+            {
+                const char* secondParam = strchr(tagInner + 3, ',');
+                if (secondParam != NULL)
+                {
+                    short wArg = func_020059b0(tagInner + 3);
+                    short hArg = func_020059b0(secondParam + 1);
+                    WriteControlWord(&out, ControlWord_WH);
+                    WriteControlWord(&out, (unsigned short)wArg);
+                    WriteControlWord(&out, (unsigned short)hArg);
+                }
+            }
+        }
+        else if (ch0 >= 'A' && ch0 <= 'Z')
+        {
+            int letterIndex = ch0 - 'A';
+            char* bs = out;
+            out++;
+            char* jpBase = data_020efd90.jpStringLatinUpperCaseBase;
+            afterTagEnd = in + 1;
+            *bs = *jpBase++;
+            *out++ = *jpBase++ + letterIndex;
+        }
+        else if (ch0 >= 'a' && ch0 <= 'z')
+        {
+            int letterIndex = ch0 - 'a';
+            char* bs = out;
+            out++;
+            char* jpBase = data_020efd90.jpStringLatinLowerCaseBase;
+            afterTagEnd = in + 1;
+            *bs = *jpBase++;
+            *out++ = *jpBase++ + letterIndex;
+        }
+        else if (ch0 >= '0' && ch0 <= '9')
+        {
+            int numberIndex = ch0 - '0';
+            char* bsCopyOfOut = out;
+            out++;
+            char* jpBase = data_020efd90.jpStringNumberBase;
+            afterTagEnd = in + 1;
+            *bsCopyOfOut = jpBase[0];
+            *out++ = jpBase[1] + numberIndex;
+        }
+        else
+        {
+            char* asciiChars = data_020efd90.asciiSpecialCharacters;
+            char* asciiSearch = strchr(asciiChars, ch0);
+            if (asciiSearch != NULL)
+            {
+                int index = asciiSearch - asciiChars;
+                char* replacement = data_020efd90.jpStringSpecialCharReplacements + 2 * index;
+                *out++ = *replacement++;
+                *out++ = *replacement++;
+                afterTagEnd = in + 1;
+            }
+            else if (strchr(asciiChars, ch0) != NULL) // why check this a second time?
+            {
+                afterTagEnd = in + 1;
+            }
+            else
+            {
+                afterTagEnd = in;
+                *out++ = *afterTagEnd++;
+                *out++ = *afterTagEnd++; 
             }
         }
 
-        *out++ = *in++;
+        in = afterTagEnd;
     }
     WriteControlWord(&out, ControlWord_End);
 }
@@ -2834,7 +2893,7 @@ unsigned short TextManager::AcquireText16Bit(const char *text, unsigned short *o
         return 0;
 
     char transformedText[512] = {0};
-    ConvertBoxModifierTags(text, transformedText);
+    ConvertFormatTagsAndSpecialCharacters(text, transformedText);
     unsigned short counter = 0;
     int srcIndex = 0;
     int dstIndex = 0;
@@ -3131,7 +3190,7 @@ void TextManager::ClearCachedData()
     memset(valueLookup_8b0_, 0, sizeof(valueLookup_8b0_));
     memset(valueAlignments_8f1_, 0, sizeof(valueAlignments_8f1_));
     memset(valueWidths_902_, 0, sizeof(valueWidths_902_));
-    unknown_8ac_ = 0;
+    combatTextNumber_8ac_ = 0;
     unknown_901_ = 0;
     unknown_8f0_ = 0;
     unknown_2e8_ = 0;
@@ -3168,6 +3227,11 @@ void TextManager::StoreTargetString(const char *str)
 void TextManager::StoreActionString(const char *str)
 {
     CopyStringSafe(str, actionBuffer_46c_, sizeof(actionBuffer_46c_));
+}
+
+void TextManager::StoreCombatTextNumber(int number)
+{
+    combatTextNumber_8ac_ = number;
 }
 
 void TextManager::StoreCustomString(int index, const char *str)
