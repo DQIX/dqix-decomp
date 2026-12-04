@@ -9,10 +9,10 @@
 #include "NitroSDK/ColorEffects.h"
 #include "NitroSDK/Overlays.h"
 #include "Graphics/VRAMStaging.h"
-#include "Resource/GameStrings.h"
 #include <globaldefs.h>
-#include <asmhacks.h>
 
+// note: as this whole file is jpn-exclusive, these aliases are the jpn versions
+// rather than the usa versions combined with a #define
 extern "C"
 {
     // probably atoi
@@ -20,16 +20,15 @@ extern "C"
     // probably atof
     double func_020054f0(const char*);
 
-    // get language
-    int func_0200fb08(GameState*);
     GameResources* func_0200f9e8(GameState*);
+    int func_0200ff04(GameState*);
+    int func_0200ff0c(GameState*); // get party leader index
     void* func_0200ff18(GameState*);
     void* func_0200ff54(GameState*);
     // get party data struct?
     unsigned char* func_02010684(GameState*);
-    // get total number of player characters, including companions
-    // and wifi players. (Q: Does this count Ivor?)
-    unsigned char func_02011538(GameState*);
+    void func_02010690(GameState*, int, int*, unsigned int*);
+    void func_020106ec(GameState*, PartyMember**, unsigned int*);
 
     void func_0202e7f4(void*, Vector3fix*, int*, int*);
 
@@ -47,8 +46,12 @@ extern "C"
     int func_02047944(void*);
     int func_02047980(void*, int);
 
-    int func_020546a8(PartyMember*);
-    void func_0205c840(void*);
+    struct MaybeCustomizationData
+    {
+        char unk[0x14];
+        unsigned char gender : 1;
+    };
+    MaybeCustomizationData* func_020541fc(void*);
 
     void func_0205fc30(void*, int);
     // play sound effect?
@@ -88,45 +91,7 @@ extern "C"
     void func_ov017_0218e390(GameResources*, void*);
     int func_ov017_021a58e4(GameResources*);
     void func_ov017_021a64e8(void*);
-
-    /* jpn */
-    int func_0200ff04(GameState*);
-    int func_0200ff0c(GameState*); // get party leader index
-    void func_02010690(GameState*, int, int*, unsigned int*);
-    void func_020106ec(GameState*, PartyMember**, unsigned int*);
-
-    struct MaybeCustomizationData
-    {
-        char unk[0x14];
-        unsigned char gender : 1;
-    };
-    MaybeCustomizationData* func_020541fc(void*);
 }
-
-/* usa */
-
-template<class FuncPtr>
-struct TextProcessingCallback
-{
-    const char* tag;
-    FuncPtr callback;
-};
-
-extern const unsigned char data_020e87e0[];
-
-extern char data_EN_020f08dc[]; // "//"
-extern char data_EN_020f08df[]; // "%d<W=%d>"
-extern char data_EN_020f08e8[]; // "<W=%d>%d"
-extern char data_EN_020f08f1[]; // "%d"
-extern char data_EN_020f08f4[]; // "< >"
-extern char data_EN_020f08fa[]; // "<%s>"
-extern char data_EN_020f08ff[]; // "<IF_"
-extern char data_EN_020f0904[]; // "[WPN"
-extern char data_EN_020f0909[]; // "[ACTER" (typo?)
-extern char data_EN_020f0910[]; // "error"
-extern char data_EN_020f0979[]; // "*:"
-extern char data_EN_020f097c[]; // "*<:>"
- /* jpn */
 
 struct Rodata_020e87dc
 {
@@ -138,6 +103,7 @@ struct Rodata_020e87dc
     char unk_12[0xa];
     short seIndices[2];
 } extern const data_020e87dc;
+extern const unsigned char data_020e87e0[];
 extern const char data_020e87f4[4];
 extern const char data_020e8818[4];
 extern const short data_020e881c[4];
