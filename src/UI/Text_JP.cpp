@@ -3121,14 +3121,12 @@ void TextManager::ReleaseText16Bit(int fontSize, unsigned short* wordList, int l
 
 void TextManager::ClearCachedData()
 {
-    maybePartySize_30_ = -1;
-    maybeNumAlive_31_ = -1;
     partyMemberIndex_1880_ = -1;
-    memset(tmapSecStrings_2ec_, 0, sizeof(tmapSecStrings_2ec_));
     memset(actorBuffer_3ac_, 0, sizeof(actorBuffer_3ac_));
     memset(selBuffer_3ec_, 0, sizeof(selBuffer_3ec_));
     memset(targetBuffer_42c_, 0, sizeof(targetBuffer_42c_));
     memset(actionBuffer_46c_, 0, sizeof(actionBuffer_46c_));
+    memset(jpReflexBuffer_jp_33c_, 0, sizeof(jpReflexBuffer_jp_33c_));
     memset(customStrings_4ac_, 0, sizeof(customStrings_4ac_));
     memset(valueLookup_8b0_, 0, sizeof(valueLookup_8b0_));
     memset(valueAlignments_8f1_, 0, sizeof(valueAlignments_8f1_));
@@ -3137,20 +3135,6 @@ void TextManager::ClearCachedData()
     unknown_901_ = 0;
     unknown_8f0_ = 0;
     unknown_2e8_ = 0;
-    for (int i = 0; i < 2; i++)
-    {
-        actors_0_[i] = NULL;
-        actions_8_[i] = NULL;
-        targets_10_[i] = NULL;
-        items_18_[i] = NULL;
-        monsters_20_[i] = NULL;
-    }
-    vocation_28_ = NULL;
-    reflex_2c_ = NULL;
-    targetIsParty_19d5_ = false;
-    actorIsParty_19d6_ = false;
-    multipleTargets_19d7_ = false;
-    maybeTargetingMultipleGroups_19d8_ = false;
 }
 
 static void CopyStringSafe(const char* src, char* dst, int bufferSize)
@@ -3164,11 +3148,6 @@ static void CopyStringSafe(const char* src, char* dst, int bufferSize)
 void TextManager::StorePartyMemberIndex(char idx)
 {
     partyMemberIndex_1880_ = idx;
-}
-
-void TextManager::StoreMapSectionString(int section, const char *str)
-{
-    CopyStringSafe(str, tmapSecStrings_2ec_[section], sizeof(tmapSecStrings_2ec_[section]));
 }
 
 void TextManager::StoreActorString(const char *str)

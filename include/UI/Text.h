@@ -591,18 +591,19 @@ public:
     OBJSpriteSet::List* cursorSpriteList_2e0_; // jpn: 0x230
     short unknown_2e4_; // jpn: 0x234
     unsigned char unknown_2e6_; // jpn: 0x236
-    char unk_jp_237[0xc - 0x7];
+    char unk_jp_237[1];
+    int unknown_2e8_;
     char actorBuffer_3ac_[0x40]; // jpn: 0x23c
     char selBuffer_3ec_[0x40]; // jpn: 0x27c
     char targetBuffer_42c_[0x40]; // jpn: 0x2bc
     char actionBuffer_46c_[0x40]; // jpn: 0x2fc
     char jpReflexBuffer_jp_33c_[0x40]; // jpn: 0x33c
     char customStrings_4ac_[16][0x40]; // jpn: 0x37c
-    int jpValue_77c_; // jpn: 0x77c
+    int unknown_8ac_; // jpn: 0x77c
     int valueLookup_8b0_[16]; // jpn: 0x780
-    char unk_jp_7c0[1];
+    char unknown_8f0_; // jpn: 0x7c0
     unsigned char valueAlignments_8f1_[16]; // jpn: 0x7c1
-    char unk_jp_7d1[1];
+    char unknown_901_; // jpn: 0x7d1
     unsigned char valueWidths_902_[16]; // jpn: 0x7d2
     char voiceSoundEffectTimer_912_; // jpn: 0x7e2
     char unk_jp_7e3[1];
@@ -740,11 +741,7 @@ public:
     // has 0x400 bytes allocated to it
     SafeAllocator* cursorObjectsAllocator_2d4_;
     unsigned char cursorObjectLoadStatus_2e7_;
-    int unknown_2e8_;
     char tmapSecStrings_2ec_[3][0x40];
-    int unknown_8ac_;
-    char unknown_8f0_;
-    char unknown_901_;
     char unk_913[1];
     char substructOrArray_95c_[0x20];
     char substructOrArray_97c_[0x10];
