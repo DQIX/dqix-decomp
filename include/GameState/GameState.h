@@ -1,22 +1,12 @@
 #pragma once
 
-#include "Combat/Main/BattleList.h"
 #include "Resource/GameResources.h"
 #include "World/Object3D.h"
 #include "NitroSDK/Filesystem/NitroVM.h"
 #include "GameState/TimeOfDay.h"
 #include "Grotto/Main/GrottoStruct.h"
-
-// Represents a party member, monster in battle, monster on the field
-// or grotto boss. 
-class GameObject
-{
-public:
-    Object3D obj3D_; // might be inherited instead
-    char unk_ac[0x134 - 0xac];
-    BaseCombatStats* baseStats_;
-    ModifiableCombatStats* currentStats_;
-};
+#include "PartyMember.h"
+#include "CombatEnemy.h"
 
 // sizeof is probably 0x7ff4 but could be 0x7ff8. (Definitely no lower/higher)
 // For lower bound, look at initialize/reset function func_0200f3a4
@@ -31,8 +21,11 @@ class GameState
 public:
     GameResources* pResources_;
     char unk_4[4];
-    GameObject* objects_[0xe9];
-    int protagonistObjectIndex_;
+    Object3D* objects_[0xe9];
+    // This is the index of the protagonist on the current physical cartridge,
+    // i.e. if you visit another player's world, this is still the index of
+    // your character. (The hero of that world is index 0)
+    int cartridgeProtagonistObjectIndex_;
     void* unknown_3b0_; // see func_020100bc, LightingManager::MaybeComputeHorizonPosition. Probably a high level camera
     unsigned int effectiveDeltaTimeMilliseconds_;
     unsigned int trueDeltaTimeMilliseconds_;
@@ -50,19 +43,33 @@ public:
     uint64_t mainTimestamp_; // current timestamp - this one is used for chest timer
     uint64_t altTimestamp_; // not sure about usage
 
+    // note: from looking at func_020108f0, see there's an array of 4 objects
+    // of size 0x964 each starting at offset 0x474. Looks to be party member data
 #if defined(usa)
     char unk_3f8[0x397c - 0x3f8];
 #elif defined(jpn)
     char unk_3f8[0x371c - 0x3f8];
 #endif
+    // substruct at offset 0x2a04, of size at least 0xf7c (contains partySize_)
 
-    unsigned char unknownObjectIndex_397c_; // jpn: offset 0x731c instead
-    char unk_397d[0x63e0 - 0x397d];
-
+    // The index of the character that you currently control. In single player
+    // this is the first living party member. In multiplayer as a guest this
+    // is your character's index (matching protagonistObjectIndex_), and as a host
+    // this is the first living party member from your own cartridge
+    unsigned char partyLeaderObjectIndex_;
+    char unk_397d[3];
+    unsigned char partySize_; // doesn't count characters from multiplayer
+    char unk_3981[0x5721 - 0x3981];
+    unsigned char partySizeAndOtherPlayers_;
+    char unk_5722[0x5cc8 - 0x5722];
+    unsigned char unknown_5cc8_;
+    char unk_5cc9[0x63e0 - 0x5cc9];
     unsigned char* treasureMapLanguageData_;
     GrottoStruct grottoInfo_;
 
-    char unk_6fc0[0x7ff4 - 0x6fc0];
+    char unk_6fc0[0x7f58 - 0x6fc0];
+    short unknown_7f58_; // related to items in some way
+    char unk_7f5a[0xf4 - 0x58];
 
 public:
     // --- GameStateInstance.cpp ---
@@ -70,28 +77,41 @@ public:
 
     // -- GameStateObjects.cpp ---
 
-    GameObject* GetGameObjectByIndex(int idx);
+    Object3D* GetGameObjectByIndex(int idx);
     // Like GetCombatantByIndex() but checks for bitmask 0x2 instead. This is set
     // in the same cases as 0x20, but replacing this function to always return null
     // only disables wandering monsters, while keeping whistle spawns and grotto
     // bosses in tact
-    GameObject* GetMaybeWanderingMonsterByIndex(int idx);
-    GameObject* GetProtagonist();
-    // Seems to also be the protagonist, checks the bit at 0x397c
-    GameObject* GetUnknownGameObject();
+    Object3D* GetMaybeWanderingMonsterByIndex(int idx);
+    // If you're visiting another world, this is *your* main character, i.e. the
+    // person Stella talks to in battle records. The host's main character (hero)
+    // is index 0
+    PartyMember* GetCartridgeProtagonist();
+    // The character that you currently control (first living party member in
+    // single player or as host, or your main/only character when you're visiting
+    // another world)
+    PartyMember* GetPartyLeader();
     // Like GetCombatantByIndex() but checks for bitmask 0x800 instead.
-    GameObject* GetPartyMemberByIndex(int idx);
+    PartyMember* GetPartyMemberByIndex(int idx);
     // Like GetCombatantByIndex() but checks for bitmask 0x20 instead. In practice
     // this bit is set for monsters out of battle, and replacing this function to
     // always return null disables monster spawns, including through whistle, and
     // removes grotto bosses.
-    GameObject* GetMaybeFieldMonsterByIndex(int idx);
+    Object3D* GetMaybeFieldMonsterByIndex(int idx);
     // Index into the object array, but only return it if its obj3D.unk_0
     // has bit 0x80 set. In practice this seems to be for enemies in battle
     // and party members universally. In a fight with multiple enemies, you can
     // clear this bit on one enemy and kill the others, and the battle will end
     // prematurely.
-    GameObject* GetCombatantByIndex(int idx);
+    Combatant* GetCombatantByIndex(int idx);
+    // Tests for bitmask 0x400. Set for monsters in battle
+    CombatEnemy* GetEnemyByIndex(int idx);
+    Object3D* GetObject200(int idx);
+    // seems compatible with PartyMember (used to get vocation data for grotto quality)
+    Object3D* GetObject100(int idx);
+    // party member who is not a main character (i.e. not the host or any
+    // guest characters), checks flag 0x1000
+    PartyMember* GetCompanionByIndex(int idx);
 
     // --- GameTime.cpp ---
 

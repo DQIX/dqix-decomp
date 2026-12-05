@@ -11,7 +11,7 @@ src/GameState/GameStateInstance.cpp:
 
 src/GameState/GameStateObjects.cpp:
 	complete
-	.text start:0x0200fd70 end:0x0200fea4
+	.text start:0x0200fd70 end:0x0200ff94
 
 src/GameState/GameTime.cpp:
     complete
@@ -41,10 +41,16 @@ src/Grotto/Main/TileFeatures.cpp:
     complete
     .text start:0x0201ea54 end:0x0201ebc4
 
+src/Graphics/TextBoxGraphics.cpp:
+    complete
+    .text start:0x0202f1a4 end:0x0202f700
+    .rodata start:0x020e73fc end:0x020e743c
+    .data start:0x020ef7ac end:0x020ef7d4
+
 src/Filesystem/BackgroundLoader.cpp:
     complete
-    .bss start:0x02104304 end:0x02104b0c
     .text start:0x0202f700 end:0x02030634
+    .bss start:0x02104304 end:0x02104b0c
 
 src/Resource/Script.cpp:
     complete
@@ -81,6 +87,10 @@ src/Resource/Brightness.cpp:
     complete
     .text start:0x0203aee0 end:0x0203b628
 
+src/UI/Text.cpp:
+    complete
+    .text start:0x0204166c end:0x020466d0
+
 src/Resource/PAC.cpp:
     complete
     .text start:0x0204673c end:0x0204693c
@@ -96,6 +106,11 @@ src/Graphics/BGLayer.cpp:
     .rodata start:0x020e7b60 end:0x020e7bb8
     .data start:0x020f01b0 end:0x020f0248
 
+src/UI/UIElement.cpp:
+    complete
+    .text start:0x0204c610 end:0x02050454
+    .data start:0x020f0248 end:0x020f030c
+
 src/Graphics/LightingManager.cpp:
     complete
     .text start:0x02050454 end:0x02052958
@@ -108,6 +123,24 @@ src/Graphics/OBJSpriteSet.cpp:
     complete
     .text start:0x0205a198 end:0x0205b1ac
     .data start:0x020f0504 end:0x020f0518
+
+src/Graphics/OBJBlitter.cpp:
+    complete
+    .text start:0x0205b1ac end:0x0205ba2c
+    .data start:0x020f0518 end:0x020f051c
+
+src/UI/GridMenu.cpp:
+    complete
+    .text start:0x0205ba2c end:0x0205c73c
+    .rodata start:0x020e7db0 end:0x020e7dd4
+
+src/UI/DialogueOptions.cpp:
+    complete
+    .text start:0x0205c73c end:0x0205cef8
+
+src/UI/Text2.cpp:
+    complete
+    .text start:0x020652d0 end:0x0206bf2c
 
 src/Util/Random.cpp:
 	complete
@@ -430,6 +463,10 @@ src/NitroSDK/Filesystem/CardReadManager.cpp:
     complete
     .text start:0x020d084c end:0x020d0fc4
 
+src/Util/StringTests.cpp:
+    complete
+    .text start:0x020d8550 end:0x020d8654
+
 src/Filesystem/ExtendedNitroVM.cpp:
     complete
     .text start:0x020d8714 end:0x020d8fcc
@@ -456,13 +493,25 @@ src/Resource/ResourceMutex.cpp:
 
 src/Graphics/VRAMStaging.cpp:
     complete
-    .bss start:0x0214e5e4 end:0x02153628
     .text start:0x020dc07c end:0x020dc214
+    .bss start:0x0214e5e4 end:0x02153628
 
 src/Resource/StringList.cpp:
     complete
     .text start:0x020dfbd4 end:0x020e063c
     .data start:0x020f2b6c end:0x020f2b78
+
+src/UI/OBJTextUI.cpp:
+    complete
+    .text start:0x020e1288 end:0x020e2490
+
+src/Graphics/ClipWindow.cpp:
+    complete
+    .text start:0x020e29b8 end:0x020e2d54
+    .data start:0x020f2bdc end:0x020f2c14
+
+src/Util/Grammar.cpp:
+    .text start:0x020e462c end:0x020e5058
 
 src/Resource/GameStrings.cpp:
     complete

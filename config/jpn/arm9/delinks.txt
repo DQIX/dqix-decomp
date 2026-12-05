@@ -11,7 +11,7 @@ src/GameState/GameStateInstance.cpp:
 
 src/GameState/GameStateObjects.cpp:
 	complete
-	.text start:0x0200fbcc end:0x0200fd00
+	.text start:0x0200fbcc end:0x0200fdf0
 
 src/GameState/GameTime.cpp:
     complete
@@ -41,10 +41,16 @@ src/Grotto/Main/TileFeatures.cpp:
 	complete
 	.text start:0x0201e7e0 end:0x0201e950
 
+src/Graphics/TextBoxGraphics.cpp:
+    complete
+    .text start:0x0202ed14 end:0x0202f270
+    .rodata start:0x020e7d40 end:0x020e7d80
+    .data start:0x020ef69c end:0x020ef6c4
+
 src/Filesystem/BackgroundLoader.cpp:
     complete
-    .bss start:0x02104044 end:0x0210484c
     .text start:0x0202f270 end:0x0203016c
+    .bss start:0x02104044 end:0x0210484c
 
 src/Resource/Script.cpp:
     complete
@@ -81,6 +87,9 @@ src/Resource/Brightness.cpp:
     complete
     .text start:0x0203a938 end:0x0203b080
 
+src/UI/Text_JP.cpp:
+    .text start:0x02041b68 end:0x020474f0
+
 src/Resource/PAC.cpp:
     complete
     .text start:0x0204755c end:0x0204775c
@@ -96,6 +105,11 @@ src/Graphics/BGLayer.cpp:
     .rodata start:0x020e855c end:0x020e85b4
     .data start:0x020f01d8 end:0x020f0270
 
+src/UI/UIElement.cpp:
+    complete
+    .text start:0x0204d430 end:0x02051924
+    .data start:0x020f0270 end:0x020f033c
+
 src/Graphics/LightingManager.cpp:
     complete
     .text start:0x02051924 end:0x02053e28
@@ -108,6 +122,22 @@ src/Graphics/OBJSpriteSet.cpp:
     complete
     .text start:0x0205b510 end:0x0205c548
     .data start:0x020f0570 end:0x020f0584
+
+src/Graphics/OBJBlitter.cpp:
+    complete
+    .text start:0x0205c548 end:0x0205cd8c
+
+src/UI/GridMenu.cpp:
+    complete
+    .text start:0x0205cd8c end:0x0205da9c
+    .rodata start:0x020e8788 end:0x020e87ac
+
+src/UI/DialogueOptions.cpp:
+    complete
+    .text start:0x0205da9c end:0x0205e228
+
+src/UI/Text2_JP.cpp:
+    .text start:0x020665bc end:0x0206d080
 
 src/Util/Random.cpp:
 	complete
@@ -428,6 +458,10 @@ src/NitroSDK/Filesystem/CardReadManager.cpp:
     complete
     .text start:0x020d2318 end:0x020d2a90
 
+src/Util/StringTests.cpp:
+    complete
+    .text start:0x020d9eb4 end:0x020d9fb8
+
 src/Filesystem/ExtendedNitroVM.cpp:
     complete
     .text start:0x020da078 end:0x020da930
@@ -461,3 +495,12 @@ src/Resource/StringList.cpp:
     complete
     .text start:0x020e17a8 end:0x020e2284
     .data start:0x020f2cc4 end:0x020f2cd0
+    
+src/UI/OBJTextUI.cpp:
+    complete
+    .text start:0x020e2e80 end:0x020e4030
+
+src/Graphics/ClipWindow.cpp:
+    complete
+    .text start:0x020e4558 end:0x020e48f4
+    .data start:0x020f2d38 end:0x020f2d70

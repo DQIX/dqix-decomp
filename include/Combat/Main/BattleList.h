@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../World/Object3D.h"
+
 struct PrimaryCombatStats {
     unsigned short currHP;
     unsigned short currMP;
@@ -15,7 +17,8 @@ struct PrimaryCombatStats {
 };
 
 struct BaseCombatStats {
-    char unk[0x2C];
+    char name[0x2c]; // might be 0x30 and currHP, currMP aren't in this struct?
+                     // currHP and currMP both zero when getting into a fight
     struct PrimaryCombatStats primaryStats;
 };
 
