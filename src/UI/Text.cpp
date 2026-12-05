@@ -1688,14 +1688,14 @@ int TextManager::GetControlWordNumExtraWords(const void* text) const
         return numExtraWords;
     switch (word)
     {
-    case ControlWord_Unknown_ff20:
-    case ControlWord_Unknown_ff21:
-    case ControlWord_Unknown_ff23:
-    case ControlWord_Unknown_ff24:
+    case ControlWord_X:
+    case ControlWord_Y:
+    case ControlWord_W:
+    case ControlWord_H:
         numExtraWords = 1;
         break;
-    case ControlWord_Unknown_ff22:
-    case ControlWord_Unknown_ff25:
+    case ControlWord_XY:
+    case ControlWord_WH:
         numExtraWords = 2;
         break;
     }

@@ -72,112 +72,76 @@ struct RenderGlyph
         drawY = y;
         drawZ = z;
     }
-    
 };
 
 // 16-bit value to put in a string representing a special functionality
 enum ControlWord
 {
-    ControlWord_End = 0xff01,
-    ControlWord_EndRTurn = 0xff02,
-    ControlWord_Close = 0xff03, // closes quest? used alongside </QUEST>
-    ControlWord_YesNo = 0xff04,
-    ControlWord_NoYes = 0xff05,
-    ControlWord_YesNo_NotSe = 0xff06, // yes/no but doesn't play a sound effect when you press A
-    ControlWord_YesNo_NotSe_IIE = 0xff07, // yes/no but doesn't play a sound effect when you press A on 'No'
-    ControlWord_UkeYame = 0xff08,
+    /* usa: 0xff01, jpn: 0xff01 */ ControlWord_End = 0xff01,
+    /* usa: 0xff02, jpn: 0xff02 */ ControlWord_EndRTurn,
+    /* usa: 0xff03, jpn: 0xff03 */ ControlWord_Close, // closes quest? used alongside </QUEST>
+    /* usa: 0xff04, jpn: 0xff04 */ ControlWord_YesNo,
+    /* usa: 0xff05, jpn: 0xff05 */ ControlWord_NoYes,
+    /* usa: 0xff06, jpn: 0xff06 */ ControlWord_YesNo_NotSe, // yes/no but doesn't play a sound effect when you press A
+    /* usa: 0xff07, jpn: 0xff07 */ ControlWord_YesNo_NotSe_IIE, // yes/no but doesn't play a sound effect when you press A on 'No'
+    /* usa: 0xff08, jpn: 0xff08 */ ControlWord_UkeYame,
+    /* usa: 0xff09, jpn: 0xff09 */ ControlWord_Unused_ff09,
+    /* usa: 0xff0a, jpn: 0xff0a */ ControlWord_Add,
+    /* usa: 0xff0b, jpn: 0xff0b */ ControlWord_Auto,
+    /* usa: 0xff0c, jpn: 0xff0c */ ControlWord_PageT,
+    /* usa: 0xff0d, jpn: 0xff0d */ ControlWord_Page,
+    /* usa: 0xff0e, jpn: 0xff0e */ ControlWord_Shake,
+    /* usa: 0xff0f, jpn: 0xff0f */ ControlWord_QuestSE, 
+    /* usa: 0xff10, jpn: 0xff10 */ ControlWord_Quest,
+    /* usa: 0xff11, jpn: 0xff11 */ ControlWord_QuestHan,
+    /* usa: 0xff12, jpn: 0xff12 */ ControlWord_SlashQuest, // "/QUEST" tag
+    /* usa: 0xff13, jpn: 0xff13 */ ControlWord_QuestFailed,
+    /* usa: 0xff14, jpn: 0xff14 */ ControlWord_Yes,
+    /* usa: 0xff15, jpn: 0xff15 */ ControlWord_No,
+    /* usa: 0xff16, jpn: 0xff16 */ ControlWord_Uke,
+    /* usa: 0xff17, jpn: 0xff17 */ ControlWord_Yame,
+    /* usa: 0xff18, jpn: 0xff18 */ ControlWord_LineBreak,
+    /* usa: 0xff19, jpn: 0xff19 */ ControlWord_Unknown_ff19,
+#ifdef jpn
+    /* usa: ------, jpn: 0xff1a */ ControlWord_FullSpace,
+    /* usa: ------, jpn: 0xff1b */ ControlWord_HalfSpace,
+#endif
+    /* usa: 0xff1a, jpn: 0xff1c */ ControlWord_Time,
+    /* usa: 0xff1b, jpn: 0xff1d */ ControlWord_AllRecover,
+    /* usa: 0xff1c, jpn: 0xff1e */ ControlWord_ST,
+    /* usa: 0xff1d, jpn: 0xff1f */ ControlWord_PadWait,
+    /* usa: 0xff1e, jpn: 0xff20 */ ControlWord_PadT,
+    /* usa: 0xff1f, jpn: 0xff21 */ ControlWord_PadWaitNoCursor,
 
-    ControlWord_Add = 0xff0a,
-    ControlWord_Auto = 0xff0b,
-    ControlWord_PageT = 0xff0c,
-    ControlWord_Page = 0xff0d,
+    /* usa: 0xff20, jpn: 0xff22 */ ControlWord_X,
+    /* usa: 0xff21, jpn: 0xff23 */ ControlWord_Y,
+    /* usa: 0xff22, jpn: 0xff24 */ ControlWord_XY,
+    /* usa: 0xff23, jpn: 0xff25 */ ControlWord_W,
+    /* usa: 0xff24, jpn: 0xff26 */ ControlWord_H,
+    /* usa: 0xff25, jpn: 0xff27 */ ControlWord_WH,
+    /* usa: 0xff26, jpn: 0xff28 */ ControlWord_WinOn,
+    /* usa: 0xff27, jpn: 0xff29 */ ControlWord_WinOff,
+    /* usa: 0xff28, jpn: 0xff2a */ ControlWord_CenOn,
+    /* usa: 0xff29, jpn: 0xff2b */ ControlWord_CenOff,
+    /* usa: 0xff2a, jpn: 0xff2c */ ControlWord_Turn,
+    /* usa: 0xff2b, jpn: 0xff2d */ ControlWord_NTurn,
+    /* usa: 0xff2c, jpn: 0xff2e */ ControlWord_RTurn,
+    /* usa: 0xff2d, jpn: 0xff2f */ ControlWord_TurnP,
+    /* usa: 0xff2e, jpn: 0xff30 */ ControlWord_Exclamation,
+    /* usa: 0xff2f, jpn: 0xff31 */ ControlWord_Question,
 
-    ControlWord_Shake = 0xff0e,
-    ControlWord_QuestSE = 0xff0f, 
-    ControlWord_Quest = 0xff10,
-    ControlWord_QuestHan = 0xff11,
-    ControlWord_SlashQuest = 0xff12, // "/QUEST" tag
-    ControlWord_QuestFailed = 0xff13,
-    ControlWord_Yes = 0xff14,
-    ControlWord_No = 0xff15,
-    ControlWord_Uke = 0xff16,
-    ControlWord_Yame = 0xff17,
-    ControlWord_LineBreak = 0xff18,
 #if defined(usa)
-    ControlWord_Unknown_ff19 = 0xff19,
-    ControlWord_Time = 0xff1a,
-    ControlWord_AllRecover = 0xff1b,
-    ControlWord_ST = 0xff1c,
-    ControlWord_PadWait = 0xff1d,
-    ControlWord_PadT = 0xff1e,
-    ControlWord_PadWaitNoCursor = 0xff1f,
-    ControlWord_Unknown_ff20 = 0xff20,
-    ControlWord_Unknown_ff21 = 0xff21,
-    ControlWord_Unknown_ff22 = 0xff22,
-    ControlWord_Unknown_ff23 = 0xff23,
-    ControlWord_Unknown_ff24 = 0xff24,
-    ControlWord_Unknown_ff25 = 0xff25,
-    ControlWord_WinOn = 0xff26,
-    ControlWord_WinOff = 0xff27,
-    ControlWord_CenOn = 0xff28,
-    ControlWord_CenOff = 0xff29,
-    ControlWord_Turn = 0xff2a,
-    ControlWord_NTurn = 0xff2b,
-    ControlWord_RTurn = 0xff2c,
-    ControlWord_TurnP = 0xff2d,
-    ControlWord_Exclamation = 0xff2e,
-    ControlWord_Question = 0xff2f,
-
     ControlWord_MEBase = 0xff34,
-
     ControlWord_SEBase = 0xff4b,
-
     ControlWord_VoiceVolumeBase = 0xff4d, 
 #elif defined(jpn)
-    ControlWord_Unknown_ff19 = 0xff19,
-    ControlWord_FullSpace = 0xff1a,
-    ControlWord_HalfSpace = 0xff1b,
-    ControlWord_Time = 0xff1c,
-    ControlWord_AllRecover = 0xff1d,
-    ControlWord_ST = 0xff1e,
-    ControlWord_PadWait = 0xff1f,
-    ControlWord_PadT = 0xff20,
-    ControlWord_PadWaitNoCursor = 0xff21,
-    ControlWord_X = 0xff22,
-    ControlWord_Y = 0xff23,
-    ControlWord_XY = 0xff24,
-    ControlWord_W = 0xff25,
-    ControlWord_H = 0xff26,
-    ControlWord_WH = 0xff27,
-    ControlWord_WinOn = 0xff28,
-    ControlWord_WinOff = 0xff29,
-    ControlWord_CenOn = 0xff2a,
-    ControlWord_CenOff = 0xff2b,
-    ControlWord_Turn = 0xff2c,
-    ControlWord_NTurn = 0xff2d,
-    ControlWord_RTurn = 0xff2e,
-    ControlWord_TurnP = 0xff2f,
-    ControlWord_Exclamation = 0xff30,
-    ControlWord_Question = 0xff31,
-    
     ControlWord_OpenFurigana = 0xff36,
     ControlWord_ActivateFurigana = 0xff37,
     ControlWord_CloseFurigana = 0xff38,
     ControlWord_MEBase = 0xff39,
-
     ControlWord_SEBase = 0xff50,
-
-    ControlWord_VoiceVolumeBase = 0xff52, 
-
+    ControlWord_VoiceVolumeBase = 0xff52,
     ControlWord_SelBase = 0xff56,
-
-    // not mapped yet (changed ffxx to fxx to allow new ones)
-    ControlWord_Unknown_ff20 = 0xf20,
-    ControlWord_Unknown_ff21 = 0xf21,
-    ControlWord_Unknown_ff22 = 0xf22,
-    ControlWord_Unknown_ff23 = 0xf23,
-    ControlWord_Unknown_ff24 = 0xf24,
-    ControlWord_Unknown_ff25 = 0xf25,
 #endif
 
     // These are used for control flow: write e.g. <LB_A> to create a label,
@@ -382,7 +346,7 @@ public:
                                    // for each character of the message. Shared between speaker and
                                    // main message
     /* usa: 0x004c, jpn: 0x0018 */ unsigned short* glyphIndexList_4c_;
-    
+
 #if defined(usa)
     /* usa: 0x0050, jpn: 0x001c */ char* currentPageMessage_50_;
     /* usa: 0x0054, jpn: 0x0020 */ char* unknown_54_;
@@ -525,7 +489,7 @@ public:
     /* usa: 0x1957, jpn: 0x1785 */ char unknown_1957_;
     /* usa: 0x1958, jpn: 0x1786 */ char unknown_1958_;
     /* usa: 0x1959, jpn: 0x1787 */ unsigned char npcReactionSoundTimer_1959_;
-    /* usa: 0x195a, jpn: 0x1788 */ char unknown_195a_;
+    /* usa: 0x195a, jpn: 0x1788 */ unsigned char unknown_195a_;
                                    // 0x2: shadow (used e.g. by pickup text)
                                    // 0x4: text will fade in & out
                                    // --> 0x8: text currently fading in

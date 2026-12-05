@@ -3710,14 +3710,14 @@ int TextManager::GetControlWordNumExtraWords(const char *input) const
 
     switch (controlWord)
     {
-    case ControlWord_Unknown_ff20:
-    case ControlWord_Unknown_ff21:
-    case ControlWord_Unknown_ff23:
-    case ControlWord_Unknown_ff24:
+    case ControlWord_X:
+    case ControlWord_Y:
+    case ControlWord_W:
+    case ControlWord_H:
         numExtra = 1;
         break;
-    case ControlWord_Unknown_ff22:
-    case ControlWord_Unknown_ff25:
+    case ControlWord_XY:
+    case ControlWord_WH:
         numExtra = 2;
         break;
     }
@@ -4000,13 +4000,13 @@ int TextManager::MeasureLine(const char* text) const
                 lastGlyphIndex = 0xff;
                 totalWidth += GetFontGlyphKerning(lastGlyphIndex, currentGlyphIndex, fontIndex_19dc_);
                 break;
-            case ControlWord_Unknown_ff20:
+            case ControlWord_X:
                 lastGlyphIndex = 0xff;
                 memcpy(&extraWord, text + 2, 2);
                 if (totalWidth < extraWord)
                     totalWidth = extraWord;
                 break;
-            case ControlWord_Unknown_ff23:
+            case ControlWord_W:
                 lastGlyphIndex = 0xff;
                 memcpy(&extraWord, text + 2, 2);
                 totalWidth += extraWord;

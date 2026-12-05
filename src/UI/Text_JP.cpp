@@ -61,12 +61,6 @@ extern SafeAllocator data_02107780;
 
 extern char data_01ff9760[];
 
-extern const unsigned char data_020e7a50[]; // probably multiple separate things. We only use stuff at offset 8
-extern const unsigned char data_020e7a8c[];
-extern const int data_020e7a94[]; // { 2, 3 }
-extern const char data_020e7a9c[]; // { 1, 1, 1, 1, 1, 1, 1, 1, 15 }
-extern const short data_020e7aa6[]; // { 1, 2, 2, 3, 2 }
-extern const short data_020e7ab0[]; // { 2, 1, 3, 2, 2 }
 extern const unsigned char data_020e8453[3][8];
 extern const unsigned short data_020e846c[];
 
@@ -157,8 +151,6 @@ extern char data_020f00e2[]; // "<COLOR="
 extern char data_020f00ea[]; // "<SKIP="
 
 extern char data_021086a4[];
-
-void FixJPNFontPointers(void* fileData);
 
 extern "C"
 {
@@ -721,6 +713,15 @@ static inline void SetF12MesFile(void* to)
         data_02107740.f12MesFile = (JPNFont*)to;
 }
 
+static inline void FixJPNFontPointers(void* fileData)
+{
+    if (fileData == NULL)
+        return;
+    JPNFont* font = (JPNFont*)fileData;
+    font->sjisKeys = (unsigned char*)((intptr_t)font + (intptr_t)font->sjisKeys);
+    font->pixelData = (unsigned char*)((intptr_t)font + (intptr_t)font->pixelData);
+}
+
 void InitializeTextSystem(SafeAllocator* alloc)
 {
     void* allocatorBuffer = alloc->Allocate(0x400);
@@ -828,15 +829,6 @@ void InitializeTextSystem(SafeAllocator* alloc)
     data_02107740.manager->ptr_5c = data_02107740.buffer_24;
     data_02107740.manager->pageScratchBuffer_60_ = data_02107740.primaryScratchBuffer;
     data_02107740.manager->scratchBuffer_64_ = data_02107740.secondaryScratchBuffer;
-}
-
-void FixJPNFontPointers(void* fileData)
-{
-    if (fileData == NULL)
-        return;
-    JPNFont* font = (JPNFont*)fileData;
-    font->sjisKeys = (unsigned char*)((intptr_t)font + (intptr_t)font->sjisKeys);
-    font->pixelData = (unsigned char*)((intptr_t)font + (intptr_t)font->pixelData);
 }
 
 JPNFont* GetJPNFont(int size)
@@ -1828,39 +1820,6 @@ bool TextManager::TryAdvanceMessage()
     return false;
 }
 
-int TextManager::GetControlWordNumExtraWords(const void* text) const
-{
-    int numExtraWords = 0;
-
-    unsigned short word;
-    memcpy(&word, text, 2);
-    if (!IsNextCharacterControlAlt(&word))
-        return numExtraWords;
-    switch (word)
-    {
-    case ControlWord_Unknown_ff20:
-    case ControlWord_Unknown_ff21:
-    case ControlWord_Unknown_ff23:
-    case ControlWord_Unknown_ff24:
-        numExtraWords = 1;
-        break;
-    case ControlWord_Unknown_ff22:
-    case ControlWord_Unknown_ff25:
-        numExtraWords = 2;
-        break;
-    }
-    return numExtraWords;
-}
-
-bool TextManager::IsNextCharacterControlAlt(const void* text) const
-{
-    unsigned short word;
-    memcpy(&word, text, 2);
-    if ((word & 0xff00) == 0xff00)
-        return true;
-    return false;
-}
-
 void TextManager::ResumeTextScroll()
 {
     pauseType_9a0_ = 5;
@@ -2501,8 +2460,6 @@ void TextManager::AddMessage(const char* msg, int graphicsMode)
         ClearGlyphTextureVRAM(textureArena_1e28_);
     }
 }
-
-extern const int data_020e7a94[];
 
 void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
 {
