@@ -6,6 +6,10 @@
 #include "NitroSDK/LoadToVRAM.h"
 #include <asmhacks.h>
 
+#if defined(usa)
+#define data_en_020f0303 data_020f0303
+#endif
+
 #if defined(jpn)
 #define func_02005a94 func_020059b0
 #define func_020d2ff0 func_020d4a54
@@ -19,9 +23,12 @@
 #define data_020f025e data_020f0286
 
 #define data_020f028c data_020f02b4
+#define data_020f0298 data_020f02c0
+#define data_020f02d4 data_020f02fc
+#define data_020f02db data_020f0303
 
 #define data_020f02f5 data_020f0315
-#define data_020f0303 data_020f0330
+#define data_en_020f0303 data_020f0330
 #define data_020f0306 data_020f0333
 #endif
 
@@ -85,7 +92,7 @@ extern char data_020f0327[];
 extern char data_020f0336[];
 #endif
 
-extern char data_020f0303[]; // bytes 0x81 0xa9 \0, Shift-JIS for left arrow
+extern char data_en_020f0303[]; // bytes 0x81 0xa9 \0, Shift-JIS for left arrow
 extern char data_020f0306[]; // bytes 0x81 0xa8 \0, Shift-JIS for right arrow
 
 void UIElement::GetElementBounds(short elementID, short *outX, short *outY, short *outW, short *outH) const
@@ -263,10 +270,16 @@ void UIElement::Create(const char *markup, int vramOffset, int unused,
     char processedMarkup[0x800] = {0};
 #ifdef usa
     TextManager::GetInstance()->ProcessMarkup(fontHeight_c7_, markup, processedMarkup, width, textXOffset_b0_, fontIndex);
-#endif
     // return value is parameter of <ENC=...> tag, why use it as border size?!
     short prepareTextReturnValue = PrepareText(processedMarkup, unused, vCentering, expandToFit, fontIndex);
     PrepareMenu(processedMarkup, prepareTextReturnValue, fontIndex);
+#elif defined(jpn)
+    TextManager::GetInstance()->ProcessMarkup(fontHeight_c7_, markup, processedMarkup);
+    // return value is parameter of <ENC=...> tag, why use it as border size?!
+    short prepareTextReturnValue = PrepareText(processedMarkup, unused, vCentering, expandToFit);
+    PrepareMenu(processedMarkup, prepareTextReturnValue);
+#endif
+    
     vramOffset_a0_ = vramOffset;
     VRAMLoadProc loadProc = GetCharVRAMLoadProc(layer_4_->GetEngine(), layer_4_->GetBGIndex());
     CleanInvalidateCacheRange(pixelBuffer_8_, bufferSize_a4_);
@@ -299,7 +312,11 @@ void UIElement::Create(const char *markup, int vramOffset, int unused,
     }
 }
 
+#if true || defined(usa)
 void UIElement::LoadMenuPage(const char* markup, bool expandToFit, unsigned char fontIndex)
+#elif defined(jpn)
+void UIElement::LoadMenuPage(const char* markup, bool expandToFit)
+#endif
 {
     if (layer_4_ == NULL || pixelBuffer_8_ == NULL || markup == NULL)
         return;
@@ -316,10 +333,13 @@ void UIElement::LoadMenuPage(const char* markup, bool expandToFit, unsigned char
     short lineSpacing = lineSpacing_b6_;
     int bufferSize = bufferSize_a4_;
     char processedMarkup[0x800] = {0};
-#ifdef usa
+#if defined(usa)
     TextManager::GetInstance()->ProcessMarkup(fontHeight_c7_, markup, processedMarkup, width, textX, fontIndex);
-#endif
     short prepareTextReturnValue = PrepareText(processedMarkup, 0, false, expandToFit, fontIndex);
+#elif defined(jpn)
+    TextManager::GetInstance()->ProcessMarkup(fontHeight_c7_, markup, processedMarkup);
+    short prepareTextReturnValue = PrepareText(processedMarkup, 0, false, expandToFit);
+#endif
 
     // Why are we rewriting these values?
     numTilesX_a8_ = tilesX;
@@ -330,7 +350,11 @@ void UIElement::LoadMenuPage(const char* markup, bool expandToFit, unsigned char
     lineSpacing_b6_ = lineSpacing;
     bufferSize_a4_ = bufferSize;
 
+#if defined(usa)
     PrepareMenu(processedMarkup, prepareTextReturnValue, fontIndex);
+#elif defined(jpn)
+    PrepareMenu(processedMarkup, prepareTextReturnValue);
+#endif
     RefreshPageNumber(false);
     VRAMLoadProc loadProc = GetCharVRAMLoadProc(layer_4_->GetEngine(), layer_4_->GetBGIndex());
     CleanInvalidateCacheRange(pixelBuffer_8_, bufferSize_a4_);
@@ -1021,8 +1045,13 @@ void UIElement::BlitBitmap4Bit(const void* argsrc, short left, short top,
     }
 }
 
+#if defined(usa)
 short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
     bool expandToFit, unsigned char fontIndex)
+#elif defined(jpn)
+short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
+    bool expandToFit)
+#endif
 {
     int titleY;
     int textX, textY, maxX, maxY;
@@ -1030,19 +1059,30 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
     if (text == NULL)
         return 0;
 
-    maxX = textXOffset_b0_;
-    maxY = textYOffset_b2_;
+    // used only in international version, but easier to read if declared everywhere
     unsigned char lastGlyph;
     int nextGlyphU8;
+
+    maxX = textXOffset_b0_;
+    maxY = textYOffset_b2_;
     bool hasTitle = false;
     
     titleY = 0;
     short encValue = 0;
     int savedTextX;
-    short vSpacing = lineSpacing_b6_;
+    int hSpacing, vSpacing;
+
+#ifdef jpn
+    const char* pFuriganaOpen = NULL;
+    const char* pFuriganaActivate = NULL;
+    const char* pFuriganaClose = NULL;
+#endif
+
+    vSpacing = lineSpacing_b6_;
+    hSpacing = unknown_b4_;
     textX = textXOffset_b0_;
     textY = textYOffset_b2_;
-    
+
     lastGlyph = 0xff;
 
     while (*text != 0)
@@ -1073,14 +1113,34 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
             continue;
         }
 
+#if defined(usa)
         int nextGlyph = GetNextFontGlyphIndex(text, fontIndex);
-        if (*text == '<' && nextGlyph < 0) // i.e. a tag but not a glyph tag
+        if (*text == '<' && nextGlyph < 0)
+#elif defined(jpn)
+        if (*text == '<')
+#endif
         {
             const char* localTextPtr = text + 1;
-            const char* tagEnd = GetTextTagEnd(const_cast<char*>(text));
             short tagValues[8];
+
+#ifdef usa
+            const char* tagEnd = GetTextTagEnd(const_cast<char*>(text));
+#endif
             if (CheckValueTag(&localTextPtr, data_020f0248, tagValues, 1))
             {
+            #ifdef jpn
+                switch (tagValues[0])
+                {
+                case 8:
+                    hSpacing = 8;
+                    break;
+                default:
+                    hSpacing = unknown_b4_;
+                    break;
+                }
+                if (unknown_b8_ != 0)
+                    hSpacing = unknown_b8_;
+            #endif
             }
             else if (CheckValueTag(&localTextPtr, data_020f024e, tagValues, 1))
             {
@@ -1143,6 +1203,7 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
                     textY = titleY + textYOffset_b2_;
                 }
             }
+        #if defined(usa)
             else if (CheckValueTag(&localTextPtr, data_020f02e7, tagValues, 1))
             {
                 if (maxX < textX)
@@ -1171,10 +1232,80 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
                 textX = savedTextX;
                 lastGlyph = 0xff;
             }
+        #elif defined(jpn)
+            else
+            {
+                // localTextPtr didn't get shifted, adjust manually
+                while (*localTextPtr != '>' && *localTextPtr != 0)
+                    localTextPtr++;
+                localTextPtr++; // go past the '>'
+            }
+        #endif
+
+        #if defined(usa)
             text = tagEnd + 1;
+        #elif defined(jpn)
+            text = localTextPtr;
+        #endif
             continue;
         }
 
+    #ifdef jpn
+        if (*text == '[')
+        {
+            pFuriganaOpen = text;
+            pFuriganaActivate = NULL;
+            pFuriganaClose = NULL;
+            const char* furiganaIterator = text + 1;
+            while (*furiganaIterator != 0)
+            {
+                unsigned char testCh = *furiganaIterator;
+                if (testCh == ']')
+                {
+                    pFuriganaClose = furiganaIterator;
+                    break; // out of furigana loop
+                }
+                else if (testCh == '/')
+                {
+                    pFuriganaActivate = furiganaIterator;
+                    furiganaIterator++;
+                }
+                else
+                {
+                    if ((testCh >= 0x81 && testCh <= 0x9f) || (testCh >= 0xe0 && testCh <= 0xea))
+                        furiganaIterator++;
+                    furiganaIterator++;
+                }
+            }
+            if (pFuriganaClose != NULL)
+            {
+                text++; // text hasn't moved at all, so it's just going past the [
+                continue;
+            }
+            else
+                pFuriganaOpen = NULL;
+        }
+
+        if (pFuriganaOpen != NULL)
+        {
+            if (pFuriganaActivate != NULL && pFuriganaClose != NULL)
+            {
+                if (pFuriganaActivate <= text && text <= pFuriganaClose)
+                {
+                    text++; // ignore furigana characters here
+                    continue;
+                }
+            }
+            if (pFuriganaClose != NULL && text == pFuriganaClose)
+            {
+                pFuriganaOpen = NULL;
+                text++;
+                continue;
+            }
+        }
+    #endif
+
+ #if defined(usa)
         unsigned char spacing = data_020e7bd6[fontIndex] + 1;
         if (nextGlyph >= 0)
         {
@@ -1186,10 +1317,17 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
             text += glyph->tagLength;
         }
         else
-        {
             text += 1;
-        }
         textX += spacing;
+#elif defined(jpn)
+        unsigned char testCh = *(unsigned char*)text;
+        if ((testCh >= 0x81 && testCh <= 0x9f) || (testCh >= 0xe0 && testCh <= 0xea))
+            text += 2;
+        else
+            text++;
+
+        textX += hSpacing;
+#endif
     }
 
     if (textX < maxX)
@@ -1203,10 +1341,12 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
     int neededTilesX = ((textX + 7) & ~7) >> 3;
     int neededTilesY = ((textY + 7) & ~7) >> 3;
 
+#ifdef usa
     if (neededTilesX > 32)
         neededTilesX = 32;
     if (neededTilesY > 32)
         neededTilesY = 32;
+#endif
 
     if (expandToFit)
     {
@@ -1785,7 +1925,7 @@ void UIElement::DrawPageArrows()
     }
     x += 4;
     x -= offset;
-    const void* graphic = GetJPNCharacterBitmap(8, data_020f0303);
+    const void* graphic = GetJPNCharacterBitmap(8, data_en_020f0303);
     if (graphic != NULL)
         BlitBitmap1Bit(graphic, x, y, 8, 8, 0xf0, 0xf);
     short width = numTilesX_a8_ * 8;

@@ -99,7 +99,11 @@ public:
     void LoadMenuPage(const char* markup, bool expandToFit, unsigned char fontIndex);
 
     void FillRectangle(int colorIndex, short left, short top, short right, short bottom);
+
     void PrepareMenu(const char* markup, short border, unsigned char font);
+#if defined(jpn)
+    void PrepareMenu(const char* markup, short border);
+#endif
 
 #if defined(usa)
     void BlitGlyph(const FontIndexFile::Glyph* glyph, short x, short y, unsigned char color, unsigned char font);
@@ -109,7 +113,12 @@ public:
 #endif
     void BlitBitmap1Bit(const void* src, short x, short y, short width, short height, unsigned char bitmaskHigh, unsigned char bitmaskLow);
     void BlitBitmap4Bit(const void* src, short x, short y, short width, short height, unsigned char bitmaskHigh, unsigned char bitmaskLow);
+
+#if defined(usa)
     short PrepareText(const char* text, int unused, bool vCentering, bool expandToFit, unsigned char fontIndex);
+#elif defined(jpn)
+    short PrepareText(const char* text, int unused, bool vCentering, bool expandToFit); 
+#endif
 
     void AssignIndices();
 
