@@ -1323,24 +1323,27 @@ void DrawTextBoxBackground(unsigned short* tileBuffer, const TextBoxBounds* boun
     bottom >>= 3;
     short topRow = top * 32;
     short bottomRow = bottom * 32;
-    *(tileBuffer + topRow + left) = tileLookup[0] - 0x13;
-    *(tileBuffer + topRow + right) = tileLookup[1] - 0x13;
-    *(tileBuffer + bottomRow + left) = tileLookup[2] - 0x13;
-    *(tileBuffer + bottomRow + right) = tileLookup[3] - 0x13;
-    for (short x = left + 1; x < right; x++) {
-        *(tileBuffer + topRow + x) = tileLookup[4] - 0x13;
-        *(tileBuffer + bottomRow + x) = tileLookup[5] - 0x13;
+    int tileBaseIndex = WindataTile_WindowBackground - 1;
+    *(tileBuffer + topRow + left) = tileLookup[0] - tileBaseIndex;
+    *(tileBuffer + topRow + right) = tileLookup[1] - tileBaseIndex;
+    *(tileBuffer + bottomRow + left) = tileLookup[2] - tileBaseIndex;
+    *(tileBuffer + bottomRow + right) = tileLookup[3] - tileBaseIndex;
+    for (short x = left + 1; x < right; x++)
+    {
+        *(tileBuffer + topRow + x) = tileLookup[4] - tileBaseIndex;
+        *(tileBuffer + bottomRow + x) = tileLookup[5] - tileBaseIndex;
     }
-    for (short y = top + 1; y < bottom; y++) {
+    for (short y = top + 1; y < bottom; y++)
+    {
         short row = y * 32;
-        *(tileBuffer + row + left) = tileLookup[6] - 0x13;
-        *(tileBuffer + row + right) = tileLookup[7] - 0x13;
+        *(tileBuffer + row + left) = tileLookup[6] - tileBaseIndex;
+        *(tileBuffer + row + right) = tileLookup[7] - tileBaseIndex;
     }
-    for (short y = top + 1; y < bottom; y++) {
+    for (short y = top + 1; y < bottom; y++)
+    {
         short row = y * 32;
-        for (short x = left + 1; x < right; x++) {
+        for (short x = left + 1; x < right; x++)
             *(tileBuffer + row + x) = 1;
-        }
     }
 }
 

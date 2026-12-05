@@ -261,7 +261,9 @@ void UIElement::Create(const char *markup, int vramOffset, int unused,
     if (!(flags_c5_ & RendererFlags_10)) width -= 4;
     if (expandToFit) width = 256;
     char processedMarkup[0x800] = {0};
+#ifdef usa
     TextManager::GetInstance()->ProcessMarkup(fontHeight_c7_, markup, processedMarkup, width, textXOffset_b0_, fontIndex);
+#endif
     // return value is parameter of <ENC=...> tag, why use it as border size?!
     short prepareTextReturnValue = PrepareText(processedMarkup, unused, vCentering, expandToFit, fontIndex);
     PrepareMenu(processedMarkup, prepareTextReturnValue, fontIndex);
@@ -314,7 +316,9 @@ void UIElement::LoadMenuPage(const char* markup, bool expandToFit, unsigned char
     short lineSpacing = lineSpacing_b6_;
     int bufferSize = bufferSize_a4_;
     char processedMarkup[0x800] = {0};
+#ifdef usa
     TextManager::GetInstance()->ProcessMarkup(fontHeight_c7_, markup, processedMarkup, width, textX, fontIndex);
+#endif
     short prepareTextReturnValue = PrepareText(processedMarkup, 0, false, expandToFit, fontIndex);
 
     // Why are we rewriting these values?

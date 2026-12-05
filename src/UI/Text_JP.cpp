@@ -67,7 +67,7 @@ extern const int data_020e7a94[]; // { 2, 3 }
 extern const char data_020e7a9c[]; // { 1, 1, 1, 1, 1, 1, 1, 1, 15 }
 extern const short data_020e7aa6[]; // { 1, 2, 2, 3, 2 }
 extern const short data_020e7ab0[]; // { 2, 1, 3, 2, 2 }
-extern const unsigned char data_020e7ade[3][8];
+extern const unsigned char data_020e8453[3][8];
 extern const unsigned short data_020e846c[];
 
 extern const unsigned char data_020e83e4[];
@@ -169,7 +169,7 @@ extern "C"
     void* func_0203d484();
     void func_02040fec(void*, fix32_t);
 
-    void func_0205e944(void*, int);
+    void func_0205fc30(void*, int);
     void func_0205fd8c(void*, int, void*);
     void func_0205fda8(void*, void*, int);
 
@@ -327,6 +327,84 @@ void WriteTexCoords(fix32_t x, fix32_t y)
     short yFixed4 = y >> 8;
 
     GXFIFO_VERTEX_TEXCOORD = (unsigned short)xFixed4 | ((unsigned short)yFixed4 << 16);
+}
+
+static inline unsigned char GetEncodingTestByte(const char* input)
+{
+    return *(const unsigned char*)input;
+}
+
+void StripFurigana(const char* input, char* output)
+{
+    if (input == NULL || output == NULL)
+        return;
+    while (*input != 0)
+    {
+        if (*input == '[')
+        {
+            bool foundSlash = false;
+            bool foundClose = false;
+            const char* interior = input + 1;
+            const char* ending = NULL;
+            while (*interior != 0)
+            {
+                if (*interior == '/')
+                {
+                    interior++;
+                    foundSlash = true;
+                    break;
+                }
+                unsigned char testByte = GetEncodingTestByte(interior);
+                if ((testByte >= 0x81 && testByte <= 0x9f) || (testByte >= 0xe0 && testByte <= 0xea))
+                    interior++;
+                interior++;
+            }
+            while (*interior != 0)
+            {
+                if (*interior == ']')
+                {
+                    ending = interior + 1;
+                    foundClose = true;
+                    break;
+                }
+                unsigned char testByte = GetEncodingTestByte(interior);
+                if ((testByte >= 0x81 && testByte <= 0x9f) || (testByte >= 0xe0 && testByte <= 0xea))
+                    interior++;
+                interior++;
+            }
+
+            if (foundSlash && foundClose)
+            {
+                input++;
+                while (*input != '/')
+                {
+                    unsigned char testByte = GetEncodingTestByte(input);
+                    if ((testByte >= 0x81 && testByte <= 0x9f) || (testByte >= 0xe0 && testByte <= 0xea))
+                    {
+                        *output = *input;
+                        output++;
+                        input++;
+                    }
+                    *output = *input;
+                    output++;
+                    input++;
+                }
+                input = ending;
+                continue;
+            }
+        }
+        
+        unsigned char testByte = GetEncodingTestByte(input);
+        if ((testByte >= 0x81 && testByte <= 0x9f) || (testByte >= 0xe0 && testByte <= 0xea))
+        {
+            *output = *input;
+            output++;
+            input++;
+        }
+        *output = *input;
+        output++;
+        input++;
+    }
 }
 
 namespace StringBuilders
@@ -1392,31 +1470,30 @@ void DrawTextBoxBackground(unsigned short* tileBuffer, const TextBoxBounds* boun
     short top = bounds->Top();
     short right = left + bounds->width;
     short bottom = top + bounds->height;
-    const unsigned char* tileLookup = data_020e7ade[boxStyle];
+    const unsigned char* tileLookup = data_020e8453[boxStyle];
     left >>= 3;
     top >>= 3;
     right >>= 3;
     bottom >>= 3;
-    short topRow = top * 32;
-    short bottomRow = bottom * 32;
-    *(tileBuffer + topRow + left) = tileLookup[0] - 0x13;
-    *(tileBuffer + topRow + right) = tileLookup[1] - 0x13;
-    *(tileBuffer + bottomRow + left) = tileLookup[2] - 0x13;
-    *(tileBuffer + bottomRow + right) = tileLookup[3] - 0x13;
-    for (short x = left + 1; x < right; x++) {
-        *(tileBuffer + topRow + x) = tileLookup[4] - 0x13;
-        *(tileBuffer + bottomRow + x) = tileLookup[5] - 0x13;
+    int tileBaseIndex = WindataTile_WindowBackground - 1;
+    *(tileBuffer + top * 32 + left) = tileLookup[0] - tileBaseIndex;
+    *(tileBuffer + top * 32 + right) = tileLookup[1] - tileBaseIndex;
+    *(tileBuffer + bottom * 32 + left) = tileLookup[2] - tileBaseIndex;
+    *(tileBuffer + bottom * 32 + right) = tileLookup[3] - tileBaseIndex;
+    for (short x = left + 1; x < right; x++)
+    {
+        *(tileBuffer + top * 32 + x) = tileLookup[4] - tileBaseIndex;
+        *(tileBuffer + bottom * 32 + x) = tileLookup[5] - tileBaseIndex;
     }
-    for (short y = top + 1; y < bottom; y++) {
-        short row = y * 32;
-        *(tileBuffer + row + left) = tileLookup[6] - 0x13;
-        *(tileBuffer + row + right) = tileLookup[7] - 0x13;
+    for (short y = top + 1; y < bottom; y++)
+    {
+        *(tileBuffer + y * 32 + left) = tileLookup[6] - tileBaseIndex;
+        *(tileBuffer + y * 32 + right) = tileLookup[7] - tileBaseIndex;
     }
-    for (short y = top + 1; y < bottom; y++) {
-        short row = y * 32;
-        for (short x = left + 1; x < right; x++) {
-            *(tileBuffer + row + x) = 1;
-        }
+    for (short y = top + 1; y < bottom; y++)
+    {
+        for (short x = left + 1; x < right; x++)
+            *(tileBuffer + y * 32 + x) = 1;
     }
 }
 
@@ -2429,34 +2506,8 @@ extern const int data_020e7a94[];
 
 void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
 {
-    GameState* gs = GameState::GetInstance();
-    short probablyItemID = gs->unknown_7f58_;
-    Noun itemNoun;
-    itemNoun.Reset();
-    if (probablyItemID > 0)
-    {
-        char singular[0x80] = {0};
-        char plural[0x80] = {0};
-        itemNoun.singularName_ = singular;
-        itemNoun.pluralName_ = plural;
-        func_020dcf7c(probablyItemID, &itemNoun);
-        items_18_[0] = &itemNoun;
-    }
-    fontIndex_19dc_ = 1;
     if (msg == NULL)
         return;
-
-    // what's the point of this?!
-    int length = func_020d4a54(msg);
-    for (int i = 0; i < length; )
-    {
-        int copyLength = 0x40;
-        char scratch[67] = {0};
-        if (length < i + 0x40)
-            copyLength = length - i;
-        memcpy(scratch, msg + i, copyLength);
-        i += copyLength;
-    }
 
     for (int i = 0; i < 4; i++)
     {
@@ -2470,23 +2521,22 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
     unknown_1958_ = 0;
     effects_195b_ = 0;
     fadeRescaledAlpha_9b0_ = 0;
-    unknown_195a_ = 8;
+    unknown_195a_ = 12;
 
     if (pauseType_9a0_ == 3)
         AddMessage(msg, graphicsMode);
     else
     {
         unsigned short indexBufferLength = unknown_1942_;
+        unsigned short* indexBuffer = indexBuffer_1882_;
         for (unsigned short i = 0; i < indexBufferLength; i++)
-            ReleaseGlyphByIndex(12, indexBuffer_1882_[i]);
+            ReleaseGlyphByIndex(10, indexBuffer[i]);
 
         // bug? this writes 0x01 and not 0xff01
         memset(indexBuffer_1882_, 0xff01, sizeof(indexBuffer_1882_));
-        memset(buffer_1902_, 0, sizeof(buffer_1902_));
         unknown_19c4_ = 0;
         unknown_19c3_ = 0;
         unknown_1942_ = 0;
-        speakerNameWidth_1944_ = 0;
         unknown_1946_ = 0;
         speakerDifference_19c2_ = true;
         unknown_19d3_ = 0;
@@ -2495,14 +2545,14 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
         unknown_19cf_ = 1;
         voiceVolumeLookup_194a_[0] = voiceVolumeLookup_194a_[1] =
             voiceVolumeLookup_194a_[2] = voiceVolumeLookup_194a_[3] = 127;
-        func_0205e944(data_021086a4, 127);
+        func_0205fc30(data_021086a4, 127);
         memset(substruct_2cc_, 0, sizeof(substruct_2cc_));
-        memset(fullMessage_48_, 0, 0x960);
-        memset(glyphIndexList_4c_, 0, 0x280);
-        memset(currentPageMessage_50_, 0, 0x280);
+        memset(fullMessage_48_, 0, 0x800);
+        memset(glyphIndexList_4c_, 0, 0x140);
+        memset(currentPageMessage_50_, 0, 0x140);
         unknown_19bd_ = 1;
-        numGlyphsInUse_9b4_ = 0;
-        for (int i = 0; i < 0x80; i++)
+        numGlyphsInUse_9b4_ = 14;
+        for (int i = 14; i < 0x80; i++)
         {
             glyphs_[i].Reset2();
             glyphRefcounts_17b8_[i] = 0;
@@ -2513,7 +2563,6 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
         color_187c_ = 0x7fff;
         gyouParameter_9a4_ = 3;
         ConfigureMainTextBox(2, 128, 252, 62);
-        speakerTextBox_930_.Reset();
         cenTag_19b8_ = 0;
         showWindow_19b1_ = 1;
         centerX_990_ = 128;
@@ -2528,6 +2577,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
         waitTimeQueueIndex_19ad_ = 0;
         pageTValue_1960_ = 0;
         RecordWaitTimeValue(0, -1);
+        unknown_jp_17f2_ = 0;
         boxShakeActive_19c0_ = false;
         boxShakeTimer_195d_ = 30;
         boxShakePending_19c1_ = 0;
@@ -2557,15 +2607,9 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
             ClearGlyphTextureVRAM(textureArena_1e28_);
         }
 
-        char* tempBufferA = pageScratchBuffer_60_;
-        char* tempBufferB = scratchBuffer_64_;
-        SubstituteValueTags(msg, tempBufferA);
-        SubstituteUnsupportedCharacters(tempBufferA, tempBufferB, fontIndex_19dc_);
-        SubstituteConditionals(tempBufferB, tempBufferA, fontIndex_19dc_);
-        SubstituteNamesAndArticles(tempBufferA, tempBufferB, fontIndex_19dc_);
-        SubstituteCaps(tempBufferB, tempBufferA, fontIndex_19dc_);
-        SubstituteControlTags(tempBufferA, tempBufferB);
-        LoadFirstPage(tempBufferB);
+        SubstituteJpnVariables(unknown_195a_, msg, pageScratchBuffer_60_);
+        SubstituteJpnTags(pageScratchBuffer_60_, scratchBuffer_64_);
+        LoadFirstPage(scratchBuffer_64_);
         ConfigureMainTextBox(2, 116, 252, 74);
         unknown_1858_ = 2;
         unknown_185c_ = 126;
@@ -2607,10 +2651,6 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
         if (textureArena_1e28_ != NULL)
             textureArena_1e28_->Reset(); 
     }
-    maybePartySize_30_ = -1;
-    maybeNumAlive_31_ = -1;
-    if (probablyItemID > 0)
-        gs->unknown_7f58_ = 0;
 }
 
 void TextManager::PlayVoiceSoundEffect()
@@ -3254,19 +3294,24 @@ void TextManager::SetValueWidth(int index, int width)
         valueWidths_902_[index] = width;
 }
 
-
-void TextManager::ProcessMarkup(int unused, const char* input, char* output,
-    int boxWidth, int margin, unsigned char fontIndex)
+void TextManager::ProcessMarkup(int fontSize, const char* input, char* output)
 {
-    if (input == NULL || output == NULL)
-        return;
-    char scratch[0x960] = {0};
-    SubstituteValueTags(input, scratch);
-    SubstituteUnsupportedCharacters(scratch, output, fontIndex);
-    SubstituteConditionals(output, scratch, fontIndex);
-    SubstituteNamesAndArticles(scratch, output, fontIndex);
-    SubstituteCaps(output, scratch, fontIndex);
-    CalculateNewlines(false, scratch, output, boxWidth, margin, false, fontIndex);
+    SubstituteJpnVariables(fontSize, input, output);
+}
+
+int TextManager::GetNumberLength(int n)
+{
+    int length = 0;
+    if (n < 0)
+        length = 1;
+    // do-while vs while only matters if n = 0 to start, then
+    // length = 1 for n < 0 makes this correct
+    do
+    {
+        n /= 10;
+        length++;
+    } while (n != 0);
+    return length;
 }
 
 void TextManager::SetObjUI(OBJTextUI* ui)

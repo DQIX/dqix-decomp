@@ -724,33 +724,6 @@ public:
     char unk_jp_1802[2];
     TextBoxGraphics textBoxGraphics_19e0_; // jpn: 0x1804
     TextureArena* textureArena_1e28_; // jpn: 0x1c4c
-    
-    // objects after this aren't placed yet / known to be present, delete and
-    // place above as we go
-    Noun* items_18_[2];
-    char maybePartySize_30_;
-    char maybeNumAlive_31_;
-    char pad_32[2];
-    int unknown_7c_;
-    int unknown_80_;
-    int mainMessageStartOffset_84_;
-    unsigned int glyphIndexListMainMessageStart_88_;
-    char unk_913[1];
-    char unk_1881[1];
-    char buffer_1902_[0x40];
-    short speakerNameWidth_1944_;
-    char unk_1963[1];
-    char unknown_19d4_;
-    // Q: does this count for a group of enemies too?
-    // I couldn't find any uses of the <IF_TARGET_PARTY> tag anywhere...
-    bool targetIsParty_19d5_;
-    bool actorIsParty_19d6_;
-    bool multipleTargets_19d7_;
-    // used by <IF_TARGET_MIXED> but I see no usage of this tag
-    bool maybeTargetingMultipleGroups_19d8_;
-    char unk_19d9[1];
-    unsigned char fontIndex_19dc_;
-    char unk_19dd[3];
 #endif
 
     static TextManager* GetInstance();
@@ -956,8 +929,14 @@ public:
     void SetValueAlignment(int index, int alignment);
     // usa: func_020465f0
     void SetValueWidth(int index, int width);
+#if defined(usa)
     // usa: func_02046608
     void ProcessMarkup(int unused, const char* input, char* output, int boxWidth, int margin, unsigned char fontIndex);
+#elif defined(jpn)
+    // jpn: func_020474a8
+    void ProcessMarkup(int fontSize, const char* input, char* output);
+    int GetNumberLength(int n);
+#endif
     // usa: func_020466c8
     void SetObjUI(OBJTextUI* ui);
 

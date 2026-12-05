@@ -41,8 +41,6 @@ extern "C"
 
     int func_02042764(const char*);
 
-    int func_020474b4(TextManager*, int);
-
     int func_02047944(void*);
     int func_02047980(void*, int);
 
@@ -1971,7 +1969,7 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
                     unsigned char digitSpace = valueWidths_902_[numberIndex];
                     if (digitSpace != 0)
                     {
-                        unsigned char spareDigits = digitSpace - func_020474b4(this, number);
+                        unsigned char spareDigits = digitSpace - GetNumberLength(number);
                         int spaceSizePixels = spareDigits * fontSize;
                         switch (valueAlignments_8f1_[numberIndex])
                         {
