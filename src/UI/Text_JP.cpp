@@ -584,16 +584,16 @@ int AddCenteredText(char* buffer, const char* text, int containerWidth, int font
 
 }
 
-int GetFuriganaSpacingFromTable(const unsigned int* table, unsigned char index);
+short GetFuriganaSpacingFromTable(const unsigned int* table, unsigned char index);
 
-int GetFuriganaSpacing(unsigned short jpnGlyphIndex)
+short GetFuriganaSpacing(unsigned short jpnGlyphIndex)
 {
     if (jpnGlyphIndex >= 0x50)
         return 0;
     return GetFuriganaSpacingFromTable(data_02107740.manager->jpFuriganaSpacingTable_48_, jpnGlyphIndex);
 }
 
-int GetFuriganaSpacing(const char* sjis)
+short GetFuriganaSpacing(const char* sjis)
 {
     if (sjis == NULL)
         return 0;
@@ -661,7 +661,7 @@ int LubyScript_Nop(Script::Parameter*, int)
     return 1;
 }
 
-int GetFuriganaSpacingFromTable(const unsigned int* table, unsigned char index)
+short GetFuriganaSpacingFromTable(const unsigned int* table, unsigned char index)
 {
     if (index >= 0x50)
         return 0;

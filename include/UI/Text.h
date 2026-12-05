@@ -290,6 +290,8 @@ void* GetFontStagingSpace();
 JPNFont* GetJPNFont(int size);
 #if defined(jpn)
 int GetJPNFontGlyphIndex(int fontSize, const char* text);
+
+short GetFuriganaSpacing(const char* sjis);
 #endif
 
 // usa: func_02042a50
