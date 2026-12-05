@@ -6,84 +6,9 @@
 #include "NitroSDK/LoadToVRAM.h"
 #include <asmhacks.h>
 
-#if defined(usa)
-#define data_en_020f0248 data_020f0248
-#define data_en_020f024e data_020f024e
-#define data_en_020f0251 data_020f0251
-#define data_en_020f0254 data_020f0254
-#define data_en_020f0258 data_020f0258
-#define data_en_020f025b data_020f025b
-#define data_en_020f025e data_020f025e
-#define data_en_020f0262 data_020f0262
-#define data_en_020f0268 data_020f0268
-#define data_en_020f026f data_020f026f
-#define data_en_020f0276 data_020f0276
-#define data_en_020f027c data_020f027c
-#define data_en_020f0283 data_020f0283
-#define data_en_020f0288 data_020f0288
-#define data_en_020f028c data_020f028c
-#define data_en_020f0292 data_020f0292
-#define data_en_020f0298 data_020f0298
-#define data_en_020f029d data_020f029d
-#define data_en_020f02a0 data_020f02a0
-#define data_en_020f02a3 data_020f02a3
-#define data_en_020f02aa data_020f02aa
-#define data_en_020f02b1 data_020f02b1
-#define data_en_020f02b9 data_020f02b9
-#define data_en_020f02bd data_020f02bd
-#define data_en_020f02c1 data_020f02c1
-#define data_en_020f02c5 data_020f02c5
-#define data_en_020f02c9 data_020f02c9
-#define data_en_020f02cf data_020f02cf
-#define data_en_020f02d4 data_020f02d4
-#define data_en_020f02db data_020f02db
-#define data_en_020f02e2 data_020f02e2
-#define data_en_020f02e7 data_020f02e7
-#define data_en_020f02eb data_020f02eb
-#define data_en_020f02f1 data_020f02f1
-#define data_en_020f02f5 data_020f02f5
-#define data_en_020f0303 data_020f0303
-#define data_en_020f0306 data_020f0306
-#endif
-
 #if defined(jpn)
 #define func_02005a94 func_020059b0
 #define func_020d2ff0 func_020d4a54
-
-#define data_en_020f0248 data_020f0270
-#define data_en_020f024e data_020f0276
-#define data_en_020f0251 data_020f0279
-#define data_en_020f0254 data_020f027c
-#define data_en_020f0258 data_020f0280
-#define data_en_020f025b data_020f0283
-#define data_en_020f025e data_020f0286
-#define data_en_020f0262 data_020f028a
-#define data_en_020f0268 data_020f0290
-#define data_en_020f026f data_020f0297
-#define data_en_020f0276 data_020f029e
-#define data_en_020f027c data_020f02a4
-#define data_en_020f0283 data_020f02ab
-#define data_en_020f0288 data_020f02b0
-#define data_en_020f028c data_020f02b4
-#define data_en_020f0292 data_020f02ba
-#define data_en_020f0298 data_020f02c0
-#define data_en_020f029d data_020f02c5
-#define data_en_020f02a0 data_020f02c8
-#define data_en_020f02a3 data_020f02cb
-#define data_en_020f02aa data_020f02d2
-#define data_en_020f02b1 data_020f02d9
-#define data_en_020f02b9 data_020f02e1
-#define data_en_020f02bd data_020f02e5
-#define data_en_020f02c1 data_020f02e9
-#define data_en_020f02c5 data_020f02ed
-#define data_en_020f02c9 data_020f02f1
-#define data_en_020f02cf data_020f02f7
-#define data_en_020f02d4 data_020f02fc
-#define data_en_020f02db data_020f0303
-#define data_en_020f02e2 data_020f030a
-#define data_en_020f02f5 data_020f0315
-#define data_en_020f0303 data_020f0330
-#define data_en_020f0306 data_020f0333
 #endif
 
 extern "C"
@@ -100,56 +25,6 @@ extern const unsigned char data_020e7bd6[2]; // { 2, 3 }
 extern const unsigned char data_020e7bd8[2]; // { 2, 3 }
 extern const char data_020e7bda[2]; // "/"
 extern const unsigned char data_020e7bdc[2]; // { 2, 3 }
-
-extern char data_en_020f0248[]; // "SIZE="
-extern char data_en_020f024e[]; // "X="
-extern char data_en_020f0251[]; // "Y="
-extern char data_en_020f0254[]; // "XY="
-extern char data_en_020f0258[]; // "W="
-extern char data_en_020f025b[]; // "H="
-extern char data_en_020f025e[]; // "WH="
-extern char data_en_020f0262[]; // "LINE="
-extern char data_en_020f0268[]; // "LINEX="
-extern char data_en_020f026f[]; // "LINEY="
-extern char data_en_020f0276[]; // "WHITE"
-extern char data_en_020f027c[]; // "YELLOW"
-extern char data_en_020f0283[]; // "PINK"
-extern char data_en_020f0288[]; // "RED"
-extern char data_en_020f028c[]; // "PLTT="
-extern char data_en_020f0292[]; // "SDRC="
-extern char data_en_020f0298[]; // "ENC="
-extern char data_en_020f029d[]; // "N="
-extern char data_en_020f02a0[]; // "/N"
-extern char data_en_020f02a3[]; // "SOLID="
-extern char data_en_020f02aa[]; // "FRAME="
-extern char data_en_020f02b1[]; // "CURSOR="
-extern char data_en_020f02b9[]; // "UA="
-extern char data_en_020f02bd[]; // "UB="
-extern char data_en_020f02c1[]; // "DA="
-extern char data_en_020f02c5[]; // "DB="
-extern char data_en_020f02c9[]; // "WIRE="
-extern char data_en_020f02cf[]; // "TEN="
-extern char data_en_020f02d4[]; // "TITLE="
-extern char data_en_020f02db[]; // "/TITLE"
-extern char data_en_020f02e2[]; // "SLT="
-extern char data_en_020f02e7[]; // "XR="
-extern char data_en_020f02eb[]; // "</XR>"
-extern char data_en_020f02f1[]; // "/XR"
-extern char data_en_020f02f5[]; // "%%0%dd"
-
-#if defined(usa)
-extern char data_020f02fc[]; // "+%d"
-extern char data_020f0300[]; // "%d"
-#elif defined(jpn)
-extern char data_020f030f[];
-extern char data_020f0312[];
-extern char data_020f031c[];
-extern char data_020f0327[];
-extern char data_020f0336[];
-#endif
-
-extern char data_en_020f0303[]; // bytes 0x81 0xa9 \0, Shift-JIS for left arrow
-extern char data_en_020f0306[]; // bytes 0x81 0xa8 \0, Shift-JIS for right arrow
 
 void UIElement::GetElementBounds(short elementID, short *outX, short *outY, short *outW, short *outH) const
 {
@@ -590,7 +465,7 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
             bool tagHandled = true;
             const char* tagCursor = readCursor + 1;
             short tagValues[8];
-            if (CheckValueTag(&tagCursor, data_020f0248, tagValues, 1))
+            if (CheckValueTag(&tagCursor, "SIZE=", tagValues, 1))
             {
                 switch (tagValues[0])
                 {
@@ -610,88 +485,88 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
                 if (overrideLineSpacing_ba_ != 0)
                     lineSpacing = overrideLineSpacing_ba_;
             }
-            else if (CheckValueTag(&tagCursor, data_020f024e, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "X=", tagValues, 1))
             {
                 currentX = tagValues[0];
                 lastGlyphIndex = 0xff;
             }
-            else if (CheckValueTag(&tagCursor, data_020f0251, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "Y=", tagValues, 1))
             {
                 currentY = tagValues[0];
                 pixelWriteCursor = pixelData + bytesPerRow * currentY;
                 lastGlyphIndex = 0xff;
             }
-            else if (CheckValueTag(&tagCursor, data_020f0254, tagValues, 2))
+            else if (CheckValueTag(&tagCursor, "XY=", tagValues, 2))
             {
                 currentY = tagValues[1];
                 currentX = tagValues[0];
                 pixelWriteCursor = pixelData + bytesPerRow * currentY;
                 lastGlyphIndex = 0xff;
             }
-            else if (CheckValueTag(&tagCursor, data_020f0258, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "W=", tagValues, 1))
             {
                 currentX += tagValues[0];
                 lastGlyphIndex = 0xff;
             }
-            else if (CheckValueTag(&tagCursor, data_020f025b, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "H=", tagValues, 1))
             {
                 pixelWriteCursor += bytesPerRow * tagValues[0];
                 currentY += tagValues[0];
                 lastGlyphIndex = 0xff;
             }
-            else if (CheckValueTag(&tagCursor, data_020f025e, tagValues, 2))
+            else if (CheckValueTag(&tagCursor, "WH=", tagValues, 2))
             {
                 currentX += tagValues[0];
                 currentY += tagValues[1];
                 pixelWriteCursor += bytesPerRow * tagValues[1];
                 lastGlyphIndex = 0xff;
             }
-            else if (CheckValueTag(&tagCursor, data_020f0262, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "LINE=", tagValues, 1))
             {
                 DrawDividingLine(tagValues[0]);
             }
-            else if (CheckValueTag(&tagCursor, data_020f0268, tagValues, 4))
+            else if (CheckValueTag(&tagCursor, "LINEX=", tagValues, 4))
             {
                 FillRectangle((unsigned char)tagValues[0], tagValues[1], tagValues[3], tagValues[2], tagValues[3] + 1);
             }
-            else if (CheckValueTag(&tagCursor, data_020f026f, tagValues, 4))
+            else if (CheckValueTag(&tagCursor, "LINEY=", tagValues, 4))
             {
                 FillRectangle((unsigned char)tagValues[0], tagValues[1], tagValues[2], tagValues[1] + 1, tagValues[3]);
             }
-            else if (CheckValueTag(&tagCursor, data_020f0276, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "WHITE", tagValues, 0))
             {
                 colorHigh = 0xf0;
                 colorLow = 0x0f;
             }
-            else if (CheckValueTag(&tagCursor, data_020f027c, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "YELLOW", tagValues, 0))
             {
                 colorHigh = 0xd0;
                 colorLow = 0xd;
             }
-            else if (CheckValueTag(&tagCursor, data_020f0283, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "PINK", tagValues, 0))
             {
                 colorHigh = 0xb0;
                 colorLow = 0xb;
             }
-            else if (CheckValueTag(&tagCursor, data_020f0288, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "RED", tagValues, 0))
             {
                 colorHigh = 0x90;
                 colorLow = 0x9;
             }
-            else if (CheckValueTag(&tagCursor, data_020f028c, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "PLTT=", tagValues, 1))
             {
                 tagValues[0] &= 0xf;
                 colorHigh = (unsigned char)(tagValues[0] << 4);
                 colorLow = (unsigned char)tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_020f0292, tagValues, 5))
+            else if (CheckValueTag(&tagCursor, "SDRC=", tagValues, 5))
             {
                 FillRectangle((unsigned char)tagValues[0], tagValues[1], tagValues[2], tagValues[1] + tagValues[3], tagValues[2] + tagValues[4]);
             }
-            else if (CheckValueTag(&tagCursor, data_020f0298, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "ENC=", tagValues, 1))
             {
             }
-            else if (CheckValueTag(&tagCursor, data_020f029d, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "N=", tagValues, 1))
             {
                 currentElement = tagValues[0];
                 if (currentElement >= 0 && currentElement < 18)
@@ -714,7 +589,7 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
                     colorLow = 0x5;
                 }
             }
-            else if (CheckValueTag(&tagCursor, data_020f02a0, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "/N", tagValues, 0))
             {
                 if (currentElement >= 0)
                 {
@@ -760,10 +635,10 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
                 }
                 currentElement = -1;
             }
-            else if (CheckValueTag(&tagCursor, data_020f02a3, tagValues, 2))
+            else if (CheckValueTag(&tagCursor, "SOLID=", tagValues, 2))
             {
             }
-            else if (CheckValueTag(&tagCursor, data_020f02aa, tagValues, 5))
+            else if (CheckValueTag(&tagCursor, "FRAME=", tagValues, 5))
             {
                 frameElement = tagValues[0];
                 frameMarginL = tagValues[1];
@@ -771,27 +646,27 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
                 frameMarginR = tagValues[3];
                 frameMarginB = tagValues[4];
             }
-            else if (CheckValueTag(&tagCursor, data_020f02b1, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "CURSOR=", tagValues, 1))
             {
                 cursorIndex = tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_020f02b9, tagValues, 3))
+            else if (CheckValueTag(&tagCursor, "UA=", tagValues, 3))
             {
                 upAIndex = (char)tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_020f02bd, tagValues, 3))
+            else if (CheckValueTag(&tagCursor, "UB=", tagValues, 3))
             {
                 upBIndex = (char)tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_020f02c1, tagValues, 3))
+            else if (CheckValueTag(&tagCursor, "DA=", tagValues, 3))
             {
                 downAIndex = (char)tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_020f02c5, tagValues, 3))
+            else if (CheckValueTag(&tagCursor, "DB=", tagValues, 3))
             {
                 downBIndex = (char)tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_020f02c9, tagValues, 5))
+            else if (CheckValueTag(&tagCursor, "WIRE=", tagValues, 5))
             {
                 hasWireBorder = true;
                 wiredObjectWidth = tagValues[0];
@@ -802,19 +677,19 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
                 if (wiredObjectWidth == 0)
                     hasWireBorder = false;
             }
-            else if (CheckValueTag(&tagCursor, data_020f02cf, tagValues, 2))
+            else if (CheckValueTag(&tagCursor, "TEN=", tagValues, 2))
             {
                 dotCount = tagValues[0];
                 dotSize = tagValues[1];
             }
-            else if (CheckValueTag(&tagCursor, data_020f02d4, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "TITLE=", tagValues, 1))
             {
                 titleActive = true;
                 DrawDividingLine(tagValues[0]);
                 pixelWriteCursor = pixelData + textYOffset_b2_ * bytesPerRow;
                 currentY = (tagValues[0] - 10) >> 1;
             }
-            else if (CheckValueTag(&tagCursor, data_020f02db, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "/TITLE", tagValues, 0))
             {
                 if (titleActive)
                 {
@@ -824,18 +699,18 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
                     titleActive = false;
                 }
             }
-            else if (CheckValueTag(&tagCursor, data_020f02e2, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "SLT=", tagValues, 1))
             {
                 sltElement = tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_020f02e7, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "XR=", tagValues, 1))
             {
                 currentX = tagValues[0];
                 lastGlyphIndex = 0xff;
                 previousX = currentX;
                 char rightText[256] = {0};
                 const char* textStart = tagCursor;
-                const char* textEnd = strstr(textStart, data_020f02eb);
+                const char* textEnd = strstr(textStart, "</XR>");
                 if (textEnd != NULL)
                 {
                     int length = textEnd - textStart;
@@ -846,7 +721,7 @@ void UIElement::PrepareMenu(const char* markup, short border, unsigned char font
                     }
                 }
             }
-            else if (CheckValueTag(&tagCursor, data_020f02f1, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "/XR", tagValues, 0))
             {
                 currentX = previousX;
                 lastGlyphIndex = 0xff;
@@ -1046,7 +921,7 @@ void UIElement::PrepareMenu(const char* markup, short border)
         {
             const char* tagCursor = readCursor + 1;
             short tagValues[8];
-            if (CheckValueTag(&tagCursor, data_en_020f0248, tagValues, 1))
+            if (CheckValueTag(&tagCursor, "SIZE=", tagValues, 1))
             {
                 switch (tagValues[0])
                 {
@@ -1071,82 +946,82 @@ void UIElement::PrepareMenu(const char* markup, short border)
                 if (overrideLineSpacing_ba_ != 0)
                     vSpacing = overrideLineSpacing_ba_;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f024e, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "X=", tagValues, 1))
             {
                 currentX = tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0251, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "Y=", tagValues, 1))
             {
                 currentY = tagValues[0];
                 pixelWriteCursor = pixelData + bytesPerRow * currentY;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0254, tagValues, 2))
+            else if (CheckValueTag(&tagCursor, "XY=", tagValues, 2))
             {
                 currentY = tagValues[1];
                 currentX = tagValues[0];
                 pixelWriteCursor = pixelData + bytesPerRow * currentY;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0258, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "W=", tagValues, 1))
             {
                 currentX += tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f025b, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "H=", tagValues, 1))
             {
                 currentY += tagValues[0];
                 pixelWriteCursor += bytesPerRow * tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f025e, tagValues, 2))
+            else if (CheckValueTag(&tagCursor, "WH=", tagValues, 2))
             {
                 currentX += tagValues[0];
                 currentY += tagValues[1];
                 pixelWriteCursor += bytesPerRow * tagValues[1];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0262, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "LINE=", tagValues, 1))
             {
                 DrawDividingLine(tagValues[0]);
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0268, tagValues, 4))
+            else if (CheckValueTag(&tagCursor, "LINEX=", tagValues, 4))
             {
                 FillRectangle((unsigned char)tagValues[0], tagValues[1], tagValues[3], tagValues[2], tagValues[3] + 1);
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f026f, tagValues, 4))
+            else if (CheckValueTag(&tagCursor, "LINEY=", tagValues, 4))
             {
                 FillRectangle((unsigned char)tagValues[0], tagValues[1], tagValues[2], tagValues[1] + 1, tagValues[3]);
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0276, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "WHITE", tagValues, 0))
             {
                 colorHigh = 0xf0;
                 colorLow = 0x0f;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f027c, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "YELLOW", tagValues, 0))
             {
                 colorHigh = 0xd0;
                 colorLow = 0xd;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0283, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "PINK", tagValues, 0))
             {
                 colorHigh = 0xb0;
                 colorLow = 0xb;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0288, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "RED", tagValues, 0))
             {
                 colorHigh = 0x90;
                 colorLow = 0x9;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f028c, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "PLTT=", tagValues, 1))
             {
                 tagValues[0] &= 0xf;
                 colorHigh = (unsigned char)(tagValues[0] << 4);
                 colorLow = (unsigned char)tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0292, tagValues, 5))
+            else if (CheckValueTag(&tagCursor, "SDRC=", tagValues, 5))
             {
                 FillRectangle((unsigned char)tagValues[0], tagValues[1], tagValues[2], tagValues[1] + tagValues[3], tagValues[2] + tagValues[4]);
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f0298, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "ENC=", tagValues, 1))
             {
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f029d, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "N=", tagValues, 1))
             {
                 currentElement = tagValues[0];
                 if (currentElement >= 0 && currentElement < 18)
@@ -1169,7 +1044,7 @@ void UIElement::PrepareMenu(const char* markup, short border)
                     colorLow = 0x5;
                 }
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02a0, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "/N", tagValues, 0))
             {
                 if (currentElement >= 0)
                 {
@@ -1213,10 +1088,10 @@ void UIElement::PrepareMenu(const char* markup, short border)
                 }
                 currentElement = -1;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02a3, tagValues, 2))
+            else if (CheckValueTag(&tagCursor, "SOLID=", tagValues, 2))
             {
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02aa, tagValues, 5))
+            else if (CheckValueTag(&tagCursor, "FRAME=", tagValues, 5))
             {
                 frameElement = tagValues[0];
                 frameMarginL = tagValues[1];
@@ -1224,35 +1099,35 @@ void UIElement::PrepareMenu(const char* markup, short border)
                 frameMarginR = tagValues[3];
                 frameMarginB = tagValues[4];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02b1, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "CURSOR=", tagValues, 1))
             {
                 cursorIndex = tagValues[0];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02b9, tagValues, 3))
+            else if (CheckValueTag(&tagCursor, "UA=", tagValues, 3))
             {
                 upAIndex = (char)tagValues[0];
                 upAFaint = (char)tagValues[1];
                 upAShift = (unsigned char)tagValues[2];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02bd, tagValues, 3))
+            else if (CheckValueTag(&tagCursor, "UB=", tagValues, 3))
             {
                 upBIndex = (char)tagValues[0];
                 upBFaint = (char)tagValues[1];
                 upBShift = (unsigned char)tagValues[2];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02c1, tagValues, 3))
+            else if (CheckValueTag(&tagCursor, "DA=", tagValues, 3))
             {
                 downAIndex = (char)tagValues[0];
                 downAFaint = (char)tagValues[1];
                 downAShift = (unsigned char)tagValues[2];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02c5, tagValues, 3))
+            else if (CheckValueTag(&tagCursor, "DB=", tagValues, 3))
             {
                 downBIndex = (char)tagValues[0];
                 downBFaint = (char)tagValues[1];
                 downBShift = (unsigned char)tagValues[2];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02c9, tagValues, 5))
+            else if (CheckValueTag(&tagCursor, "WIRE=", tagValues, 5))
             {
                 hasWireBorder = true;
                 wiredObjectWidth = tagValues[0];
@@ -1263,19 +1138,19 @@ void UIElement::PrepareMenu(const char* markup, short border)
                 if (wiredObjectWidth == 0)
                     hasWireBorder = false;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02cf, tagValues, 2))
+            else if (CheckValueTag(&tagCursor, "TEN=", tagValues, 2))
             {
                 dotCount = tagValues[0];
                 dotSize = tagValues[1];
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02d4, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "TITLE=", tagValues, 1))
             {
                 titleActive = true;
                 DrawDividingLine(tagValues[0]);
                 currentY = (tagValues[0] - 10) >> 1;
                 pixelWriteCursor = pixelData + textYOffset_b2_ * bytesPerRow;
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02db, tagValues, 0))
+            else if (CheckValueTag(&tagCursor, "/TITLE", tagValues, 0))
             {
                 if (titleActive)
                 {
@@ -1285,7 +1160,7 @@ void UIElement::PrepareMenu(const char* markup, short border)
                     titleActive = false;
                 }
             }
-            else if (CheckValueTag(&tagCursor, data_en_020f02e2, tagValues, 1))
+            else if (CheckValueTag(&tagCursor, "SLT=", tagValues, 1))
             {
                 sltElement = tagValues[0];
             }
@@ -1424,13 +1299,13 @@ void UIElement::PrepareMenu(const char* markup, short border)
         short arrowY = frameMarginT + elementYValues_[upAIndex] - (upAShift + 5);
         if (upAFaint)
         {
-            const void* bitmap = GetJPNCharacterBitmap(12, data_020f030f);
+            const void* bitmap = GetJPNCharacterBitmap(12, "Ñ®");
             if (bitmap != NULL)
                 BlitBitmap1Bit(bitmap, arrowX, arrowY, 12, 12, 0xd0, 0x0d);
         }
         else
         {
-            const void* bitmap = GetJPNCharacterBitmap(12, data_020f030f);
+            const void* bitmap = GetJPNCharacterBitmap(12, "Ñ®");
             if (bitmap != NULL)
                 BlitBitmap1Bit(bitmap, arrowX, arrowY, 12, 12, 0xf0, 0x0f);
         }
@@ -1441,13 +1316,13 @@ void UIElement::PrepareMenu(const char* markup, short border)
         short arrowY = frameMarginT + elementYValues_[upBIndex] + (fontHeight + upBShift);
         if (upBFaint)
         {
-            const void* bitmap = GetJPNCharacterBitmap(12, data_020f030f);
+            const void* bitmap = GetJPNCharacterBitmap(12, "Ñ®");
             if (bitmap != NULL)
                 BlitBitmap1Bit(bitmap, arrowX, arrowY, 12, 12, 0xd0, 0x0d);
         }
         else
         {
-            const void* bitmap = GetJPNCharacterBitmap(12, data_020f030f);
+            const void* bitmap = GetJPNCharacterBitmap(12, "Ñ®");
             if (bitmap != NULL)
                 BlitBitmap1Bit(bitmap, arrowX, arrowY, 12, 12, 0xf0, 0x0f);
         }
@@ -1458,13 +1333,13 @@ void UIElement::PrepareMenu(const char* markup, short border)
         short arrowY = frameMarginT + elementYValues_[downAIndex] - (downAShift + 5);
         if (downAFaint)
         {
-            const void* bitmap = GetJPNCharacterBitmap(12, data_020f0312);
+            const void* bitmap = GetJPNCharacterBitmap(12, "Ñ¶");
             if (bitmap != NULL)
                 BlitBitmap1Bit(bitmap, arrowX, arrowY, 12, 12, 0xd0, 0x0d);
         }
         else
         {
-            const void* bitmap = GetJPNCharacterBitmap(12, data_020f0312);
+            const void* bitmap = GetJPNCharacterBitmap(12, "Ñ¶");
             if (bitmap != NULL)
                 BlitBitmap1Bit(bitmap, arrowX, arrowY, 12, 12, 0xf0, 0x0f);
         }
@@ -1475,13 +1350,13 @@ void UIElement::PrepareMenu(const char* markup, short border)
         short arrowY = frameMarginT + elementYValues_[downBIndex] + (fontHeight + downBShift);
         if (downBFaint)
         {
-            const void* bitmap = GetJPNCharacterBitmap(12, data_020f0312);
+            const void* bitmap = GetJPNCharacterBitmap(12, "Ñ¶");
             if (bitmap != NULL)
                 BlitBitmap1Bit(bitmap, arrowX, arrowY, 12, 12, 0xd0, 0x0d);
         }
         else
         {
-            const void* bitmap = GetJPNCharacterBitmap(12, data_020f0312);
+            const void* bitmap = GetJPNCharacterBitmap(12, "Ñ¶");
             if (bitmap != NULL)
                 BlitBitmap1Bit(bitmap, arrowX, arrowY, 12, 12, 0xf0, 0x0f);
         }
@@ -1770,7 +1645,7 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
 #ifdef usa
             const char* tagEnd = GetTextTagEnd(const_cast<char*>(text));
 #endif
-            if (CheckValueTag(&localTextPtr, data_en_020f0248, tagValues, 1))
+            if (CheckValueTag(&localTextPtr, "SIZE=", tagValues, 1))
             {
             #ifdef jpn
                 switch (tagValues[0])
@@ -1786,21 +1661,21 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
                     hSpacing = unknown_b8_;
             #endif
             }
-            else if (CheckValueTag(&localTextPtr, data_en_020f024e, tagValues, 1))
+            else if (CheckValueTag(&localTextPtr, "X=", tagValues, 1))
             {
                 if (maxX < textX)
                     maxX = textX;
                 textX = tagValues[0];
                 lastGlyph = 0xff;
             }
-            else if (CheckValueTag(&localTextPtr, data_en_020f0251, tagValues, 1))
+            else if (CheckValueTag(&localTextPtr, "Y=", tagValues, 1))
             {
                 if (maxY < textY)
                     maxY = textY;
                 textY = tagValues[0];
                 lastGlyph = 0xff;
             }
-            else if (CheckValueTag(&localTextPtr, data_en_020f0254, tagValues, 2))
+            else if (CheckValueTag(&localTextPtr, "XY=", tagValues, 2))
             {
                 if (maxX < textX)
                     maxX = textX;
@@ -1810,32 +1685,32 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
                 textY = tagValues[1];
                 lastGlyph = 0xff;
             }
-            else if (CheckValueTag(&localTextPtr, data_en_020f0258, tagValues, 1))
+            else if (CheckValueTag(&localTextPtr, "W=", tagValues, 1))
             {
                 textX += tagValues[0];
                 lastGlyph = 0xff;
             }
-            else if (CheckValueTag(&localTextPtr, data_en_020f025b, tagValues, 1))
+            else if (CheckValueTag(&localTextPtr, "H=", tagValues, 1))
             {
                 textY += tagValues[0];
                 lastGlyph = 0xff;
             }
-            else if (CheckValueTag(&localTextPtr, data_en_020f025e, tagValues, 2))
+            else if (CheckValueTag(&localTextPtr, "WH=", tagValues, 2))
             {
                 textX += tagValues[0];
                 textY += tagValues[1];
                 lastGlyph = 0xff;
             }
-            else if (CheckValueTag(&localTextPtr, data_en_020f0298, tagValues, 1))
+            else if (CheckValueTag(&localTextPtr, "ENC=", tagValues, 1))
             {
                 encValue = tagValues[0];
             }
-            else if (CheckValueTag(&localTextPtr, data_en_020f02d4, tagValues, 1))
+            else if (CheckValueTag(&localTextPtr, "TITLE=", tagValues, 1))
             {
                 hasTitle = true;
                 titleY = tagValues[0];
             }
-            else if (CheckValueTag(&localTextPtr, data_en_020f02db, tagValues, 0))
+            else if (CheckValueTag(&localTextPtr, "/TITLE", tagValues, 0))
             {
                 if (hasTitle)
                 {
@@ -1848,7 +1723,7 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
                 }
             }
         #if defined(usa)
-            else if (CheckValueTag(&localTextPtr, data_020f02e7, tagValues, 1))
+            else if (CheckValueTag(&localTextPtr, "XR=", tagValues, 1))
             {
                 if (maxX < textX)
                     maxX = textX;
@@ -1857,7 +1732,7 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
                 savedTextX = textX;
                 char rightBuffer[256] = {0};
                 const char* sourceStart = localTextPtr;
-                const char* sourceEnd = strstr(sourceStart, data_020f02eb);
+                const char* sourceEnd = strstr(sourceStart, "</XR>");
                 if (sourceEnd != NULL)
                 {
                     int length = sourceEnd - sourceStart;
@@ -1868,7 +1743,7 @@ short UIElement::PrepareText(const char *argtext, int unused, bool vCentered,
                     }
                 }
             }
-            else if (CheckValueTag(&localTextPtr, data_020f02f1, tagValues, 0))
+            else if (CheckValueTag(&localTextPtr, "/XR", tagValues, 0))
             {
                 if (maxX < textX)
                     maxX = textX;
@@ -2038,7 +1913,7 @@ void UIElement::AssignIndices()
     status_9c_++;
 }
 
-bool TestPointInBox(short x, short y, short left, short top, short right, short bottom)
+static bool TestPointInBox(short x, short y, short left, short top, short right, short bottom)
 {
     bool inside = false;
     if (left <= x && x < right && top <= y && y < bottom)
@@ -2346,41 +2221,41 @@ void UIElement::RenderText(short x, short y, const char *argText, unsigned char 
             text += 1;
             short tagValues[8];
 
-            if (CheckValueTag(&text, data_020f0248, tagValues, 1))
+            if (CheckValueTag(&text, "SIZE=", tagValues, 1))
                 continue;
-            if (CheckValueTag(&text, data_020f0258, tagValues, 1))
+            if (CheckValueTag(&text, "W=", tagValues, 1))
             {
                 x += tagValues[0];
                 continue;
             }
-            if (CheckValueTag(&text, data_020f025b, tagValues, 1))
+            if (CheckValueTag(&text, "H=", tagValues, 1))
             {
                 y += tagValues[0];
                 continue;
             }
-            if (CheckValueTag(&text, data_020f025e, tagValues, 2))
+            if (CheckValueTag(&text, "WH=", tagValues, 2))
             {
                 x += tagValues[0];
                 y += tagValues[1];
                 continue;
             }
-            if (CheckValueTag(&text, data_020f024e, tagValues, 1))
+            if (CheckValueTag(&text, "X=", tagValues, 1))
             {
                 x = tagValues[0];
                 continue;
             }
-            if (CheckValueTag(&text, data_020f0251, tagValues, 1))
+            if (CheckValueTag(&text, "Y=", tagValues, 1))
             {
                 y = tagValues[0];
                 continue;
             }
-            if (CheckValueTag(&text, data_020f0254, tagValues, 2))
+            if (CheckValueTag(&text, "XY=", tagValues, 2))
             {
                 x = tagValues[0];
                 y = tagValues[1];
                 continue;
             }
-            if (CheckValueTag(&text, data_020f028c, tagValues, 1))
+            if (CheckValueTag(&text, "PLTT=", tagValues, 1))
             {
                 tagValues[0] &= 0xf;
                 colorIndex = tagValues[0];
@@ -2492,46 +2367,46 @@ void UIElement::RenderText(short x, short y, const char *argText, unsigned char 
             text += 1;
             short tagValues[8];
 
-            if (CheckValueTag(&text, data_en_020f0258, tagValues, 1))
+            if (CheckValueTag(&text, "W=", tagValues, 1))
             {
                 x += tagValues[0];
                 continue;
             }
-            if (CheckValueTag(&text, data_en_020f025b, tagValues, 1))
+            if (CheckValueTag(&text, "H=", tagValues, 1))
             {
                 y += tagValues[0];
                 continue;
             }
-            if (CheckValueTag(&text, data_en_020f025e, tagValues, 2))
+            if (CheckValueTag(&text, "WH=", tagValues, 2))
             {
                 x += tagValues[0];
                 y += tagValues[1];
                 continue;
             }
-            if (CheckValueTag(&text, data_en_020f024e, tagValues, 1))
+            if (CheckValueTag(&text, "X=", tagValues, 1))
             {
                 x = tagValues[0];
                 continue;
             }
-            if (CheckValueTag(&text, data_en_020f0251, tagValues, 1))
+            if (CheckValueTag(&text, "Y=", tagValues, 1))
             {
                 y = tagValues[0];
                 continue;
             }
-            if (CheckValueTag(&text, data_en_020f0254, tagValues, 2))
+            if (CheckValueTag(&text, "XY=", tagValues, 2))
             {
                 x = tagValues[0];
                 y = tagValues[1];
                 continue;
             }
-            if (CheckValueTag(&text, data_en_020f028c, tagValues, 1))
+            if (CheckValueTag(&text, "PLTT=", tagValues, 1))
             {
                 tagValues[0] &= 0xf;
                 colorMaskHigh = tagValues[0] << 4;
                 colorMaskLow = tagValues[0];
                 continue;
             }
-            if (CheckValueTag(&text, data_en_020f0248, tagValues, 1))
+            if (CheckValueTag(&text, "SIZE=", tagValues, 1))
             {
                 currentSize = (unsigned char)tagValues[0];
                 if (currentSize != 8 && currentSize != 10 && currentSize != 12)
@@ -2692,23 +2567,23 @@ void UIElement::RenderNumber(short x, short y, int number, unsigned char size,
     if (fixedNumDigits)
     {
         char formatBuffer[8] = {0};
-        sprintf(formatBuffer, data_en_020f02f5, numDigits);
+        sprintf(formatBuffer, "%%0%dd", numDigits);
         sprintf(textBuffer, formatBuffer, number);
     }
     else if (alwaysShowSign && number > 0)
     {
 #if defined(usa)
-        sprintf(textBuffer, data_020f02fc, number);
+        sprintf(textBuffer, "+%d", number);
 #elif defined(jpn)
-        sprintf(textBuffer, data_020f031c, rightAlignAdjustment, number);
+        sprintf(textBuffer, "Å{<W=%d>%d", rightAlignAdjustment, number);
 #endif
     }
     else
     {
 #if defined(usa)
-        sprintf(textBuffer, data_020f0300, number);
+        sprintf(textBuffer, "%d", number);
 #elif defined(jpn)
-        sprintf(textBuffer, data_020f0327, rightAlignAdjustment, number);
+        sprintf(textBuffer, "<W=%d>%d", rightAlignAdjustment, number);
 #endif
     }
 
@@ -2809,13 +2684,13 @@ void UIElement::DrawPageArrows()
     }
     x += 4;
     x -= offset;
-    const void* graphic = GetJPNCharacterBitmap(8, data_en_020f0303);
+    const void* graphic = GetJPNCharacterBitmap(8, "Å©");
     if (graphic != NULL)
         BlitBitmap1Bit(graphic, x, y, 8, 8, 0xf0, 0xf);
     short width = numTilesX_a8_ * 8;
     x = width - 10;
     x += offset;
-    graphic = GetJPNCharacterBitmap(8, data_en_020f0306);
+    graphic = GetJPNCharacterBitmap(8, "Å®");
     if (graphic != NULL)
         BlitBitmap1Bit(graphic, (short)(x - 1), y, 8, 8, 0xf0, 0xf);
 }
@@ -3081,7 +2956,7 @@ void UIElement::RefreshPageNumber(bool stage)
     FillRectangle2(backgroundColorIndex, renderX, renderY, renderX + numChars * 8 + 1, rectBottom);
     RenderNumber(renderX, renderY, numPages_da_, 8, 15, &tempOutWidth, &tempOutHeight,
         false, copyOfNumChars, false, false);
-    RenderText(centerX - 4, renderY, data_020f0336, 8, 15, &tempOutWidth, &tempOutHeight);
+    RenderText(centerX - 4, renderY, "Å^", 8, 15, &tempOutWidth, &tempOutHeight);
 #endif
 
     if (stage)

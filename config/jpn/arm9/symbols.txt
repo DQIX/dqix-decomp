@@ -1964,7 +1964,7 @@ _ZN9UIElement14BlitBitmap1BitEPKvsssshh kind:function(arm,size=0x190) addr:0x020
 _ZN9UIElement14BlitBitmap4BitEPKvsssshh kind:function(arm,size=0x218) addr:0x0204f488
 _ZN9UIElement11PrepareTextEPKcibb kind:function(arm,size=0x554) addr:0x0204f6a0
 _ZN9UIElement13AssignIndicesEv kind:function(arm,size=0x90) addr:0x0204fbf4
-_Z14TestPointInBoxssssss kind:function(arm,size=0x34) addr:0x0204fc84
+_Z14TestPointInBoxssssss kind:function(arm,size=0x34) addr:0x0204fc84 local
 _ZN9UIElement12RoundCornersEv kind:function(arm,size=0x258) addr:0x0204fcb8
 _ZN9UIElement26DrawRoundedRectangleBorderEssssPKc kind:function(arm,size=0x438) addr:0x0204ff10
 _ZN9UIElement18ClearElementBoundsEv kind:function(arm,size=0x4c) addr:0x02050348
@@ -6810,45 +6810,7 @@ setPriorityLookup$832 kind:data(any) addr:0x020f0200 local
 loadBGCharLookup$844 kind:data(any) addr:0x020f0220 local
 loadBGScreenLookup$850 kind:data(any) addr:0x020f0240 local
 @stringBase0 kind:data(byte[0xf]) addr:0x020f0260 local
-data_020f0270 kind:data(any) addr:0x020f0270
-data_020f0276 kind:data(any) addr:0x020f0276
-data_020f0279 kind:data(any) addr:0x020f0279
-data_020f027c kind:data(any) addr:0x020f027c
-data_020f0280 kind:data(any) addr:0x020f0280
-data_020f0283 kind:data(any) addr:0x020f0283
-data_020f0286 kind:data(any) addr:0x020f0286
-data_020f028a kind:data(any) addr:0x020f028a
-data_020f0290 kind:data(any) addr:0x020f0290
-data_020f0297 kind:data(any) addr:0x020f0297
-data_020f029e kind:data(any) addr:0x020f029e
-data_020f02a4 kind:data(any) addr:0x020f02a4
-data_020f02ab kind:data(any) addr:0x020f02ab
-data_020f02b0 kind:data(any) addr:0x020f02b0
-data_020f02b4 kind:data(any) addr:0x020f02b4
-data_020f02ba kind:data(any) addr:0x020f02ba
-data_020f02c0 kind:data(any) addr:0x020f02c0
-data_020f02c5 kind:data(any) addr:0x020f02c5
-data_020f02c8 kind:data(any) addr:0x020f02c8
-data_020f02cb kind:data(any) addr:0x020f02cb
-data_020f02d2 kind:data(any) addr:0x020f02d2
-data_020f02d9 kind:data(any) addr:0x020f02d9
-data_020f02e1 kind:data(any) addr:0x020f02e1
-data_020f02e5 kind:data(any) addr:0x020f02e5
-data_020f02e9 kind:data(any) addr:0x020f02e9
-data_020f02ed kind:data(any) addr:0x020f02ed
-data_020f02f1 kind:data(any) addr:0x020f02f1
-data_020f02f7 kind:data(any) addr:0x020f02f7
-data_020f02fc kind:data(any) addr:0x020f02fc
-data_020f0303 kind:data(any) addr:0x020f0303
-data_020f030a kind:data(any) addr:0x020f030a
-data_020f030f kind:data(any) addr:0x020f030f
-data_020f0312 kind:data(any) addr:0x020f0312
-data_020f0315 kind:data(any) addr:0x020f0315
-data_020f031c kind:data(any) addr:0x020f031c
-data_020f0327 kind:data(any) addr:0x020f0327
-data_020f0330 kind:data(any) addr:0x020f0330
-data_020f0333 kind:data(any) addr:0x020f0333
-data_020f0336 kind:data(any) addr:0x020f0336
+@stringBase0 kind:data(byte[0xc9]) addr:0x020f0270 local
 s_dayTransitionLength kind:data(any) addr:0x020f033c local
 s_eveningLength kind:data(any) addr:0x020f0340 local
 s_dayLength kind:data(any) addr:0x020f0344 local
