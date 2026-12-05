@@ -68,7 +68,7 @@ extern const char data_020e7a9c[]; // { 1, 1, 1, 1, 1, 1, 1, 1, 15 }
 extern const short data_020e7aa6[]; // { 1, 2, 2, 3, 2 }
 extern const short data_020e7ab0[]; // { 2, 1, 3, 2, 2 }
 extern const unsigned char data_020e7ade[3][8];
-extern const unsigned short data_020e7af8[];
+extern const unsigned short data_020e846c[];
 
 extern const unsigned char data_020e83e4[];
 extern const unsigned char data_020e83e9[];
@@ -85,7 +85,7 @@ struct DataSection_020efd90
     char* jpStringNumberBase;
     char* jpStringLatinUpperCaseBase;
     char* jpStringLatinLowerCaseBase;
-    char unk_64[4];
+    char* persistentGlyphSjisString;
     char* asciiSpecialCharacters;
     char* jpStringSpecialCharReplacements;
 } extern data_020efd90;
@@ -156,17 +156,6 @@ extern char data_020f00db[]; // "<MOJI="
 extern char data_020f00e2[]; // "<COLOR="
 extern char data_020f00ea[]; // "<SKIP="
 
-extern char data_EN_020efffc[]; // "<XR=%d>%s</XR>"
-extern char data_EN_020f0023[]; // "/data/pack_lv5/font_lv5.gp2"
-extern char data_EN_020f003f[]; // "f8.mes"
-extern char data_EN_020f0046[]; // "%d"
-extern char data_EN_020f0049[]; // "data/pack_lv5/fi_%s.bin"
-extern char data_EN_020f0061[]; // "data/pack_lv5/fd_%s.bin"
-extern char data_EN_020f0079[]; // "s7"
-extern char data_EN_020f007c[]; // "me"
-extern char data_EN_020f007f[]; // "data/ani/obj_tm.gp2"
-extern char data_EN_020f0093[]; // "obj_tm_<LG>.pac"
-
 extern char data_021086a4[];
 
 void FixJPNFontPointers(void* fileData);
@@ -195,7 +184,7 @@ extern "C"
     void func_020956bc(void*);
     JPNFont* func_02095b40(void*, int);
 
-    void func_020bc078(void*);
+    void func_020bdb44(void*);
 
     // alternative strlen
     int func_020d4a54(const char*);
@@ -1019,8 +1008,6 @@ void SetViewport(int* viewport, int left, int top, int right, int bottom)
 
 void TextManager::Initialize()
 {
-    maybePartySize_30_ = 0xff;
-    maybeNumAlive_31_ = 0xff;
     objUI_38_ = NULL;
     unknown_3c_ = 9;
     unknown_8c_ = NULL;
@@ -1092,29 +1079,27 @@ void TextManager::Initialize()
     unknown_1868_ = 0;
     npcID_1838_ = -1;
     npcPriorRotation_183c_ = 0;
+    unknown_jp_17f2_ = 0;
     centerX_990_ = 128;
     memset(substructOrArray_95c_, 0, sizeof(substructOrArray_95c_));
     memset(substructOrArray_97c_, 0, sizeof(substructOrArray_97c_));
     speakerDifference_19c2_ = 1;
     memset(indexBuffer_1882_, 0xff01, sizeof(indexBuffer_1882_));
-    memset(buffer_1902_, 0, sizeof(buffer_1902_));
     unknown_1942_ = 0;
-    speakerNameWidth_1944_ = 0;
     unknown_19be_ = 0;
     questIndex_1948_ = -1;
     voiceVolumeLookup_194a_[0] = voiceVolumeLookup_194a_[1] = voiceVolumeLookup_194a_[2]
         = voiceVolumeLookup_194a_[3] = 127;
-    unknown_195a_ = 8;
+    unknown_195a_ = 12;
     effects_195b_ = 0;
     unknown_19bf_ = 0;
     unknown_19cf_ = 0;
     unknown_19cb_ = 0;
     unknown_19cc_ = 0;
     unknown_19ce_ = 0;
-    func_020bc078(data_02107740.unknownSoundData);
+    func_020bdb44(data_02107740.unknownSoundData);
     unknown_19d0_ = 0;
     unknown_19da_ = -1;
-    fontIndex_19dc_ = 1;
     showWindow_19b1_ = false;
 }
 
@@ -1239,11 +1224,24 @@ void TextManager::InitializeRenderGlyphs()
 {
     if (textureArena_1e28_ != NULL)
         data_0210773c = textureArena_1e28_->GetPaletteVRAMOffset();
-    StageMemoryToVRAM(VRAMSubregion_TexturePalette, data_020e7af8, data_0210773c, 0x20, true, true);
+    StageMemoryToVRAM(VRAMSubregion_TexturePalette, data_020e846c, data_0210773c, 0x20, true, true);
     for (int i = 0; i < 0x80; i++)
     {
         glyphs_[i].Reset2();
         glyphRefcounts_17b8_[i] = 0;
+    }
+    if (textureArena_1e28_ != NULL)
+    {
+        effects_195b_ = 0;
+        // this doesn't match atm, but will match if we declare persistentGlyphSjisString
+        // as a static const char* at **function scope** then make glyphSjis copy it
+        const char* glyphSjis = data_020efd90.persistentGlyphSjisString;
+        for (int i = 0; i < 14; i++, glyphSjis += 2)
+        {
+            int jpnGlyphIndex = GetJPNFontGlyphIndex(12, glyphSjis);    
+            LoadNewGlyph(glyphSjis, jpnGlyphIndex, 12);
+            glyphRefcounts_17b8_[i] = 1;
+        }
     }
     RefreshGraphics(false);
 }
@@ -1261,7 +1259,7 @@ void TextManager::LoadCursorGraphics()
             GrottoStruct* grotto = GameState::GetInstance()->GetGrottoStruct();
             if (grotto == NULL || grotto->unknown_0 == 0 || grotto->unknown_2 != 0)
             {
-                cursorObjectsLoadHandle_2d0_ = loader->QueueLoadFileInGP2(data_EN_020f007f, data_EN_020f0093, NULL);
+                cursorObjectsLoadHandle_2d0_ = loader->QueueLoadFile(data_020f0093, NULL);
                 cursorObjectLoadStatus_2e7_++;
             }
         }
@@ -1917,7 +1915,12 @@ void TextManager::GetLineCenteringOffsets(int *outXs, int *outYs) const
 #define LOBYTE(ch) (char)((ch))
 #define HIBYTE(ch) (char)((int)(ch) >> 8)
 
-void WriteControlWord(char**, int control);
+// still gets emitted but after ConvertFormatTags... so it's in the right place
+static inline void WriteControlWord(char** ppText, int control)
+{
+    *((*ppText)++) = control;
+    *((*ppText)++) = control >> 8;
+}
 
 void TextManager::ConvertFormatTagsAndSpecialCharacters(const char *in, char *out)
 {
@@ -2079,13 +2082,6 @@ void TextManager::ConvertFormatTagsAndSpecialCharacters(const char *in, char *ou
         in = afterTagEnd;
     }
     WriteControlWord(&out, ControlWord_End);
-}
-
-void WriteControlWord(char** ppText, int control)
-{
-    unsigned short u16ctrl = control;
-    *((*ppText)++) = u16ctrl;
-    *((*ppText)++) = u16ctrl >> 8;
 }
 
 const char* TextManager::HandleImmediateBoxTags(const char* in)
@@ -2427,8 +2423,6 @@ void TextManager::AddMessage(const char* msg, int graphicsMode)
         unknown_44_ = 0;
         ClearGlyphTextureVRAM(textureArena_1e28_);
     }
-    maybePartySize_30_ = -1;
-    maybeNumAlive_31_ = -1;
 }
 
 extern const int data_020e7a94[];

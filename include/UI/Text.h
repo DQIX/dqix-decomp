@@ -14,6 +14,7 @@
 #include "OBJTextUI.h"
 #include <asmhacks.h>
 
+
 // sizeof == 0x1c.
 struct RenderGlyph
 {
@@ -587,15 +588,15 @@ public:
     DialogueOptionManager dialogueOptions_90_; // jpn: 0x50
     int unknown_2c8_; // jpn: 0x218
     unsigned char substruct_2cc_[4]; // jpn: 0x21c
-    char unk_jp_220[4];
+    int cursorObjectsLoadHandle_2d0_; // jpn: 0x220
     SafeAllocator* cursorObjectsAllocator_2d4_;
     OBJSpriteSet* cursorObjects_2d8_; // jpn: 0x228
     OBJSpriteSet::Metatile* cursorMetatiles_2dc_; // jpn: 0x22c, haven't placed this one yet
     OBJSpriteSet::List* cursorSpriteList_2e0_; // jpn: 0x230
     short unknown_2e4_; // jpn: 0x234
     unsigned char unknown_2e6_; // jpn: 0x236
-    char unk_jp_237[1];
-    int unknown_2e8_;
+    unsigned char cursorObjectLoadStatus_2e7_; // jpn: 0x237
+    int unknown_2e8_; // jpn: 0x238
     char actorBuffer_3ac_[0x40]; // jpn: 0x23c
     char selBuffer_3ec_[0x40]; // jpn: 0x27c
     char targetBuffer_42c_[0x40]; // jpn: 0x2bc
@@ -616,7 +617,8 @@ public:
     int unknown_950_; // jpn: 0x820
     int chosenAnswer_954_; // jpn: 0x824
     int unknown_958_; // jpn: 0x828
-    char unk_jp_828[0x5c - 0x2c];
+    char substructOrArray_95c_[0x20]; // jpn: 0x82c
+    char substructOrArray_97c_[0x10]; // jpn: 0x84c
     int questionType_98c_; // jpn: 0x85c
     int centerX_990_; // jpn: 0x860
     int unknown_994_; // jpn: 0x864
@@ -733,11 +735,7 @@ public:
     int unknown_80_;
     int mainMessageStartOffset_84_;
     unsigned int glyphIndexListMainMessageStart_88_;
-    int cursorObjectsLoadHandle_2d0_;
-    unsigned char cursorObjectLoadStatus_2e7_;
     char unk_913[1];
-    char substructOrArray_95c_[0x20];
-    char substructOrArray_97c_[0x10];
     char unk_1881[1];
     char buffer_1902_[0x40];
     short speakerNameWidth_1944_;
