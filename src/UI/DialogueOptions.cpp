@@ -75,7 +75,7 @@ void DialogueOptionManager::Update(int numTicks)
         return;
     TextManager* mgr = TextManager::GetInstance();
     mgr->SetActiveTextBox(&textBox_);
-    mgr->textBoxGraphics_19e0_.Update(numTicks);
+    mgr->boxGraphics_.Update(numTicks);
     mgr->RevertActiveTextBox();
     if (IsActive())
         gridMenu_.Update(numTicks);
@@ -97,7 +97,7 @@ void DialogueOptionManager::Draw(bool use2D)
     {
         textBox_.color = defaultColor;
         mgr->SetActiveTextBox(&textBox_);
-        mgr->textBoxGraphics_19e0_.Draw(true, 1);
+        mgr->boxGraphics_.Draw(true, 1);
         mgr->RevertActiveTextBox();
     }
 
@@ -135,9 +135,9 @@ void DialogueOptionManager::Draw(bool use2D)
         int currentY = gridMenu_.GetCurrentY();
         drawX = currentX * hSpacing_ + (drawX - 16);
         drawY = currentY * vSpacing_ + (baseY - 2);
-        OBJSpriteSet* cursorSet = mgr->cursorObjects_2d8_;
-        OBJSpriteSet::List* spriteList = mgr->cursorSpriteList_2e0_;
-        unsigned short cursorSpriteID = mgr->unknown_2e4_;
+        OBJSpriteSet* cursorSet = mgr->cursorObjects_;
+        OBJSpriteSet::List* spriteList = mgr->cursorSpriteList_;
+        unsigned short cursorSpriteID = mgr->cursorSpriteID_;
         if (cursorSet == NULL || spriteList == NULL)
             return;
 
@@ -231,8 +231,8 @@ void DialogueOptionManager::Show()
 {
     TextManager* mgr = TextManager::GetInstance();
     mgr->SetActiveTextBox(&textBox_);
-    if (!mgr->textBoxGraphics_19e0_.IsBoxActive())
-        mgr->textBoxGraphics_19e0_.BeginDisplay();
+    if (!mgr->boxGraphics_.IsBoxActive())
+        mgr->boxGraphics_.BeginDisplay();
     mgr->RevertActiveTextBox();
 }
 
@@ -240,10 +240,10 @@ void DialogueOptionManager::ShowInstant()
 {
     TextManager* mgr = TextManager::GetInstance();
     mgr->SetActiveTextBox(&textBox_);
-    if (!mgr->textBoxGraphics_19e0_.IsBoxActive())
+    if (!mgr->boxGraphics_.IsBoxActive())
     {
-        mgr->textBoxGraphics_19e0_.activeBox_->status = 2;
-        mgr->textBoxGraphics_19e0_.activeBox_->scaleY = 1 << 12;
+        mgr->boxGraphics_.activeBox_->status = 2;
+        mgr->boxGraphics_.activeBox_->scaleY = 1 << 12;
     }
     mgr->RevertActiveTextBox();
 }
@@ -252,7 +252,7 @@ bool DialogueOptionManager::IsActive()
 {
     TextManager* mgr = TextManager::GetInstance();
     mgr->SetActiveTextBox(&textBox_);
-    bool isActive = mgr->textBoxGraphics_19e0_.IsBoxActive();
+    bool isActive = mgr->boxGraphics_.IsBoxActive();
     mgr->RevertActiveTextBox();
     return isActive;
 }
@@ -261,7 +261,7 @@ bool DialogueOptionManager::Unused_IsHidden()
 {
     TextManager* mgr = TextManager::GetInstance();
     mgr->SetActiveTextBox(&textBox_);
-    bool hidden = mgr->textBoxGraphics_19e0_.IsBoxHidden();
+    bool hidden = mgr->boxGraphics_.IsBoxHidden();
     mgr->RevertActiveTextBox();
     return hidden;
 }
@@ -270,8 +270,8 @@ void DialogueOptionManager::Hide()
 {
     TextManager* mgr = TextManager::GetInstance();
     mgr->SetActiveTextBox(&textBox_);
-    if (!mgr->textBoxGraphics_19e0_.IsBoxHidden())
-        mgr->textBoxGraphics_19e0_.EndDisplay();
+    if (!mgr->boxGraphics_.IsBoxHidden())
+        mgr->boxGraphics_.EndDisplay();
     mgr->RevertActiveTextBox();
 }
 
@@ -279,7 +279,7 @@ void DialogueOptionManager::HideInstant()
 {
     TextManager* mgr = TextManager::GetInstance();
     mgr->SetActiveTextBox(&textBox_);
-    mgr->textBoxGraphics_19e0_.ResetBoxStatus();
+    mgr->boxGraphics_.ResetBoxStatus();
     mgr->RevertActiveTextBox();
 }
 

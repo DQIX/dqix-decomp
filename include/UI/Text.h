@@ -257,7 +257,7 @@ public:
                                    // the same glyph in BG mode, but only used when
                                    // the cursor is blinking
     /* usa: 0x0040, jpn: 0x000c */ int firstGlyphToDraw_;
-    /* usa: 0x0044, jpn: 0x0010 */ int unknown_44_;
+    /* usa: 0x0044, jpn: 0x0010 */ int lastFrameTextPosition_;
 
 #if defined(usa)
     /* usa: 0x0048, jpn: ------ */ char* fullMessage_;
@@ -269,24 +269,26 @@ public:
     /* usa: 0x004c, jpn: 0x0018 */ unsigned short* messageGlyphHandles_;
 
 #if defined(usa)
-    /* usa: 0x0050, jpn: 0x001c */ char* currentPageMessage_;
-    /* usa: 0x0054, jpn: 0x0020 */ char* unknown_54_;
-    /* usa: 0x0058, jpn: 0x0024 */ char* unknown_58_; // sometimes accessed as unsigned?
+    /* usa: 0x0050, jpn: 0x001c */ char* currentPageMessage_; // this is its own buffer
+    /* usa: 0x0054, jpn: 0x0020 */ char* currentPageStartInFull_; // points into fullMessage_
+    /* usa: 0x0058, jpn: 0x0024 */ char* currentPageEndInFull_; // points into fullMessage_
 #elif defined(jpn)
-    /* usa: 0x0050, jpn: 0x001c */ unsigned short* currentPageMessage_;
-    /* usa: 0x0054, jpn: 0x0020 */ unsigned short* unknown_54_;
-    /* usa: 0x0058, jpn: 0x0024 */ unsigned short* unknown_58_;
+    /* usa: 0x0050, jpn: 0x001c */ unsigned short* currentPageMessage_; // this is its own buffer
+    /* usa: 0x0054, jpn: 0x0020 */ unsigned short* currentPageStartInFull_; // points into fullMessage_
+    /* usa: 0x0058, jpn: 0x0024 */ unsigned short* currentPageEndInFull_; // points into fullMessage_
 #endif
 
-                                   // unknown pointer (copied from 02107824) of size 0x960
-    /* usa: 0x005c, jpn: 0x0028 */ void* ptr_5c;
-    /* usa: 0x0060, jpn: 0x002c */ char* pageScratchBuffer_60_;
-    /* usa: 0x0064, jpn: 0x0030 */ char* scratchBuffer_64_;
-    /* usa: 0x0068, jpn: 0x0034 */ unsigned int length_68_;
+                                   // pointer to unknown/unused buffer of size 0x960
+    /* usa: 0x005c, jpn: 0x0028 */ void* unknown_5c_;
+    /* usa: 0x0060, jpn: 0x002c */ char* scratchBufferA_;
+    /* usa: 0x0064, jpn: 0x0030 */ char* scratchBufferB_;
+    /* usa: 0x0068, jpn: 0x0034 */ unsigned int totalMessageLength_;
     /* usa: 0x006c, jpn: 0x0038 */ unsigned int glyphIndexListLength_6c_;
     /* usa: 0x0070, jpn: 0x003c */ unsigned int unknown_70_;
-    /* usa: 0x0074, jpn: 0x0040 */ unsigned int unknown_74_;
-    /* usa: 0x0078, jpn: 0x0044 */ unsigned int unknown_78_;
+                                   // the glyphs of messageGlyphHandles_[i] for 
+                                   // i = startTextPosition_ to currentTextPosition_ will be drawn
+    /* usa: 0x0074, jpn: 0x0040 */ unsigned int startTextPosition_;
+    /* usa: 0x0078, jpn: 0x0044 */ unsigned int currentTextPosition_;
 
 #ifdef usa
     /* usa: 0x007c, jpn: ------ */ int unknown_7c_;
@@ -295,67 +297,68 @@ public:
     /* usa: 0x0088, jpn: ------ */ unsigned int glyphIndexListMainMessageStart_88_;
 #endif
 #ifdef jpn
-    /* usa: ------, jpn: 0x0048 */ unsigned int* jpFuriganaSpacingTable_48_;
+    /* usa: ------, jpn: 0x0048 */ unsigned int* furiganaSpacingTable_;
 #endif
 
-    /* usa: 0x008c, jpn: 0x004c */ void* unknown_8c_; // quest-related
+    /* usa: 0x008c, jpn: 0x004c */ void* unknownQuestData_;
     /* usa: 0x0090, jpn: 0x0050 */ DialogueOptionManager dialogueOptions_;
-    /* usa: 0x02c8, jpn: 0x0218 */ int unknown_2c8_;
-    /* usa: 0x02cc, jpn: 0x021c */ unsigned char substruct_2cc_[4];
-    /* usa: 0x02d0, jpn: 0x0220 */ int cursorObjectsLoadHandle_2d0_;
+    /* usa: 0x02c8, jpn: 0x0218 */ int nextYesNoDefault_;
+    /* usa: 0x02cc, jpn: 0x021c */ unsigned char glyphVRAMAllocationStatus_[4];
+    /* usa: 0x02d0, jpn: 0x0220 */ int cursorObjectsLoadHandle_;
                                    // has 0x400 bytes allocated to it
-    /* usa: 0x02d4, jpn: 0x0224 */ SafeAllocator* cursorObjectsAllocator_2d4_;
-    /* usa: 0x02d8, jpn: 0x0228 */ OBJSpriteSet* cursorObjects_2d8_;
-    /* usa: 0x02dc, jpn: 0x022c */ OBJSpriteSet::Metatile* cursorMetatiles_2dc_; // array of size 6
-    /* usa: 0x02e0, jpn: 0x0230 */ OBJSpriteSet::List* cursorSpriteList_2e0_;
-    /* usa: 0x02e4, jpn: 0x0234 */ short unknown_2e4_;
-    /* usa: 0x02e6, jpn: 0x0236 */ unsigned char unknown_2e6_;
-    /* usa: 0x02e7, jpn: 0x0237 */ unsigned char cursorObjectLoadStatus_2e7_;
+    /* usa: 0x02d4, jpn: 0x0224 */ SafeAllocator* cursorObjectsAllocator_;
+    /* usa: 0x02d8, jpn: 0x0228 */ OBJSpriteSet* cursorObjects_;
+    /* usa: 0x02dc, jpn: 0x022c */ OBJSpriteSet::Metatile* cursorMetatiles_; // array of size 6
+    /* usa: 0x02e0, jpn: 0x0230 */ OBJSpriteSet::List* cursorSpriteList_;
+    /* usa: 0x02e4, jpn: 0x0234 */ short cursorSpriteID_;
+    /* usa: 0x02e6, jpn: 0x0236 */ bool isCursorAnimationPlaying_;
+    /* usa: 0x02e7, jpn: 0x0237 */ unsigned char cursorLoadStatus_;
     /* usa: 0x02e8, jpn: 0x0238 */ int unknown_2e8_;
 
 #ifdef usa
-    /* usa: 0x02ec, jpn: ------ */ char tmapSecStrings_2ec_[3][0x40];
+    /* usa: 0x02ec, jpn: ------ */ char tmapSecStrings_[3][0x40];
 #endif
 
-    /* usa: 0x03ac, jpn: 0x023c */ char actorBuffer_3ac_[0x40];
+    /* usa: 0x03ac, jpn: 0x023c */ char actorString_[0x40];
                                    // not entirely sure what these 3 buffers are for in international version,
                                    // but in jpn they get filled upon seeing things like [sel], [target] or [action]
                                    // and the getter functions appear consistent between versions. would need to look 
                                    // at func_ov025_021edb38 (jpn) / func_ov025_021ed634 (usa) to know for sure
-    /* usa: 0x03ec, jpn: 0x027c */ char selBuffer_3ec_[0x40];
-    /* usa: 0x042c, jpn: 0x02bc */ char targetBuffer_42c_[0x40];
-    /* usa: 0x046c, jpn: 0x02fc */ char actionBuffer_46c_[0x40];
+    /* usa: 0x03ec, jpn: 0x027c */ char selectionString_[0x40]; // selected move?
+    /* usa: 0x042c, jpn: 0x02bc */ char targetString_[0x40];
+    /* usa: 0x046c, jpn: 0x02fc */ char actionString_[0x40];
 
 #ifdef jpn
-    /* usa: ------, jpn: 0x033c */ char jpReflexBuffer_jp_33c_[0x40];
+    /* usa: ------, jpn: 0x033c */ char reflexString_[0x40]; // not sure where/if this is used in practice
 #endif
 
-    /* usa: 0x04ac, jpn: 0x037c */ char customStrings_4ac_[16][0x40];
-                                   // matched based on jpn version, where it's used for the total/average
-                                   // damage from an attack, amount of HP/MP restored at end of turn, ...
-    /* usa: 0x08ac, jpn: 0x077c */ int combatTextNumber_8ac_;
-                                   // not sure about size. Text can have markers <val_1>, <val_2> or similar
-                                   // which get replaced by game quantities e.g. amount of gold, this array
-                                   // stores the replacement values
-    /* usa: 0x08b0, jpn: 0x0780 */ int valueLookup_8b0_[16];
+    /* usa: 0x04ac, jpn: 0x037c */ char customStrings_[16][0x40];
+                                   // in jpn version: used for the total/average damage for an attack,
+                                   // amount of HP/MP restored at end of turn etc. seems unused in usa
+    /* usa: 0x08ac, jpn: 0x077c */ int combatTextNumber_;
+                                   // usa: used for <val_1>, <val_2> etc tags like amount of gold
+                                   // or party size at the inn
+    /* usa: 0x08b0, jpn: 0x0780 */ int customNumbers_[16];
     /* usa: 0x08f0, jpn: 0x07c0 */ char unknown_8f0_;
-    /* usa: 0x08f1, jpn: 0x07c1 */ unsigned char valueAlignments_8f1_[16];
+    /* usa: 0x08f1, jpn: 0x07c1 */ unsigned char numberAlignments_[16];
     /* usa: 0x0901, jpn: 0x07d1 */ char unknown_901_;
-    /* usa: 0x0902, jpn: 0x07d2 */ unsigned char valueWidths_902_[16];
-    /* usa: 0x0912, jpn: 0x07e2 */ char voiceSoundEffectTimer_912_; // counts up, when >= 4 subtract 4 and play the sound effect
+    /* usa: 0x0902, jpn: 0x07d2 */ unsigned char numberLengths_[16]; // #character spaces
+    /* usa: 0x0912, jpn: 0x07e2 */ char voiceSoundEffectTimer_; // counts up, when >= 4 subtract 4 and play the sound effect
     /* usa: 0x0914, jpn: 0x07e4 */ TextBox mainTextBox_;
     /* usa: 0x0930, jpn: 0x0800 */ TextBox speakerTextBox_;
-    /* usa: 0x094c, jpn: 0x081c */ int unknown_94c_;
-    /* usa: 0x0950, jpn: 0x0820 */ int unknown_950_;
-    /* usa: 0x0954, jpn: 0x0824 */ int chosenAnswer_954_;
-    /* usa: 0x0958, jpn: 0x0828 */ int unknown_958_;
-    /* usa: 0x095c, jpn: 0x082c */ char substructOrArray_95c_[0x20];
-    /* usa: 0x097c, jpn: 0x084c */ char substructOrArray_97c_[0x10];
-    /* usa: 0x098c, jpn: 0x085c */ int questionType_98c_;
+    /* usa: 0x094c, jpn: 0x081c */ int nextShakeX_;
+    /* usa: 0x0950, jpn: 0x0820 */ int nextShakeY_;
+    /* usa: 0x0954, jpn: 0x0824 */ int chosenQuestionResponse_;
+    /* usa: 0x0958, jpn: 0x0828 */ int unknown_958_; // relates to unknown input function at 02045740?
+    /* usa: 0x095c, jpn: 0x082c */ char unknown_95c_[0x20]; // never used
+    /* usa: 0x097c, jpn: 0x084c */ char unknown_97c_[0x10]; // never used
+    /* usa: 0x098c, jpn: 0x085c */ int currentQuestionType_; // 0 = yes/no, 1 = accept/decline
     /* usa: 0x0990, jpn: 0x0860 */ int boxCenterX_;
     /* usa: 0x0994, jpn: 0x0864 */ int unknown_994_;
-    /* usa: 0x0998, jpn: 0x0868 */ int unknown_998_;
-    /* usa: 0x099c, jpn: 0x086c */ int speakerVoiceType_99c_; // 0 = neutral, 1 = male, 2 = female
+                                   // never set within this class, but callers of ShowMessage()
+                                   // tend to set it to 1. Clearing it makes them go away
+    /* usa: 0x0998, jpn: 0x0868 */ CBool maybeMasterEnable_;
+    /* usa: 0x099c, jpn: 0x086c */ int speakerVoiceType_; // 0 = neutral, 1 = male, 2 = female
                                    // should be an enum.
                                    // 0 = waiting for input, then box will close
                                    // 1 = waiting for input, then message will advance
@@ -365,13 +368,15 @@ public:
                                    // 4 = auto-advance (<AUTO=...>),
                                    // 5 = not waiting (written when you respond to a question or when text advances)
                                    // 6 = awaiting yes/no or uke/yame choice
-    /* usa: 0x09a0, jpn: 0x0870 */ int pauseType_9a0_;
+    /* usa: 0x09a0, jpn: 0x0870 */ int pauseType_;
                                    // relates to unknown input function at 02045740?
-    /* usa: 0x09a4, jpn: 0x0874 */ int gyouParameter_9a4_;
-    /* usa: 0x09a8, jpn: 0x0878 */ int fadeFullVisibilityLength_9a8_;
-    /* usa: 0x09ac, jpn: 0x087c */ int fadeFullVisibilityTimer_9ac_;
-    /* usa: 0x09b0, jpn: 0x0880 */ int fadeRescaledAlpha_9b0_;
-    /* usa: 0x09b4, jpn: 0x0884 */ int numGlyphsInUse_9b4_;
+    /* usa: 0x09a4, jpn: 0x0874 */ int unknownGyouParameter_;
+                                   // for (centered?) text that fades in and out, like in the opening
+                                   // 'Hello? Is there anybody there?'
+    /* usa: 0x09a8, jpn: 0x0878 */ int fadeFullVisibilityLength_;
+    /* usa: 0x09ac, jpn: 0x087c */ int fadeFullVisibilityTimer_;
+    /* usa: 0x09b0, jpn: 0x0880 */ int fadeRescaledAlpha_; // right shift by 16 to get alpha to use
+    /* usa: 0x09b4, jpn: 0x0884 */ int numAllocatedGlyphs_;
                                    // see AllocateTextGlyphs
     /* usa: 0x09b8, jpn: 0x0888 */ RenderGlyph renderGlyphs_[0x80];
     /* usa: 0x17b8, jpn: 0x1688 */ unsigned char glyphRefcounts_[0x80];
@@ -388,9 +393,9 @@ public:
     /* usa: 0x1868, jpn: 0x1738 */ int verticalScrollAmount_; // see isVerticalScrollInProgress
                                    // circular queue for lengths of pauses in TIME, PAD_T tags etc
     /* usa: 0x186c, jpn: 0x173c */ int waitDurationQueue_[4];
-    /* usa: 0x187c, jpn: 0x174c */ unsigned short color_187c_;
+    /* usa: 0x187c, jpn: 0x174c */ unsigned short textColor_;
     /* usa: 0x187e, jpn: 0x174e */ unsigned short recoveryAmount_; // #HP & MP to restore, usually 999
-    /* usa: 0x1880, jpn: 0x1750 */ char partyMemberIndex_1880_;
+    /* usa: 0x1880, jpn: 0x1750 */ char partyMemberIndex_; // used to process [WPN]
 
 #if defined(usa)
     /* usa: 0x1882, jpn: 0x1752 */ unsigned short speakerName_[0x40]; // allocated string
@@ -403,17 +408,17 @@ public:
 #ifdef usa
     /* usa: 0x1944, jpn: ------ */ short speakerNameWidth_;
 #endif
-    /* usa: 0x1946, jpn: 0x1774 */ short messageStartOffset_;
-    /* usa: 0x1948, jpn: 0x1776 */ short questIndex_1948_;
-    /* usa: 0x194a, jpn: 0x1778 */ char voiceVolumeLookup_194a_[4];
+    /* usa: 0x1946, jpn: 0x1774 */ short offsetPastSpeakerEnd_; // #positions to skip in current page to go past speaker
+    /* usa: 0x1948, jpn: 0x1776 */ short maybeQuestID_;
+    /* usa: 0x194a, jpn: 0x1778 */ char voiceVolumeTable_[4];
                                    // ST has something to do with casting abilities
                                    // on party members, but I don't understand it yet
-    /* usa: 0x194e, jpn: 0x177c */ char tagSTArray1_194e_[4];
-    /* usa: 0x1952, jpn: 0x1780 */ char tagSTArray2_1952_[4];
-    /* usa: 0x1956, jpn: 0x1784 */ char tagSTArrayIndex_1956_;
-    /* usa: 0x1957, jpn: 0x1785 */ char unknown_1957_;
+    /* usa: 0x194e, jpn: 0x177c */ char unknownTagSTArray1_[4];
+    /* usa: 0x1952, jpn: 0x1780 */ char unknownTagSTArray2_[4];
+    /* usa: 0x1956, jpn: 0x1784 */ char unknownTagSTArrayIndex_;
+    /* usa: 0x1957, jpn: 0x1785 */ char unknownOtherTagSTArrayIndex_;
     /* usa: 0x1958, jpn: 0x1786 */ char closeTimer_;
-    /* usa: 0x1959, jpn: 0x1787 */ unsigned char npcReactionSoundTimer_1959_;
+    /* usa: 0x1959, jpn: 0x1787 */ unsigned char npcReactionTimer_; // for pause during exclamation/question
     /* usa: 0x195a, jpn: 0x1788 */ unsigned char fontSize_; // unused in usa version
                                    // 0x2: shadow (used e.g. by pickup text)
                                    // 0x4: text will fade in & out
@@ -422,57 +427,60 @@ public:
                                    // --> 0x20: text currently fading out
                                    // 0x40: vertically centered text
                                    // 0x80: outline
-    /* usa: 0x195b, jpn: 0x1789 */ unsigned char effects_195b_;
-    /* usa: 0x195c, jpn: 0x178a */ unsigned char unknown_195c_;
-    /* usa: 0x195d, jpn: 0x178b */ unsigned char boxShakeTimer_195d_;
-    /* usa: 0x195e, jpn: 0x178c */ unsigned char autoValue_195e_;
-    /* usa: 0x195f, jpn: 0x178d */ unsigned char autoRemainingTime_195f_;
-    /* usa: 0x1960, jpn: 0x178e */ unsigned char pageTValue_1960_; // time until dialogue advances automatically
-    /* usa: 0x1961, jpn: 0x178f */ unsigned char pageTRemainingTime_1961_;
+    /* usa: 0x195b, jpn: 0x1789 */ unsigned char textEffects_;
+    /* usa: 0x195c, jpn: 0x178a */ unsigned char npcReactionType_; // 0 = exclamation, 1 = question
+    /* usa: 0x195d, jpn: 0x178b */ unsigned char boxShakeTimer_;
+    /* usa: 0x195e, jpn: 0x178c */ unsigned char autoParameter_;
+    /* usa: 0x195f, jpn: 0x178d */ unsigned char autoTimer_; // initialized to autoParameter_ and counts down
+    /* usa: 0x1960, jpn: 0x178e */ unsigned char pageTParameter_; // time until dialogue advances automatically
+    /* usa: 0x1961, jpn: 0x178f */ unsigned char pageTTimer_;
     /* usa: 0x1962, jpn: 0x1790 */ bool clippingEnabled_; // never set within the class?
     /* usa: 0x1964, jpn: 0x1794 */ ClipWindow clipWindows_[2];
     /* usa: 0x19ac, jpn: 0x17dc */ char waitDurationQueueConsumptionIndex_;
     /* usa: 0x19ad, jpn: 0x17dd */ char waitDurationQueueInsertionIndex_;
-    /* usa: 0x19ae, jpn: 0x17de */ char cursorBlinkTimer_19ae_;
-    /* usa: 0x19af, jpn: 0x17df */ bool cursorVisibleThisFrame_19af_;
+    /* usa: 0x19ae, jpn: 0x17de */ char nextPageCursorBlinkTimer_;
+    /* usa: 0x19af, jpn: 0x17df */ bool isNextPageCursorVisibleThisFrame_;
     /* usa: 0x19b0, jpn: 0x17e0 */ bool isManualTextMode_;
-    /* usa: 0x19b1, jpn: 0x17e1 */ unsigned char showWindow_19b1_; // probably bool
+    /* usa: 0x19b1, jpn: 0x17e1 */ bool isWindowVisible_;
     /* usa: 0x19b2, jpn: 0x17e2 */ bool voiceSfxEnabled_;
-    /* usa: 0x19b3, jpn: 0x17e3 */ unsigned char voicePlaybackState_19b3_; // 1 while voice sound effect is playing
+    /* usa: 0x19b3, jpn: 0x17e3 */ unsigned char voicePlaybackState_; // 0 = stopped, 1 = playing (not a bool!)
                                    // seems to be unused, but if set during 3D text rendering
                                    // the text will scroll up a line and then continue rendering
     /* usa: 0x19b4, jpn: 0x17e4 */ bool isVerticalScrollInProgress_;
     /* usa: 0x19b5, jpn: 0x17e5 */ char unknown_19b5_; // never read
     /* usa: 0x19b6, jpn: 0x17e6 */ bool isNPCTurning_;
-    /* usa: 0x19b7, jpn: 0x17e7 */ unsigned char npcReactionSoundPlaying_19b7_;
+    /* usa: 0x19b7, jpn: 0x17e7 */ bool npcReactionInProgress_;
     /* usa: 0x19b8, jpn: 0x17e8 */ bool isCentered_;
     /* usa: 0x19b9, jpn: 0x17e9 */ bool isViewportInUse_;
     /* usa: 0x19ba, jpn: 0x17ea */ bool isDialogueOptionMenuActive_;
-    /* usa: 0x19bb, jpn: 0x17eb */ char skipTag_19bb_; // never read
-    /* usa: 0x19bc, jpn: 0x17ec */ unsigned char unknown_19bc_;
-    /* usa: 0x19bd, jpn: 0x17ed */ char unknown_19bd_;
-    /* usa: 0x19be, jpn: 0x17ee */ unsigned char unknown_19be_;
-    /* usa: 0x19bf, jpn: 0x17ef */ unsigned char acceptLInput_;
-    /* usa: 0x19c0, jpn: 0x17f0 */ bool boxShakeActive_19c0_;
-    /* usa: 0x19c1, jpn: 0x17f1 */ bool boxShakePending_19c1_;
+    /* usa: 0x19bb, jpn: 0x17eb */ bool unknownSkipTagFlag_; // never read
+    /* usa: 0x19bc, jpn: 0x17ec */ bool unknown_19bc_; // guards the unknown input function at 02045740
+    /* usa: 0x19bd, jpn: 0x17ed */ bool unknown_19bd_; // some kind of 'is open', but never gets read
+    /* usa: 0x19be, jpn: 0x17ee */ bool preventBoxClose_; // text box locks up at final page while set. never set?
+    /* usa: 0x19bf, jpn: 0x17ef */ bool acceptLInput_;
+    /* usa: 0x19c0, jpn: 0x17f0 */ bool isBoxShakeInProgress_;
+                                   // the box shakes for 30 ticks at a time and will loop
+                                   // as long as this is set
+    /* usa: 0x19c1, jpn: 0x17f1 */ bool isBoxShakePending_;
 #ifdef jpn
-    /* usa: ------, jpn: 0x17f2 */ unsigned char unknown_jp_17f2_;
+    /* usa: ------, jpn: 0x17f2 */ unsigned char isInFuriganaMode_;
 #endif
     /* usa: 0x19c2, jpn: 0x17f3 */ unsigned char speakerDifference_19c2_;
-    /* usa: 0x19c3, jpn: 0x17f4 */ unsigned char unknown_19c3_;
-    /* usa: 0x19c4, jpn: 0x17f5 */ unsigned char unknown_19c4_;
-    /* usa: 0x19c5, jpn: 0x17f6 */ unsigned char unknown_19c5_;
-    /* usa: 0x19c6, jpn: 0x17f7 */ bool recoveryParam_19c6_;
-    /* usa: 0x19c7, jpn: 0x17f8 */ bool recoveryParam_19c7_; 
+    /* usa: 0x19c3, jpn: 0x17f4 */ bool speakerIdentified_;
+    /* usa: 0x19c4, jpn: 0x17f5 */ bool hasSpeaker_;
+    /* usa: 0x19c5, jpn: 0x17f6 */ bool fastForward_; // probably left in for debugging
+    /* usa: 0x19c6, jpn: 0x17f7 */ bool recoveryFirstFlag_;
+    /* usa: 0x19c7, jpn: 0x17f8 */ bool recoverySecondFlag_; 
     /* usa: 0x19c8, jpn: 0x17f9 */ unsigned char unknown_19c8_;
-    /* usa: 0x19c9, jpn: 0x17fa */ unsigned char unknown_19c9_;
-    /* usa: 0x19ca, jpn: 0x17fb */ bool cursorPresent_19ca_;
-    /* usa: 0x19cb, jpn: 0x17fc */ unsigned char unknown_19cb_;
-    /* usa: 0x19cc, jpn: 0x17fd */ bool isUsingBGRenderer_19cc_;
+    /* usa: 0x19c9, jpn: 0x17fa */ bool isJinglePlaying_; // e.g. quest accept, wipeout
+    /* usa: 0x19ca, jpn: 0x17fb */ bool isNextPageCursorPresent_;
+    /* usa: 0x19cb, jpn: 0x17fc */ bool isBoxPersistent_;
+    /* usa: 0x19cc, jpn: 0x17fd */ bool isUsingBGRenderer_;
     /* usa: 0x19cd, jpn: 0x17fe */ bool bgVRAMClearNeeded_;
 
 #if defined(usa)
-                                     // some kind of render setting but it can never be set
+                                     // some kind of render setting but it can never be set. makes
+                                     // rendering go via a render texture or something?
     /* usa: 0x19ce, jpn: 0x17ff.0 */ bool unknown_19ce_;
     /* usa: 0x19cf, jpn: 0x17ff.1 */ bool acceptRInput_;
     /* usa: 0x19d0, jpn: 0x17ff.2 */ bool autoTimerPaused_; // never set
@@ -490,21 +498,20 @@ public:
 
 #ifdef usa
     /* usa: 0x19d4, jpn: ------ */ char unknown_19d4_; // only written once
-                                   // Q: does this count for a group of enemies too?
-                                   // I couldn't find any uses of the <IF_TARGET_PARTY> tag anywhere...
-    /* usa: 0x19d5, jpn: ------ */ bool targetIsParty_19d5_;
-    /* usa: 0x19d6, jpn: ------ */ bool actorIsParty_19d6_;
-    /* usa: 0x19d7, jpn: ------ */ bool multipleTargets_19d7_;
-                                   // used by <IF_TARGET_MIXED> but I see no usage of this tag
-    /* usa: 0x19d8, jpn: ------ */ bool maybeTargetingMultipleGroups_19d8_;
+                                   // used by text conditionals but I haven't seen any of them come up
+    /* usa: 0x19d5, jpn: ------ */ bool maybeIsTargetParty_; // what does this mean? target is party member? target is whole party?
+    /* usa: 0x19d6, jpn: ------ */ bool maybeIsActorParty_; // coop de grace? 
+    /* usa: 0x19d7, jpn: ------ */ bool maybeMultipleTargets_;
+                                   // IF_TARGET_MIXED, again what does this mean?
+    /* usa: 0x19d8, jpn: ------ */ bool maybeTargetingMultipleGroups_;
 #endif
 
-    /* usa: 0x19da, jpn: 0x1800 */ short unknown_19da_;
+    /* usa: 0x19da, jpn: 0x1800 */ short overrideAutoParameter_; // -1 = not overriding. cleared after one application
 #ifdef usa
     /* usa: 0x19dc, jpn: ------ */ unsigned char fontID_;
 #endif
-    /* usa: 0x19e0, jpn: 0x1804 */ BoxGraphics3D textBoxGraphics_19e0_;
-    /* usa: 0x1e28, jpn: 0x1c4c */ TextureArena* textureArena_1e28_;
+    /* usa: 0x19e0, jpn: 0x1804 */ BoxGraphics3D boxGraphics_;
+    /* usa: 0x1e28, jpn: 0x1c4c */ TextureArena* textureArena_;
 
     static TextManager* GetInstance();
 

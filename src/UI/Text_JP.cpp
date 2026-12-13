@@ -406,7 +406,7 @@ short GetFuriganaSpacing(unsigned short jpnGlyphIndex)
 {
     if (jpnGlyphIndex >= 0x50)
         return 0;
-    return GetFuriganaSpacingFromTable(s_managerInstance->jpFuriganaSpacingTable_48_, jpnGlyphIndex);
+    return GetFuriganaSpacingFromTable(s_managerInstance->furiganaSpacingTable_, jpnGlyphIndex);
 }
 
 short GetFuriganaSpacing(const char* sjis)
@@ -566,7 +566,7 @@ void InitializeTextSystem(SafeAllocator* alloc)
     void* furiganaScriptFile = LoadFileIntoMemory("/data/bin/luby.bin", g_fileScratchSpace, &furiganaScriptSize);
     RunFuriganaScript(s_furiganaSpacingTable, furiganaScriptFile, furiganaScriptSize);
 
-    s_managerInstance->jpFuriganaSpacingTable_48_ = s_furiganaSpacingTable;
+    s_managerInstance->furiganaSpacingTable_ = s_furiganaSpacingTable;
 
     unsigned int winDataSize = 0;
     void* winData = LoadFileIntoMemory("/data/ani/windata2.bncg", g_fileScratchSpace, &winDataSize);
@@ -632,7 +632,7 @@ void InitializeTextSystem(SafeAllocator* alloc)
     BackgroundLoader::RemoveLockGlobal();
     s_cursorAllocator.Reset();
     TextManager* mgr = s_managerInstance;
-    mgr->cursorObjectsAllocator_2d4_ = &s_cursorAllocator;
+    mgr->cursorObjectsAllocator_ = &s_cursorAllocator;
 
     void* unknownObject = alloc->Allocate(0x68);
     func_020956bc(unknownObject);
@@ -651,9 +651,9 @@ void InitializeTextSystem(SafeAllocator* alloc)
     s_managerInstance->fullMessage_ = s_fullMessageBuffer;
     s_managerInstance->messageGlyphHandles_ = s_glyphIndexAllocationBuffer;
     s_managerInstance->currentPageMessage_ = s_currentPageMessageBuffer;
-    s_managerInstance->ptr_5c = s_unknownExtraBuffer;
-    s_managerInstance->pageScratchBuffer_60_ = s_primaryScratchBuffer;
-    s_managerInstance->scratchBuffer_64_ = s_secondaryScratchBuffer;
+    s_managerInstance->unknown_5c_ = s_unknownExtraBuffer;
+    s_managerInstance->scratchBufferA_ = s_primaryScratchBuffer;
+    s_managerInstance->scratchBufferB_ = s_secondaryScratchBuffer;
 }
 
 MonospaceFont* GetMonospaceFont(int size)
@@ -876,7 +876,7 @@ void TextManager::ReleaseGlyphVRAM(unsigned char* bitfield, int idx)
 
 void TextManager::SetActiveTextBox(TextBox* to)
 {
-    textBoxGraphics_19e0_.activeBox_ = to;
+    boxGraphics_.activeBox_ = to;
 }
 
 void TextManager::RevertActiveTextBox()
@@ -886,7 +886,7 @@ void TextManager::RevertActiveTextBox()
 
 void TextManager::SetTextureArena(TextureArena* to)
 {
-    textureArena_1e28_ = to;
+    textureArena_ = to;
 }
 
 void TextManager::ConfigureForOverworldMessage()
@@ -895,15 +895,15 @@ void TextManager::ConfigureForOverworldMessage()
     textVSpacing_ = 16;
     ConfigureMainTextBox(12, 144, 256, 48);
     voiceSfxEnabled_ = false;
-    showWindow_19b1_ = false;
-    effects_195b_ |= 2;
+    isWindowVisible_ = false;
+    textEffects_ |= 2;
 }
 
 void TextManager::ConfigureMainTextBox(int x, int y, int width, int height)
 {
     boxCenterX_ = x + (width >> 1);
-    textBoxGraphics_19e0_.SetBoxPosition(x, y);
-    textBoxGraphics_19e0_.SetBoxSize(width, height);
+    boxGraphics_.SetBoxPosition(x, y);
+    boxGraphics_.SetBoxSize(width, height);
     textX_ = x;
     textY_ = y + 8;
     viewport_.Set(x, y + 8, x + width, y + height);
@@ -913,56 +913,56 @@ void TextManager::Initialize()
 {
     objRenderer_ = NULL;
     fullSpaceWidth_ = 9;
-    unknown_8c_ = NULL;
+    unknownQuestData_ = NULL;
     dialogueOptions_.Reset();
-    unknown_2c8_ = 0;
-    memset(substruct_2cc_, 0, sizeof(substruct_2cc_));
-    cursorObjectsLoadHandle_2d0_ = -1;
-    cursorObjects_2d8_ = NULL;
-    cursorMetatiles_2dc_ = NULL;
-    cursorSpriteList_2e0_ = NULL;
-    unknown_2e4_ = 0;
-    unknown_2e6_ = 1;
-    cursorObjectLoadStatus_2e7_ = 0;
+    nextYesNoDefault_ = 0;
+    memset(glyphVRAMAllocationStatus_, 0, sizeof(glyphVRAMAllocationStatus_));
+    cursorObjectsLoadHandle_ = -1;
+    cursorObjects_ = NULL;
+    cursorMetatiles_ = NULL;
+    cursorSpriteList_ = NULL;
+    cursorSpriteID_ = 0;
+    isCursorAnimationPlaying_ = true;
+    cursorLoadStatus_ = 0;
     unknown_2e8_ = 0;
-    memset(customStrings_4ac_, 0, sizeof(customStrings_4ac_));
-    combatTextNumber_8ac_ = 0;
-    memset(valueLookup_8b0_, 0, sizeof(valueLookup_8b0_));
-    voiceSoundEffectTimer_912_ = 0;
+    memset(customStrings_, 0, sizeof(customStrings_));
+    combatTextNumber_ = 0;
+    memset(customNumbers_, 0, sizeof(customNumbers_));
+    voiceSoundEffectTimer_ = 0;
     isManualTextMode_ = false;
-    fadeRescaledAlpha_9b0_ = 0;
+    fadeRescaledAlpha_ = 0;
     for (int i = 0; i < 0x80; i++)
     {
         renderGlyphs_[i].Reset();
         glyphRefcounts_[i] = 0;
     }
-    chosenAnswer_954_ = 0;
+    chosenQuestionResponse_ = 0;
     unknown_958_ = 0;
     clippingEnabled_ = 0;
     clipWindows_[0].Initialize(0, 0);
     clipWindows_[1].Initialize(0, 1);
     mainTextBox_.Reset();
     speakerTextBox_.Reset();
-    textBoxGraphics_19e0_.Reset();
-    textBoxGraphics_19e0_.activeBox_ = &mainTextBox_;
-    textBoxGraphics_19e0_.SetBoxPosition(0, 128);
-    textBoxGraphics_19e0_.SetBoxSize(256, 64);
-    showWindow_19b1_ = true;
-    textureArena_1e28_ = NULL;
-    isUsingBGRenderer_19cc_ = false;
+    boxGraphics_.Reset();
+    boxGraphics_.activeBox_ = &mainTextBox_;
+    boxGraphics_.SetBoxPosition(0, 128);
+    boxGraphics_.SetBoxSize(256, 64);
+    isWindowVisible_ = true;
+    textureArena_ = NULL;
+    isUsingBGRenderer_ = false;
     ResetTextBGLayers();
-    skipTag_19bb_ = 1;
+    unknownSkipTagFlag_ = true;
     unknown_994_ = -1;
-    unknown_19bc_ = 0;
+    unknown_19bc_ = false;
     voiceSfxEnabled_ = true;
-    speakerVoiceType_99c_ = 0;
-    voicePlaybackState_19b3_ = 0;
+    speakerVoiceType_ = 0;
+    voicePlaybackState_ = 0;
     isVerticalScrollInProgress_ = false;
     unknown_19b5_ = 0;
-    pauseType_9a0_ = 0;
-    color_187c_ = 0x7fff;
-    gyouParameter_9a4_ = 3;
-    numGlyphsInUse_9b4_ = 0;
+    pauseType_ = 0;
+    textColor_ = 0x7fff;
+    unknownGyouParameter_ = 3;
+    numAllocatedGlyphs_ = 0;
     waitDurationQueueConsumptionIndex_ = 0;
     waitDurationQueueInsertionIndex_ = 0;
     RecordWaitTimeValue(0, -1); // bug/ub: writes to index -1
@@ -977,33 +977,33 @@ void TextManager::Initialize()
     textY_ = 136;
     textHSpacing_ = 12;
     textVSpacing_ = 16;
-    cursorBlinkTimer_19ae_ = 0;
-    cursorVisibleThisFrame_19af_ = false;
+    nextPageCursorBlinkTimer_ = 0;
+    isNextPageCursorVisibleThisFrame_ = false;
     verticalScrollAmount_ = 0;
     npcID_ = -1;
     prevNPCRotation_ = 0;
-    unknown_jp_17f2_ = 0;
+    isInFuriganaMode_ = false;
     boxCenterX_ = 128;
-    memset(substructOrArray_95c_, 0, sizeof(substructOrArray_95c_));
-    memset(substructOrArray_97c_, 0, sizeof(substructOrArray_97c_));
+    memset(unknown_95c_, 0, sizeof(unknown_95c_));
+    memset(unknown_97c_, 0, sizeof(unknown_97c_));
     speakerDifference_19c2_ = 1;
     memset(speakerName_, 0xff01, sizeof(speakerName_));
     speakerNameLength_ = 0;
-    unknown_19be_ = 0;
-    questIndex_1948_ = -1;
-    voiceVolumeLookup_194a_[0] = voiceVolumeLookup_194a_[1] = voiceVolumeLookup_194a_[2]
-        = voiceVolumeLookup_194a_[3] = 127;
+    preventBoxClose_ = false;
+    maybeQuestID_ = -1;
+    voiceVolumeTable_[0] = voiceVolumeTable_[1] = voiceVolumeTable_[2]
+        = voiceVolumeTable_[3] = 127;
     fontSize_ = 12;
-    effects_195b_ = 0;
+    textEffects_ = 0;
     acceptLInput_ = false;
     acceptRInput_ = false;
-    unknown_19cb_ = 0;
-    isUsingBGRenderer_19cc_ = false;
+    isBoxPersistent_ = false;
+    isUsingBGRenderer_ = false;
     unknown_19ce_ = false;
     func_020bdb44(&s_unknownSoundObject);
     autoTimerPaused_ = 0;
-    unknown_19da_ = -1;
-    showWindow_19b1_ = false;
+    overrideAutoParameter_ = -1;
+    isWindowVisible_ = false;
 }
 
 void TextManager::RecordWaitTimeValue(int value, int slot)
@@ -1030,7 +1030,7 @@ void TextManager::RecordWaitTimeValue(int value, int slot)
 
 void TextManager::Destroy()
 {
-    textBoxGraphics_19e0_.Destroy();
+    boxGraphics_.Destroy();
     Close();
     Cleanup();
     objRenderer_ = NULL;
@@ -1038,40 +1038,40 @@ void TextManager::Destroy()
 
 void TextManager::DestroyRenderGlyphs()
 {
-    memset(substruct_2cc_, 0, sizeof(substruct_2cc_));
-    numGlyphsInUse_9b4_ = 14;
+    memset(glyphVRAMAllocationStatus_, 0, sizeof(glyphVRAMAllocationStatus_));
+    numAllocatedGlyphs_ = 14;
     for (int i = 14; i < 0x80; i++)
     {
         renderGlyphs_[i].Destroy();
         glyphRefcounts_[i] = 0;
     }
     verticalScrollAmount_ = 0;
-    pauseType_9a0_ = 0;
+    pauseType_ = 0;
     voiceSfxEnabled_ = false;
     isVerticalScrollInProgress_ = false;
 }
 
 void TextManager::ResetBoxes()
 {
-    textBoxGraphics_19e0_.ResetBoxStatus();
-    textBoxGraphics_19e0_.activeBox_ = &speakerTextBox_;
-    textBoxGraphics_19e0_.ResetBoxStatus();
-    textBoxGraphics_19e0_.activeBox_ = &mainTextBox_;
-    showWindow_19b1_ = false;
-    cursorBlinkTimer_19ae_ = 0;
-    cursorVisibleThisFrame_19af_ = false;
-    unknown_19bd_ = 0;
+    boxGraphics_.ResetBoxStatus();
+    boxGraphics_.activeBox_ = &speakerTextBox_;
+    boxGraphics_.ResetBoxStatus();
+    boxGraphics_.activeBox_ = &mainTextBox_;
+    isWindowVisible_ = false;
+    nextPageCursorBlinkTimer_ = 0;
+    isNextPageCursorVisibleThisFrame_ = false;
+    unknown_19bd_ = false;
     npcID_ = -1;
     prevNPCRotation_ = 0;
 }
 
 void TextManager::ResetTextBGLayers()
 {
-    pauseType_9a0_ = 0;
-    unknown_998_ = 0;
-    if (isUsingBGRenderer_19cc_)
+    pauseType_ = 0;
+    maybeMasterEnable_ = 0;
+    if (isUsingBGRenderer_)
     {
-        isUsingBGRenderer_19cc_ = false;
+        isUsingBGRenderer_ = false;
         StagingSpace* indices = s_stagingSpace;
         memset(indices, 0, sizeof(StagingSpace));
         StageMemoryToVRAM(VRAMSubregion_MainBG2Screen,
@@ -1099,27 +1099,27 @@ void TextManager::Cleanup()
 
 void TextManager::Close()
 {
-    isUsingBGRenderer_19cc_ = false;
-    numGlyphsInUse_9b4_ = 14;
+    isUsingBGRenderer_ = false;
+    numAllocatedGlyphs_ = 14;
     for (int i = 14; i < 0x80; i++)
     {
         renderGlyphs_[i].Destroy();
         glyphRefcounts_[i] = 0;
     }
     ResetTextBGLayers();
-    textBoxGraphics_19e0_.ResetBoxStatus();
-    textBoxGraphics_19e0_.activeBox_ = &speakerTextBox_;
-    textBoxGraphics_19e0_.ResetBoxStatus();
-    textBoxGraphics_19e0_.activeBox_ = &mainTextBox_;
-    showWindow_19b1_ = false;
+    boxGraphics_.ResetBoxStatus();
+    boxGraphics_.activeBox_ = &speakerTextBox_;
+    boxGraphics_.ResetBoxStatus();
+    boxGraphics_.activeBox_ = &mainTextBox_;
+    isWindowVisible_ = false;
     npcID_ = -1;
     prevNPCRotation_ = 0;
 }
 
 void TextManager::InitializeRenderGlyphs()
 {
-    if (textureArena_1e28_ != NULL)
-        RenderGlyph::s_paletteBase = textureArena_1e28_->GetPaletteVRAMOffset();
+    if (textureArena_ != NULL)
+        RenderGlyph::s_paletteBase = textureArena_->GetPaletteVRAMOffset();
 
     static const unsigned short glyphPalette[] =
     {
@@ -1136,10 +1136,10 @@ void TextManager::InitializeRenderGlyphs()
         renderGlyphs_[i].Destroy();
         glyphRefcounts_[i] = 0;
     }
-    if (textureArena_1e28_ != NULL)
+    if (textureArena_ != NULL)
     {
         static const char* persistentGlyphs = "‚O‚P‚Q‚R‚S‚T‚U‚V‚W‚X‚f‚Í‚¢‚¦";
-        effects_195b_ = 0;
+        textEffects_ = 0;
         const char* glyphSjis = persistentGlyphs;
         for (int i = 0; i < 14; i++, glyphSjis += 2)
         {
@@ -1153,68 +1153,68 @@ void TextManager::InitializeRenderGlyphs()
 
 void TextManager::LoadCursorGraphics()
 {
-    if (cursorObjectsAllocator_2d4_ == NULL)
+    if (cursorObjectsAllocator_ == NULL)
         return;
     
     BackgroundLoader* loader = BackgroundLoader::GetInstance();
-    if (cursorObjectLoadStatus_2e7_ == 0)
+    if (cursorLoadStatus_ == 0)
     {
-        if (cursorObjects_2d8_ == NULL)
+        if (cursorObjects_ == NULL)
         {
             GrottoStruct* grotto = GameState::GetInstance()->GetGrottoStruct();
             if (grotto == NULL || grotto->unknown_0 == 0 || grotto->unknown_2 != 0)
             {
-                cursorObjectsLoadHandle_2d0_ = loader->QueueLoadFile("data/ani/obj_tm.pac", NULL);
-                cursorObjectLoadStatus_2e7_++;
+                cursorObjectsLoadHandle_ = loader->QueueLoadFile("data/ani/obj_tm.pac", NULL);
+                cursorLoadStatus_++;
             }
         }
     }
-    else if (cursorObjectLoadStatus_2e7_ == 1)
+    else if (cursorLoadStatus_ == 1)
     {
-        if (loader->GetTaskStatus(cursorObjectsLoadHandle_2d0_) != 0)
+        if (loader->GetTaskStatus(cursorObjectsLoadHandle_) != 0)
         {
-            cursorObjectsAllocator_2d4_->Reset();
-            cursorObjects_2d8_ = (OBJSpriteSet*)cursorObjectsAllocator_2d4_->Allocate(sizeof(OBJSpriteSet));
-            cursorMetatiles_2dc_ = (OBJSpriteSet::Metatile*)cursorObjectsAllocator_2d4_->Allocate(6 * sizeof(OBJSpriteSet::Metatile));
-            cursorSpriteList_2e0_ = (OBJSpriteSet::List*)cursorObjectsAllocator_2d4_->Allocate(sizeof(OBJSpriteSet::List));
-            if (cursorObjects_2d8_ != NULL && cursorMetatiles_2dc_ != NULL && cursorSpriteList_2e0_ != NULL)
+            cursorObjectsAllocator_->Reset();
+            cursorObjects_ = (OBJSpriteSet*)cursorObjectsAllocator_->Allocate(sizeof(OBJSpriteSet));
+            cursorMetatiles_ = (OBJSpriteSet::Metatile*)cursorObjectsAllocator_->Allocate(6 * sizeof(OBJSpriteSet::Metatile));
+            cursorSpriteList_ = (OBJSpriteSet::List*)cursorObjectsAllocator_->Allocate(sizeof(OBJSpriteSet::List));
+            if (cursorObjects_ != NULL && cursorMetatiles_ != NULL && cursorSpriteList_ != NULL)
             {
-                cursorObjects_2d8_->Reset();
+                cursorObjects_->Reset();
                 for (unsigned short i = 0; i < 6; i++)
-                    cursorMetatiles_2dc_[i].Reset();
-                cursorSpriteList_2e0_->Reset();
-                cursorObjects_2d8_->engine_ = 0;
-                cursorObjects_2d8_->SetMetatiles(cursorMetatiles_2dc_, 6);
-                cursorObjects_2d8_->sprites_ = cursorSpriteList_2e0_;
-                unknown_2e4_ = 0;
+                    cursorMetatiles_[i].Reset();
+                cursorSpriteList_->Reset();
+                cursorObjects_->engine_ = 0;
+                cursorObjects_->SetMetatiles(cursorMetatiles_, 6);
+                cursorObjects_->sprites_ = cursorSpriteList_;
+                cursorSpriteID_ = 0;
                 
                 const char* filename;
                 void* pacData;
                 unsigned int pacLength;
-                loader->GetLoadedFileByID(cursorObjectsLoadHandle_2d0_, &pacData, &pacLength);
+                loader->GetLoadedFileByID(cursorObjectsLoadHandle_, &pacData, &pacLength);
                 int fileCount = GetNumFilesInPAC(pacData);
                 for (int i = 0; i < fileCount; i++)
                 {
                     unsigned int subfileLength;
                     void* subfile = GetFileInPACByIndex(pacData, i, &filename, &subfileLength);
-                    cursorObjects_2d8_->LoadFromNitroFile(subfile, subfileLength, cursorObjectsAllocator_2d4_);
+                    cursorObjects_->LoadFromNitroFile(subfile, subfileLength, cursorObjectsAllocator_);
                 }
             }
-            loader->RemoveTask(cursorObjectsLoadHandle_2d0_);
-            cursorObjectsLoadHandle_2d0_ = -1;
-            cursorObjectLoadStatus_2e7_++;
+            loader->RemoveTask(cursorObjectsLoadHandle_);
+            cursorObjectsLoadHandle_ = -1;
+            cursorLoadStatus_++;
         }
     }
-    else if (cursorObjectLoadStatus_2e7_ == 2)
+    else if (cursorLoadStatus_ == 2)
     {
-        if (cursorObjects_2d8_ == NULL || cursorSpriteList_2e0_ == NULL)
+        if (cursorObjects_ == NULL || cursorSpriteList_ == NULL)
         {
-            cursorObjects_2d8_ = NULL;
-            cursorMetatiles_2dc_ = NULL;
-            cursorSpriteList_2e0_ = NULL;
-            unknown_2e4_ = 0;
-            cursorObjectsLoadHandle_2d0_ = -1;
-            cursorObjectLoadStatus_2e7_ = 0;
+            cursorObjects_ = NULL;
+            cursorMetatiles_ = NULL;
+            cursorSpriteList_ = NULL;
+            cursorSpriteID_ = 0;
+            cursorObjectsLoadHandle_ = -1;
+            cursorLoadStatus_ = 0;
         }
     }
 }
@@ -1348,7 +1348,7 @@ static void ClearGlyphTextureVRAM(TextureArena* arena)
 
 void TextManager::RefreshGraphics(bool arg)
 {
-    if (isUsingBGRenderer_19cc_)
+    if (isUsingBGRenderer_)
     {
         int shakeX, shakeY;
         GetBoxShakeOffset(&shakeX, &shakeY);
@@ -1359,10 +1359,10 @@ void TextManager::RefreshGraphics(bool arg)
         if (pixelBuffer != NULL)
         {
             ui->charBuffer_ = pixelBuffer; // wtf?
-            isUsingBGRenderer_19cc_ = false;
+            isUsingBGRenderer_ = false;
             InternalDraw(true);
-            isUsingBGRenderer_19cc_ = true;
-            if (boxShakeActive_19c0_)
+            isUsingBGRenderer_ = true;
+            if (isBoxShakeInProgress_)
                 firstGlyphToDraw_ = 0;
 
             TextBoxBounds mainBoxBounds, speakerBoxBounds, optionBoxBounds;
@@ -1370,9 +1370,9 @@ void TextManager::RefreshGraphics(bool arg)
             speakerBoxBounds.Clear();
             optionBoxBounds.Clear();
 
-            if ((unknown_998_ != 0 && showWindow_19b1_) || unknown_19cb_ != 0)
+            if ((maybeMasterEnable_ && isWindowVisible_) || isBoxPersistent_)
             {
-                if (showWindow_19b1_)
+                if (isWindowVisible_)
                 {
                     ConfigureMainTextBox(2, 116, 252, 74);
                     mainBoxBounds.SetBounds(shakeX + 2, shakeY + 116, 252, 74);
@@ -1380,9 +1380,9 @@ void TextManager::RefreshGraphics(bool arg)
                     mainBoxBounds.SetBounds(2, 116, 252, 74);
                 }
 
-                if (unknown_19c4_ != 0 && unknown_19c3_ != 0)
+                if (hasSpeaker_ != 0 && speakerIdentified_ != 0)
                 {
-                    BoxGraphics3D* substruct = &textBoxGraphics_19e0_;
+                    BoxGraphics3D* substruct = &boxGraphics_;
                     substruct->activeBox_ = &speakerTextBox_;
                     if (substruct->IsBoxActive())
                     {
@@ -1397,7 +1397,7 @@ void TextManager::RefreshGraphics(bool arg)
                     substruct->activeBox_ = &mainTextBox_;
                 }
 
-                if (pauseType_9a0_ == 6 && isDialogueOptionMenuActive_ && dialogueOptions_.visible_)
+                if (pauseType_ == 6 && isDialogueOptionMenuActive_ && dialogueOptions_.visible_)
                 {
                     optionBoxBounds.SetBounds(dialogueOptions_.textBox_.x,
                         dialogueOptions_.textBox_.y,
@@ -1428,18 +1428,18 @@ void TextManager::RefreshGraphics(bool arg)
                 }
             }
 
-            int oldShakeX = unknown_94c_;
-            int oldShakeY = unknown_950_;
+            int oldShakeX = nextShakeX_;
+            int oldShakeY = nextShakeY_;
             BG2OFS = ((-oldShakeX) & 0x1ff) | (((-oldShakeY) << 16) & 0x1ff0000);
-            unknown_94c_ = shakeX;
-            unknown_950_ = shakeY;
+            nextShakeX_ = shakeX;
+            nextShakeY_ = shakeY;
 
-            if (pauseType_9a0_ != 1 && pauseType_9a0_ != 0)
+            if (pauseType_ != 1 && pauseType_ != 0)
             {
                 memset(s_stagingSpace->backgroundIndexBuffer, 0, 0x800);
-                if (((unknown_998_ != 0 && showWindow_19b1_) || unknown_19cb_))
+                if (((maybeMasterEnable_ && isWindowVisible_) || isBoxPersistent_))
                 {
-                    if (showWindow_19b1_)
+                    if (isWindowVisible_)
                     {
                         unsigned short* windowTiles = s_stagingSpace->backgroundIndexBuffer;
                         DrawTextBoxBackground(windowTiles, &mainBoxBounds, 0);
@@ -1450,13 +1450,13 @@ void TextManager::RefreshGraphics(bool arg)
                     }
                 }
 
-                if (!showWindow_19b1_)
+                if (!isWindowVisible_)
                     StageMemoryToVRAM(VRAMSubregion_MainBG2Screen,
                         s_stagingSpace->backgroundIndexBuffer, 0,
                         sizeof(s_stagingSpace->backgroundIndexBuffer),
                         true, false);
                 
-                if (unknown_74_ == unknown_78_ || unknown_998_ == 0)
+                if (startTextPosition_ == currentTextPosition_ || maybeMasterEnable_ == 0)
                 {
                     StagingSpace* stagingSpace = s_stagingSpace;
                     for (unsigned short i = 0; i < 0x100; i++)
@@ -1474,7 +1474,7 @@ void TextManager::RefreshGraphics(bool arg)
 
         FreeVRAMStagingMemory(bgRenderer_->charBuffer_);
 
-        if (unknown_998_ == 0)
+        if (maybeMasterEnable_ == 0)
         {
             DestroyRenderGlyphs();
             ResetTextBGLayers();
@@ -1482,16 +1482,16 @@ void TextManager::RefreshGraphics(bool arg)
         }
     }
 
-    if (unknown_19ce_ && unknown_44_ == 0)
-        ClearGlyphTextureVRAM(textureArena_1e28_);
+    if (unknown_19ce_ && lastFrameTextPosition_ == 0)
+        ClearGlyphTextureVRAM(textureArena_);
 
     for (int i = 0; i < 2; i++)
         clipWindows_[i].SetEnabled(false);
 
-    if (arg && unknown_998_ == 0)
+    if (arg && maybeMasterEnable_ == 0)
         return;
 
-    if (textureArena_1e28_ != NULL)
+    if (textureArena_ != NULL)
     {
         RenderGlyph* rglyph;
         for (int i = 0; i < 0x80; i++)
@@ -1501,15 +1501,15 @@ void TextManager::RefreshGraphics(bool arg)
             rglyph = &renderGlyphs_[i];
             if (!rglyph->vramUploadPending)
                 continue;
-            if (isUsingBGRenderer_19cc_ || unknown_19ce_)
+            if (isUsingBGRenderer_ || unknown_19ce_)
                 rglyph->vramUploadPending = false;
             else
             {
-                textureArena_1e28_->Restore();
+                textureArena_->Restore();
                 rglyph->UploadToVRAM();
-                textureArena_1e28_->Save();
+                textureArena_->Save();
             }
-            ReleaseGlyphVRAM(substruct_2cc_, rglyph->bitAllocationIndex);
+            ReleaseGlyphVRAM(glyphVRAMAllocationStatus_, rglyph->bitAllocationIndex);
         }
     }
 
@@ -1536,19 +1536,19 @@ void TextManager::RefreshGraphics(bool arg)
 
 void TextManager::CreateTextBoxGraphics()
 {
-    textBoxGraphics_19e0_.Create();
+    boxGraphics_.Create();
 }
 
 void TextManager::LoadTextBoxGraphics(SafeAllocator *alloc, const void *data)
 {
-    textBoxGraphics_19e0_.LoadFromFile(alloc, data);
+    boxGraphics_.LoadFromFile(alloc, data);
 }
 
 bool TextManager::TryAdvanceMessage()
 {
-    if (unknown_998_ == 0)
+    if (maybeMasterEnable_ == 0)
         return true;
-    if (boxShakePending_19c1_ == 0 && boxShakeActive_19c0_)
+    if (isBoxShakePending_ == 0 && isBoxShakeInProgress_)
         return false;
 
     unsigned short allowedKeys = KEY_X | KEY_A | KEY_B;
@@ -1568,25 +1568,25 @@ bool TextManager::TryAdvanceMessage()
     if (GetNextWord() == ControlWord_PageT)
     {
         unsigned int dt = GameState::GetInstance()->GetTickCount();
-        if (pageTRemainingTime_1961_ != 0)
+        if (pageTTimer_ != 0)
         {
-            if (pageTRemainingTime_1961_ <= dt)
+            if (pageTTimer_ <= dt)
             {
-                pageTRemainingTime_1961_ = 0;
+                pageTTimer_ = 0;
                 anyInput = true;
             }
             else
-                pageTRemainingTime_1961_ -= dt;
+                pageTTimer_ -= dt;
         }
     }
 
     if (!anyInput)
         return false;
 
-    switch (pauseType_9a0_)
+    switch (pauseType_)
     {
     case 0: // waiting for A, with cursor
-        if (unknown_19be_)
+        if (preventBoxClose_)
             return false;
         if (GetNextWord() == ControlWord_EndRTurn)
         {
@@ -1596,34 +1596,34 @@ bool TextManager::TryAdvanceMessage()
         }
         return true;
     case 1: // waiting for A, no cursor
-        cursorBlinkTimer_19ae_ = 0;
-        cursorVisibleThisFrame_19af_ = false;
+        nextPageCursorBlinkTimer_ = 0;
+        isNextPageCursorVisibleThisFrame_ = false;
         bgVRAMClearNeeded_ = true;
         firstGlyphToDraw_ = 0;
-        unknown_44_ = 0;
-        voiceSoundEffectTimer_912_ = 0;
+        lastFrameTextPosition_ = 0;
+        voiceSoundEffectTimer_ = 0;
         ReleaseMainMessageGlyphs();
         LoadNextPage();
-        pauseType_9a0_ = 5;
+        pauseType_ = 5;
         if (!silentPageAdvance_)
             func_0205fd8c(&data_021086a4, 1, NULL);
         break;
     case 3:
-        unknown_19bd_ = 0;
+        unknown_19bd_ = false;
         break;
     case 2: // pad-wait or pad-wait-no-cursor
         if (GetNextWord() == ControlWord_PadWaitNoCursor)
         {
-            while (unknown_78_ < glyphIndexListLength_6c_)
+            while (currentTextPosition_ < glyphIndexListLength_6c_)
             {
-                unsigned short nextWord = messageGlyphHandles_[unknown_78_];
+                unsigned short nextWord = messageGlyphHandles_[currentTextPosition_];
                 if (IsWordControl(nextWord))
                 {
                     int numExtraWords = GetControlWordNumExtraWords(nextWord);
                     if (numExtraWords != 0)
                     {
-                        unknown_78_ += numExtraWords;
-                        unknown_78_++;
+                        currentTextPosition_ += numExtraWords;
+                        currentTextPosition_++;
                         continue;
                     }
                     if (nextWord == ControlWord_End || nextWord == ControlWord_Close)
@@ -1636,14 +1636,14 @@ bool TextManager::TryAdvanceMessage()
                     }
                     else if (nextWord == ControlWord_SlashQuest)
                     {
-                        if (unknown_8c_ != NULL)
-                            func_0208c78c(unknown_8c_);
+                        if (unknownQuestData_ != NULL)
+                            func_0208c78c(unknownQuestData_);
                     }
                 }
-                unknown_78_++;
+                currentTextPosition_++;
             }
             StopVoiceSoundEffect();
-            pauseType_9a0_ = 0;
+            pauseType_ = 0;
             Cleanup();
         }
         else
@@ -1651,7 +1651,7 @@ bool TextManager::TryAdvanceMessage()
             if (!silentPageAdvance_)
                 func_0205fd8c(&data_021086a4, 1, 0);
             ResumeTextScroll();
-            voiceSoundEffectTimer_912_ = 0;
+            voiceSoundEffectTimer_ = 0;
         }
         break;
     }
@@ -1660,8 +1660,8 @@ bool TextManager::TryAdvanceMessage()
 
 void TextManager::ResumeTextScroll()
 {
-    pauseType_9a0_ = 5;
-    unknown_78_++;
+    pauseType_ = 5;
+    currentTextPosition_++;
 }
 
 void TextManager::Update(unsigned int numTicks)
@@ -1686,7 +1686,7 @@ void TextManager::Draw()
 
 void TextManager::DrawDialogueOptions(bool use2D)
 {
-    if (pauseType_9a0_ == 6 && isDialogueOptionMenuActive_)
+    if (pauseType_ == 6 && isDialogueOptionMenuActive_)
         dialogueOptions_.Draw(use2D);
 }
 
@@ -1706,9 +1706,9 @@ static void GetCursorDrawPosition(const BGTextUIControl* elt, short* outX, short
 
 void TextManager::DrawBlinkingCursor(bool use2D)
 {
-    if (pauseType_9a0_ == 1 || pauseType_9a0_ == 3 || pauseType_9a0_ == 2)
+    if (pauseType_ == 1 || pauseType_ == 3 || pauseType_ == 2)
     {
-        if (!cursorPresent_19ca_)
+        if (!isNextPageCursorPresent_)
             return;
         if (use2D)
         {
@@ -1721,14 +1721,14 @@ void TextManager::DrawBlinkingCursor(bool use2D)
             bgRenderer_->FillRectangle2(0, left, top, right, bottom);
         }
     }
-    if (cursorVisibleThisFrame_19af_ != true)
+    if (isNextPageCursorVisibleThisFrame_ != true)
         return;
     
     if (use2D)
     {
         short baseX, baseY;
         GetCursorDrawPosition(bgRenderer_, &baseX, &baseY);
-        if (cursorBlinkTimer_19ae_ > 15)
+        if (nextPageCursorBlinkTimer_ > 15)
         {
             for (short scanline = 0; scanline < 4; scanline++)
                 bgRenderer_->FillRectangle2(15, 
@@ -1744,7 +1744,7 @@ void TextManager::DrawBlinkingCursor(bool use2D)
     int cursorYBottom = mainTextBox_.y + boxHeight - 3;
     if (objRenderer_ != NULL)
     {
-        if (cursorBlinkTimer_19ae_ > 15)
+        if (nextPageCursorBlinkTimer_ > 15)
         {
             int cursorTop = boxHeight - 8;
             for (short scanline = 0; scanline < 4; scanline++)
@@ -2057,7 +2057,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
         }
         else if (CaseInsensitiveDoesStringBeginWith(in, "<WIN>"))
         {
-            showWindow_19b1_ = false;
+            isWindowVisible_ = false;
             in += 5;
         }
         else if (CaseInsensitiveDoesStringBeginWith(in, "<CEN>"))
@@ -2078,7 +2078,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
             }
             if (gyouArg < 1)
                 gyouArg = 1;
-            gyouParameter_9a4_ = gyouArg;
+            unknownGyouParameter_ = gyouArg;
             in += tagLength + 1;
         }
         else if (CaseInsensitiveDoesStringBeginWith(in, "<MOJI="))
@@ -2145,7 +2145,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
             {
                 if (memcmp(colorName, colorNameLookup[colorNameIdx], 2) == 0)
                 {
-                    color_187c_ = colorCodeLookup[colorNameIdx];
+                    textColor_ = colorCodeLookup[colorNameIdx];
                     in += tagLength + 1;
                     prematureEnd = true;
                     break;
@@ -2198,12 +2198,12 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
             if (blue > 255)
                 blue = 255;
 
-            color_187c_ = (red >> 3) | ((green >> 3) << 5) | ((blue >> 3) << 10);
+            textColor_ = (red >> 3) | ((green >> 3) << 5) | ((blue >> 3) << 10);
             in += tagLength + 1;
         }
         else if (CaseInsensitiveDoesStringBeginWith(in, "<SKIP="))
         {
-            skipTag_19bb_ = false;
+            unknownSkipTagFlag_ = false;
             in += 6;
         }
         else
@@ -2301,34 +2301,34 @@ static void ReloadBGLayers()
 
 void TextManager::AddMessage(const char* msg, int graphicsMode)
 {
-    unknown_19bd_ = 1;
+    unknown_19bd_ = true;
     ProcessTextContinuation(msg);
-    if (!isUsingBGRenderer_19cc_ && graphicsMode == 1) // 2d
+    if (!isUsingBGRenderer_ && graphicsMode == 1) // 2d
     {
-        cursorBlinkTimer_19ae_ = 0;
-        cursorVisibleThisFrame_19af_ = false;
+        nextPageCursorBlinkTimer_ = 0;
+        isNextPageCursorVisibleThisFrame_ = false;
         bgVRAMClearNeeded_ = true;
         firstGlyphToDraw_ = 0;
         ReloadBGLayers();
     }
-    isUsingBGRenderer_19cc_ = false;
+    isUsingBGRenderer_ = false;
     unknown_19ce_ = false;
     if (graphicsMode == 1)
-        isUsingBGRenderer_19cc_ = true;
+        isUsingBGRenderer_ = true;
     else if (graphicsMode == 1) // ...
         unknown_19ce_ = true;
-    if (isUsingBGRenderer_19cc_)
+    if (isUsingBGRenderer_)
     {
-        isUsingBGRenderer_19cc_ = true;
-        cursorBlinkTimer_19ae_ = 0;
-        cursorVisibleThisFrame_19af_ = false;
+        isUsingBGRenderer_ = true;
+        nextPageCursorBlinkTimer_ = 0;
+        isNextPageCursorVisibleThisFrame_ = false;
         bgVRAMClearNeeded_ = true;
         firstGlyphToDraw_ = 0;
     }
     if (unknown_19ce_)
     {
-        unknown_44_ = 0;
-        ClearGlyphTextureVRAM(textureArena_1e28_);
+        lastFrameTextPosition_ = 0;
+        ClearGlyphTextureVRAM(textureArena_);
     }
 }
 
@@ -2339,19 +2339,19 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
 
     for (int i = 0; i < 4; i++)
     {
-        tagSTArray1_194e_[i] = -1;
-        tagSTArray2_1952_[i] = 0;
+        unknownTagSTArray1_[i] = -1;
+        unknownTagSTArray2_[i] = 0;
     }
-    tagSTArrayIndex_1956_ = 0;
-    unknown_1957_ = 0;
+    unknownTagSTArrayIndex_ = 0;
+    unknownOtherTagSTArrayIndex_ = 0;
     confirmYesNoWithL_ = true;
     isClosing_ = 0;
     closeTimer_ = 0;
-    effects_195b_ = 0;
-    fadeRescaledAlpha_9b0_ = 0;
+    textEffects_ = 0;
+    fadeRescaledAlpha_ = 0;
     fontSize_ = 12;
 
-    if (pauseType_9a0_ == 3)
+    if (pauseType_ == 3)
         AddMessage(msg, graphicsMode);
     else
     {
@@ -2362,67 +2362,67 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
 
         // bug? this writes 0x01 and not 0xff01
         memset(speakerName_, 0xff01, sizeof(speakerName_));
-        unknown_19c4_ = 0;
-        unknown_19c3_ = 0;
+        hasSpeaker_ = 0;
+        speakerIdentified_ = false;
         speakerNameLength_ = 0;
-        messageStartOffset_ = 0;
+        offsetPastSpeakerEnd_ = 0;
         speakerDifference_19c2_ = true;
         silentPageAdvance_ = false;
         isManualTextMode_ = false;
         acceptLInput_ = true;
         acceptRInput_ = true;
-        voiceVolumeLookup_194a_[0] = voiceVolumeLookup_194a_[1] =
-            voiceVolumeLookup_194a_[2] = voiceVolumeLookup_194a_[3] = 127;
+        voiceVolumeTable_[0] = voiceVolumeTable_[1] =
+            voiceVolumeTable_[2] = voiceVolumeTable_[3] = 127;
         func_0205fc30(data_021086a4, 127);
-        memset(substruct_2cc_, 0, sizeof(substruct_2cc_));
+        memset(glyphVRAMAllocationStatus_, 0, sizeof(glyphVRAMAllocationStatus_));
         memset(fullMessage_, 0, 0x800);
         memset(messageGlyphHandles_, 0, 0x140);
         memset(currentPageMessage_, 0, 0x140);
-        unknown_19bd_ = 1;
-        numGlyphsInUse_9b4_ = 14;
+        unknown_19bd_ = true;
+        numAllocatedGlyphs_ = 14;
         for (int i = 14; i < 0x80; i++)
         {
             renderGlyphs_[i].Destroy();
             glyphRefcounts_[i] = 0;
         }
-        skipTag_19bb_ = 1;
+        unknownSkipTagFlag_ = true;
         textHSpacing_ = 12;
         textVSpacing_ = 16;
-        color_187c_ = 0x7fff;
-        gyouParameter_9a4_ = 3;
+        textColor_ = 0x7fff;
+        unknownGyouParameter_ = 3;
         ConfigureMainTextBox(2, 128, 252, 62);
         isCentered_ = false;
-        showWindow_19b1_ = 1;
+        isWindowVisible_ = true;
         boxCenterX_ = 128;
         verticalScrollAmount_ = 0;
-        voiceSoundEffectTimer_912_ = 0;
+        voiceSoundEffectTimer_ = 0;
         unknown_994_ = -1;
-        unknown_94c_ = 0;
-        unknown_950_ = 0;
-        chosenAnswer_954_ = 0;
+        nextShakeX_ = 0;
+        nextShakeY_ = 0;
+        chosenQuestionResponse_ = 0;
         unknown_958_ = 0;
         waitDurationQueueConsumptionIndex_ = 0;
         waitDurationQueueInsertionIndex_ = 0;
-        pageTValue_1960_ = 0;
+        pageTParameter_ = 0;
         RecordWaitTimeValue(0, -1);
-        unknown_jp_17f2_ = 0;
-        boxShakeActive_19c0_ = false;
-        boxShakeTimer_195d_ = 30;
-        boxShakePending_19c1_ = 0;
-        recoveryParam_19c6_ = 0;
-        recoveryParam_19c7_ = 0;
+        isInFuriganaMode_ = false;
+        isBoxShakeInProgress_ = false;
+        boxShakeTimer_ = 30;
+        isBoxShakePending_ = 0;
+        recoveryFirstFlag_ = false;
+        recoverySecondFlag_ = false;
         unknown_19c8_ = 0;
-        unknown_19c9_ = 0;
+        isJinglePlaying_ = false;
         recoveryAmount_ = 0;
-        isUsingBGRenderer_19cc_ = false;
+        isUsingBGRenderer_ = false;
         unknown_19ce_ = false;
         bgVRAMClearNeeded_ = false;
         if (graphicsMode == 1)
-            isUsingBGRenderer_19cc_ = true;
+            isUsingBGRenderer_ = true;
         else if (graphicsMode == 1)
             unknown_19ce_ = true;
 
-        if (isUsingBGRenderer_19cc_)
+        if (isUsingBGRenderer_)
         {
             bgVRAMClearNeeded_ = true;
             firstGlyphToDraw_ = 0;
@@ -2431,13 +2431,13 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
 
         if (unknown_19ce_)
         {
-            unknown_44_ = 0;
-            ClearGlyphTextureVRAM(textureArena_1e28_);
+            lastFrameTextPosition_ = 0;
+            ClearGlyphTextureVRAM(textureArena_);
         }
 
-        SubstituteJpnVariables(fontSize_, msg, pageScratchBuffer_60_);
-        SubstituteJpnTags(pageScratchBuffer_60_, scratchBuffer_64_);
-        LoadFirstPage(scratchBuffer_64_);
+        SubstituteJpnVariables(fontSize_, msg, scratchBufferA_);
+        SubstituteJpnTags(scratchBufferA_, scratchBufferB_);
+        LoadFirstPage(scratchBufferB_);
         ConfigureMainTextBox(2, 116, 252, 74);
         textX_ = 2;
         textY_ = 126;
@@ -2461,31 +2461,31 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
                 }
             }
         }
-        memset(substructOrArray_95c_, 0, sizeof(substructOrArray_95c_));
-        memset(substructOrArray_97c_, 0, sizeof(substructOrArray_97c_));
+        memset(unknown_95c_, 0, sizeof(unknown_95c_));
+        memset(unknown_97c_, 0, sizeof(unknown_97c_));
         unknown_994_ = -1;
-        unknown_19bc_ = 0;
-        pauseType_9a0_ = 5;
+        unknown_19bc_ = false;
+        pauseType_ = 5;
         voiceSfxEnabled_ = true;
-        speakerVoiceType_99c_ = 0;
-        cursorBlinkTimer_19ae_ = 0;
-        cursorVisibleThisFrame_19af_ = false;
+        speakerVoiceType_ = 0;
+        nextPageCursorBlinkTimer_ = 0;
+        isNextPageCursorVisibleThisFrame_ = false;
         unknown_19b5_ = 0;
-        unknown_19c5_ = 0;
-        cursorPresent_19ca_ = true;
+        fastForward_ = false;
+        isNextPageCursorPresent_ = true;
         isVerticalScrollInProgress_ = false;
         for (int i = 0; i < 2; i++)
             clipWindows_[i].SetEnabled(false);
-        if (textureArena_1e28_ != NULL)
-            textureArena_1e28_->Reset(); 
+        if (textureArena_ != NULL)
+            textureArena_->Reset(); 
     }
 }
 
 void TextManager::PlayVoiceSoundEffect()
 {
-    if (voicePlaybackState_19b3_ == 1 || !voiceSfxEnabled_)
+    if (voicePlaybackState_ == 1 || !voiceSfxEnabled_)
         return;
-    switch (speakerVoiceType_99c_)
+    switch (speakerVoiceType_)
     {
     case 0: // default / neutral pitch
         func_0205fd8c(data_021086a4, 10, &s_unknownSoundObject);
@@ -2497,32 +2497,32 @@ void TextManager::PlayVoiceSoundEffect()
         func_0205fd8c(data_021086a4, 11, &s_unknownSoundObject);
         break;
     }
-    voicePlaybackState_19b3_ = 1;
+    voicePlaybackState_ = 1;
 }
 
 void TextManager::StopVoiceSoundEffect()
 {
-    if (voicePlaybackState_19b3_ == 0 || !voiceSfxEnabled_)
+    if (voicePlaybackState_ == 0 || !voiceSfxEnabled_)
         return;
     func_0205fda8(data_021086a4, &s_unknownSoundObject, 0);
-    voicePlaybackState_19b3_ = 0;
+    voicePlaybackState_ = 0;
 }
 
 void TextManager::UpdateCursorBlink()
 {
-    if (pauseType_9a0_ == 1 || pauseType_9a0_ == 3 || pauseType_9a0_ == 2)
+    if (pauseType_ == 1 || pauseType_ == 3 || pauseType_ == 2)
     {
-        if (cursorPresent_19ca_)
+        if (isNextPageCursorPresent_)
         {
-            cursorBlinkTimer_19ae_++;
-            cursorBlinkTimer_19ae_ &= 0x1f;
-            cursorVisibleThisFrame_19af_ = cursorBlinkTimer_19ae_ > 15;
+            nextPageCursorBlinkTimer_++;
+            nextPageCursorBlinkTimer_ &= 0x1f;
+            isNextPageCursorVisibleThisFrame_ = nextPageCursorBlinkTimer_ > 15;
         }
     }
     else
     {
-        cursorBlinkTimer_19ae_ = 0;
-        cursorVisibleThisFrame_19af_ = false;
+        nextPageCursorBlinkTimer_ = 0;
+        isNextPageCursorVisibleThisFrame_ = false;
     }
 }
 
@@ -2532,25 +2532,25 @@ void TextManager::HandleUnknownInput_02045740()
     unknown_958_ &= 0x1f;
     if (g_keyManager.TestKeysPressed(KEY_UP))
     {
-        chosenAnswer_954_--;
-        if (chosenAnswer_954_ < 0)
-            chosenAnswer_954_ = gyouParameter_9a4_ - 1;
-        unknown_994_ = chosenAnswer_954_;
+        chosenQuestionResponse_--;
+        if (chosenQuestionResponse_ < 0)
+            chosenQuestionResponse_ = unknownGyouParameter_ - 1;
+        unknown_994_ = chosenQuestionResponse_;
         unknown_958_ = 0;
     }
     else if (g_keyManager.TestKeysPressed(KEY_DOWN))
     {
-        chosenAnswer_954_++;
-        if (chosenAnswer_954_ >= gyouParameter_9a4_)
-            chosenAnswer_954_ = 0;
-        unknown_994_ = chosenAnswer_954_;
+        chosenQuestionResponse_++;
+        if (chosenQuestionResponse_ >= unknownGyouParameter_)
+            chosenQuestionResponse_ = 0;
+        unknown_994_ = chosenQuestionResponse_;
         unknown_958_ = 0;
     }
 }
 
 int TextManager::GetChosenAnswer() const
 {
-    return chosenAnswer_954_;
+    return chosenQuestionResponse_;
 }
 
 void BlitGlyphTo4BitPixelBuffer(short x, short y, unsigned char color,
@@ -2624,7 +2624,7 @@ int TextManager::AllocateTextGlyph(const char* text, int jpnGlyphIndex, unsigned
     unsigned char* refcounts = glyphRefcounts_;
     RenderGlyph* glyphs = renderGlyphs_;
 
-    int vramSlot = AcquireGlyphVRAM(substruct_2cc_, sizeof(substruct_2cc_));
+    int vramSlot = AcquireGlyphVRAM(glyphVRAMAllocationStatus_, sizeof(glyphVRAMAllocationStatus_));
     if (vramSlot < 0)
         return 0;
 
@@ -2633,7 +2633,7 @@ int TextManager::AllocateTextGlyph(const char* text, int jpnGlyphIndex, unsigned
         if (refcounts[i] != 0)
             continue;
 
-        if (textureArena_1e28_ != NULL)
+        if (textureArena_ != NULL)
         {
             const void* bitmap = GetMonospaceGlyphBitmap(fontSize, jpnGlyphIndex);
             GlyphPixelBuffer* stagingPixelBuffer = &staging->glyphPixelData[vramSlot];
@@ -2642,7 +2642,7 @@ int TextManager::AllocateTextGlyph(const char* text, int jpnGlyphIndex, unsigned
             RenderGlyph* glyph = &glyphs[i];
             bool shadow = false;
             bool outline = false;
-            if (!isUsingBGRenderer_19cc_)
+            if (!isUsingBGRenderer_)
             {
                 short fullWidth = halfWidth * 2; // why do this
                 memset(stagingPixelBuffer, 0, sizeof(GlyphPixelBuffer));
@@ -2651,7 +2651,7 @@ int TextManager::AllocateTextGlyph(const char* text, int jpnGlyphIndex, unsigned
                 if (isIconChar && fontSize == 8)
                     isIconCharSize8 = true;
                 
-                if ((effects_195b_ & 0x80) || isIconCharSize8)
+                if ((textEffects_ & 0x80) || isIconCharSize8)
                 {
                     if (isIconCharSize8)
                     {
@@ -2701,7 +2701,7 @@ int TextManager::AllocateTextGlyph(const char* text, int jpnGlyphIndex, unsigned
                         }
                     }
                 }
-                else if (effects_195b_ & 2)
+                else if (textEffects_ & 2)
                 {
                     shadow = true;
                     BlitGlyphTo4BitPixelBuffer(
@@ -2721,7 +2721,7 @@ int TextManager::AllocateTextGlyph(const char* text, int jpnGlyphIndex, unsigned
                         stagingPixelBuffer, 16, 16);
                 }
             }
-            glyph->Populate(text, stagingPixelBuffer, vramSlot, i * 0x80 + textureArena_1e28_->GetImageVRAMOffset(), fontSize);
+            glyph->Populate(text, stagingPixelBuffer, vramSlot, i * 0x80 + textureArena_->GetImageVRAMOffset(), fontSize);
             if (outline)
                 glyph->hasOutline = true;
             if (shadow)
@@ -2746,12 +2746,12 @@ int TextManager::GetAllocatedGlyphHandle(const char* text, int fontSize)
             rg->characterBytes[1] == text[1] && 
             fontSize == rg->fontSize)
         {
-            if (effects_195b_ & 0x80)
+            if (textEffects_ & 0x80)
             {
                 if (rg->hasOutline)
                     return i;
             }
-            else if (effects_195b_ & 2)
+            else if (textEffects_ & 2)
             {
                 if (rg->hasShadow)
                     return i;
@@ -2760,7 +2760,7 @@ int TextManager::GetAllocatedGlyphHandle(const char* text, int fontSize)
                 return i;
         }
         activeGlyphsChecked++;
-        if (activeGlyphsChecked == numGlyphsInUse_9b4_)
+        if (activeGlyphsChecked == numAllocatedGlyphs_)
             break;
     }
     return -1;
@@ -2771,14 +2771,14 @@ void TextManager::EnterManualTextMode()
     isManualTextMode_ = true;
     // jpn version keeps 14 glyphs around all the time, namely
     // ‚O‚P‚Q‚R‚S‚T‚U‚V‚W‚X‚f‚Í‚¢‚¦ (the last 3 can spell yes and no)
-    numGlyphsInUse_9b4_ = 14;
+    numAllocatedGlyphs_ = 14;
     for (int i = 14; i < 0x80; i++)
     {
         renderGlyphs_[i].Destroy();
         glyphRefcounts_[i] = 0;
     }
-    if (textureArena_1e28_ != NULL)
-        textureArena_1e28_->Reset();
+    if (textureArena_ != NULL)
+        textureArena_->Reset();
 }
 
 unsigned short TextManager::AllocateTextGlyphs(const char *text, unsigned short *outWords, unsigned char fontSize)
@@ -2791,8 +2791,8 @@ unsigned short TextManager::AllocateTextGlyphs(const char *text, unsigned short 
     unsigned short counter = 0;
     int srcIndex = 0;
     int dstIndex = 0;
-    if (textureArena_1e28_ != NULL)
-        textureArena_1e28_->Restore();
+    if (textureArena_ != NULL)
+        textureArena_->Restore();
 
     while (true)
     {
@@ -2832,8 +2832,8 @@ unsigned short TextManager::AllocateTextGlyphs(const char *text, unsigned short 
                 if (resourceIndex == -1)
                 {
                     outWords[dstIndex] = AllocateTextGlyph(transformedText + srcIndex, glyphIndex, fontSize);
-                    numGlyphsInUse_9b4_++;
-                    numGlyphsInUse_9b4_ &= 0x7f;
+                    numAllocatedGlyphs_++;
+                    numAllocatedGlyphs_ &= 0x7f;
                 }
                 else
                 {
@@ -2852,8 +2852,8 @@ unsigned short TextManager::AllocateTextGlyphs(const char *text, unsigned short 
             counter++;
         }
     }
-    if (textureArena_1e28_ != NULL)
-        textureArena_1e28_->Save();
+    if (textureArena_ != NULL)
+        textureArena_->Save();
     return counter;
 }
 
@@ -3066,25 +3066,25 @@ void TextManager::FreeTextGlyphs(int fontSize, unsigned short* wordList, int len
         if (glyphRefcounts_[word] == 0)
         {
             rglyph->Destroy();
-            numGlyphsInUse_9b4_--;
-            numGlyphsInUse_9b4_ &= 0x7f;
+            numAllocatedGlyphs_--;
+            numAllocatedGlyphs_ &= 0x7f;
         }
     }
 }
 
 void TextManager::ClearCachedData()
 {
-    partyMemberIndex_1880_ = -1;
-    memset(actorBuffer_3ac_, 0, sizeof(actorBuffer_3ac_));
-    memset(selBuffer_3ec_, 0, sizeof(selBuffer_3ec_));
-    memset(targetBuffer_42c_, 0, sizeof(targetBuffer_42c_));
-    memset(actionBuffer_46c_, 0, sizeof(actionBuffer_46c_));
-    memset(jpReflexBuffer_jp_33c_, 0, sizeof(jpReflexBuffer_jp_33c_));
-    memset(customStrings_4ac_, 0, sizeof(customStrings_4ac_));
-    memset(valueLookup_8b0_, 0, sizeof(valueLookup_8b0_));
-    memset(valueAlignments_8f1_, 0, sizeof(valueAlignments_8f1_));
-    memset(valueWidths_902_, 0, sizeof(valueWidths_902_));
-    combatTextNumber_8ac_ = 0;
+    partyMemberIndex_ = -1;
+    memset(actorString_, 0, sizeof(actorString_));
+    memset(selectionString_, 0, sizeof(selectionString_));
+    memset(targetString_, 0, sizeof(targetString_));
+    memset(actionString_, 0, sizeof(actionString_));
+    memset(reflexString_, 0, sizeof(reflexString_));
+    memset(customStrings_, 0, sizeof(customStrings_));
+    memset(customNumbers_, 0, sizeof(customNumbers_));
+    memset(numberAlignments_, 0, sizeof(numberAlignments_));
+    memset(numberLengths_, 0, sizeof(numberLengths_));
+    combatTextNumber_ = 0;
     unknown_901_ = 0;
     unknown_8f0_ = 0;
     unknown_2e8_ = 0;
@@ -3100,58 +3100,58 @@ static void CopyStringSafe(const char* src, char* dst, int bufferSize)
 
 void TextManager::StorePartyMemberIndex(char idx)
 {
-    partyMemberIndex_1880_ = idx;
+    partyMemberIndex_ = idx;
 }
 
 void TextManager::StoreActorString(const char *str)
 {
-    CopyStringSafe(str, actorBuffer_3ac_, sizeof(actorBuffer_3ac_));
+    CopyStringSafe(str, actorString_, sizeof(actorString_));
 }
 
 void TextManager::StoreSelString(const char *str)
 {
-    CopyStringSafe(str, selBuffer_3ec_, sizeof(selBuffer_3ec_));
+    CopyStringSafe(str, selectionString_, sizeof(selectionString_));
 }
 
 void TextManager::StoreTargetString(const char *str)
 {
-    CopyStringSafe(str, targetBuffer_42c_, sizeof(targetBuffer_42c_));
+    CopyStringSafe(str, targetString_, sizeof(targetString_));
 }
 
 void TextManager::StoreActionString(const char *str)
 {
-    CopyStringSafe(str, actionBuffer_46c_, sizeof(actionBuffer_46c_));
+    CopyStringSafe(str, actionString_, sizeof(actionString_));
 }
 
 void TextManager::StoreCombatTextNumber(int number)
 {
-    combatTextNumber_8ac_ = number;
+    combatTextNumber_ = number;
 }
 
 void TextManager::StoreCustomString(int index, const char *str)
 {
     if (str == NULL || index < 0 || index >= 16)
         return;
-    strncpy(customStrings_4ac_[index], str, sizeof(customStrings_4ac_[index]) - 1);
-    customStrings_4ac_[index][sizeof(customStrings_4ac_[index]) - 1] = '\0';
+    strncpy(customStrings_[index], str, sizeof(customStrings_[index]) - 1);
+    customStrings_[index][sizeof(customStrings_[index]) - 1] = '\0';
 }
 
 void TextManager::StoreCustomValue(int index, int value)
 {
     if (index >= 0 && index < 16)
-        valueLookup_8b0_[index] = value;
+        customNumbers_[index] = value;
 }
 
 void TextManager::SetValueAlignment(int index, int alignment)
 {
     if(index >= 0 && index < 16)
-        valueAlignments_8f1_[index] = alignment;
+        numberAlignments_[index] = alignment;
 }
 
 void TextManager::SetValueLength(int index, int length)
 {
     if (index >= 0 && index < 16)
-        valueWidths_902_[index] = length;
+        numberLengths_[index] = length;
 }
 
 void TextManager::ProcessMarkup(int fontSize, const char* input, char* output)
