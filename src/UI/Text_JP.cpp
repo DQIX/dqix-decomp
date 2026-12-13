@@ -317,8 +317,6 @@ int AddCursorTag(char* buffer, int cursorPos)
     return writePos + sprintf(writePos, "<CURSOR=%d>", cursorPos) - buffer;
 }
 
-// not sure of purpose, but used in bank when depositing/withdrawing.
-// removing it doesn't get rid of the arrows though
 int AddUATag(char* buffer, int arg1, int arg2, int arg3)
 {
     char* writePos = buffer + func_020d4a54(buffer);
@@ -337,28 +335,24 @@ int Unused_AddDATag(char* buffer, int arg1, int arg2, int arg3)
     return writePos + sprintf(writePos, "<DA=%d,%d,%d>", arg1, arg2, arg3) - buffer;
 }
 
-// same call site as UA (bank)
 int AddDBTag(char* buffer, int arg1, int arg2, int arg3)
 {
     char* writePos = buffer + func_020d4a54(buffer);
     return writePos + sprintf(writePos, "<DB=%d,%d,%d>", arg1, arg2, arg3) - buffer;
 }
 
-// used once in overlay 17 with args 3,2, not sure of purpose
 int AddTenTag(char* buffer, int dotCount, int dotSize)
 {
     char* writePos = buffer + func_020d4a54(buffer);
     return writePos + sprintf(writePos, "<TEN=%d,%d>", dotCount, dotSize) - buffer;
 }
 
-// used for e.g. "Whose?" when assigning skill points out of battle
 int AddTitleTag(char* buffer, const char* text, int yCoord)
 {
     char* writePos = buffer + func_020d4a54(buffer);
     return writePos + sprintf(writePos, "<TITLE=%d>%s</TITLE>", yCoord, text) - buffer;
 }
 
-// used somewhere in overlay 3 (shops, inn, bank?) but I couldn't find it
 int AddTalkTag(char* buffer, const char* text)
 {
     char* writePos = buffer + func_020d4a54(buffer);
@@ -895,7 +889,7 @@ void TextManager::ConfigureForOverworldMessage()
     textVSpacing_ = 16;
     ConfigureMainTextBox(12, 144, 256, 48);
     voiceSfxEnabled_ = false;
-    isWindowVisible_ = false;
+    isBoxVisible_ = false;
     textEffects_ |= 2;
 }
 
@@ -938,7 +932,7 @@ void TextManager::Initialize()
     }
     chosenQuestionResponse_ = 0;
     unknown_958_ = 0;
-    clippingEnabled_ = 0;
+    clippingEnabled_ = false;
     clipWindows_[0].Initialize(0, 0);
     clipWindows_[1].Initialize(0, 1);
     mainTextBox_.Reset();
@@ -947,7 +941,7 @@ void TextManager::Initialize()
     boxGraphics_.activeBox_ = &mainTextBox_;
     boxGraphics_.SetBoxPosition(0, 128);
     boxGraphics_.SetBoxSize(256, 64);
-    isWindowVisible_ = true;
+    isBoxVisible_ = true;
     textureArena_ = NULL;
     isUsingBGRenderer_ = false;
     ResetTextBGLayers();
@@ -993,7 +987,7 @@ void TextManager::Initialize()
     maybeQuestID_ = -1;
     voiceVolumeTable_[0] = voiceVolumeTable_[1] = voiceVolumeTable_[2]
         = voiceVolumeTable_[3] = 127;
-    fontSize_ = 12;
+    jpFontSize_ = 12;
     textEffects_ = 0;
     acceptLInput_ = false;
     acceptRInput_ = false;
@@ -1001,9 +995,9 @@ void TextManager::Initialize()
     isUsingBGRenderer_ = false;
     unknown_19ce_ = false;
     func_020bdb44(&s_unknownSoundObject);
-    autoTimerPaused_ = 0;
+    autoTimerPaused_ = false;
     overrideAutoParameter_ = -1;
-    isWindowVisible_ = false;
+    isBoxVisible_ = false;
 }
 
 void TextManager::RecordWaitTimeValue(int value, int slot)
@@ -1057,7 +1051,7 @@ void TextManager::ResetBoxes()
     boxGraphics_.activeBox_ = &speakerTextBox_;
     boxGraphics_.ResetBoxStatus();
     boxGraphics_.activeBox_ = &mainTextBox_;
-    isWindowVisible_ = false;
+    isBoxVisible_ = false;
     nextPageCursorBlinkTimer_ = 0;
     isNextPageCursorVisibleThisFrame_ = false;
     unknown_19bd_ = false;
@@ -1068,7 +1062,7 @@ void TextManager::ResetBoxes()
 void TextManager::ResetTextBGLayers()
 {
     pauseType_ = 0;
-    maybeMasterEnable_ = 0;
+    maybeMasterEnable_ = false;
     if (isUsingBGRenderer_)
     {
         isUsingBGRenderer_ = false;
@@ -1111,7 +1105,7 @@ void TextManager::Close()
     boxGraphics_.activeBox_ = &speakerTextBox_;
     boxGraphics_.ResetBoxStatus();
     boxGraphics_.activeBox_ = &mainTextBox_;
-    isWindowVisible_ = false;
+    isBoxVisible_ = false;
     npcID_ = -1;
     prevNPCRotation_ = 0;
 }
@@ -1123,10 +1117,10 @@ void TextManager::InitializeRenderGlyphs()
 
     static const unsigned short glyphPalette[] =
     {
-        0x0000, 0x18c6, 0x18c6, 0x7fff,
-        0x0f0a, 0x0f0a, 0x56b5, 0x6b5a,
-        0x7fff, 0x7fff, 0x7fff, 0x7fff,
-        0x7fff, 0x14a5, 0x0000, 0x7fff
+        RGB15(0, 0, 0), RGB15(6, 6, 6), RGB15(6, 6, 6), RGB15(31, 31, 31),
+        RGB15(10, 24, 3), RGB15(10, 24, 3), RGB15(21, 21, 21), RGB15(26, 26, 26),
+        RGB15(31, 31, 31), RGB15(31, 31, 31), RGB15(31, 31, 31), RGB15(31, 31, 31),
+        RGB15(31, 31, 31), RGB15(5, 5, 5), RGB15(0, 0, 0), RGB15(31, 31, 31),
     };
 
     StageMemoryToVRAM(VRAMSubregion_TexturePalette,
@@ -1354,25 +1348,25 @@ void TextManager::RefreshGraphics(bool arg)
         GetBoxShakeOffset(&shakeX, &shakeY);
         ClearBGRenderer(bgRenderer_);
 
-        BGTextUIControl* ui = bgRenderer_;
-        unsigned char* pixelBuffer = ui->charBuffer_;
+        BGTextUIControl* bgUI = bgRenderer_;
+        unsigned char* pixelBuffer = bgUI->charBuffer_;
         if (pixelBuffer != NULL)
         {
-            ui->charBuffer_ = pixelBuffer; // wtf?
+            bgUI->charBuffer_ = pixelBuffer; // wtf?
             isUsingBGRenderer_ = false;
             InternalDraw(true);
             isUsingBGRenderer_ = true;
             if (isBoxShakeInProgress_)
-                firstGlyphToDraw_ = 0;
+                maybeFirstGlyphToDraw_ = 0;
 
             TextBoxBounds mainBoxBounds, speakerBoxBounds, optionBoxBounds;
             mainBoxBounds.Clear();
             speakerBoxBounds.Clear();
             optionBoxBounds.Clear();
 
-            if ((maybeMasterEnable_ && isWindowVisible_) || isBoxPersistent_)
+            if ((maybeMasterEnable_ && isBoxVisible_) || isBoxPersistent_)
             {
-                if (isWindowVisible_)
+                if (isBoxVisible_)
                 {
                     ConfigureMainTextBox(2, 116, 252, 74);
                     mainBoxBounds.SetBounds(shakeX + 2, shakeY + 116, 252, 74);
@@ -1380,21 +1374,21 @@ void TextManager::RefreshGraphics(bool arg)
                     mainBoxBounds.SetBounds(2, 116, 252, 74);
                 }
 
-                if (hasSpeaker_ != 0 && speakerIdentified_ != 0)
+                if (hasSpeaker_ && speakerIdentified_)
                 {
-                    BoxGraphics3D* substruct = &boxGraphics_;
-                    substruct->activeBox_ = &speakerTextBox_;
-                    if (substruct->IsBoxActive())
+                    BoxGraphics3D* boxGfx = &boxGraphics_;
+                    boxGfx->activeBox_ = &speakerTextBox_;
+                    if (boxGfx->IsBoxActive())
                     {
                         short boxX, boxY, boxW, boxH;
-                        substruct->GetBoxPosition(&boxX, &boxY);
-                        substruct->GetBoxSize(&boxW, &boxH);
+                        boxGfx->GetBoxPosition(&boxX, &boxY);
+                        boxGfx->GetBoxSize(&boxW, &boxH);
 
                         speakerBoxBounds.SetBounds(boxX + shakeX, boxY + shakeY, boxW, boxH);
                         DrawTextBoxBorder2D(bgRenderer_, &speakerBoxBounds);
                         speakerBoxBounds.SetBounds(boxX, boxY, boxW, boxH);
                     }
-                    substruct->activeBox_ = &mainTextBox_;
+                    boxGfx->activeBox_ = &mainTextBox_;
                 }
 
                 if (pauseType_ == 6 && isDialogueOptionMenuActive_ && dialogueOptions_.visible_)
@@ -1407,17 +1401,17 @@ void TextManager::RefreshGraphics(bool arg)
                 }
             }
 
-            BGTextUIControl* elt = bgRenderer_;
-            if (elt != NULL)
+            BGTextUIControl* bgRenderer = bgRenderer_;
+            if (bgRenderer != NULL)
             {
                 short i;
-                short tileX = elt->leftTile_;
-                short tileY = elt->topTile_;
-                short numTilesX = elt->widthInTiles_;
+                short tileX = bgRenderer->leftTile_;
+                short tileY = bgRenderer->topTile_;
+                short numTilesX = bgRenderer->widthInTiles_;
                 int vramOffset = (tileX + 32 * tileY) * 32;
                 const unsigned char* source;
-                short numTilesY = elt->heightInTiles_;
-                source = elt->charBuffer_;
+                short numTilesY = bgRenderer->heightInTiles_;
+                source = bgRenderer->charBuffer_;
                 for (i = 0; i < numTilesY; i++)
                 {
                     int rowSize = numTilesX * 32;
@@ -1437,9 +1431,9 @@ void TextManager::RefreshGraphics(bool arg)
             if (pauseType_ != 1 && pauseType_ != 0)
             {
                 memset(s_stagingSpace->backgroundIndexBuffer, 0, 0x800);
-                if (((maybeMasterEnable_ && isWindowVisible_) || isBoxPersistent_))
+                if (((maybeMasterEnable_ && isBoxVisible_) || isBoxPersistent_))
                 {
-                    if (isWindowVisible_)
+                    if (isBoxVisible_)
                     {
                         unsigned short* windowTiles = s_stagingSpace->backgroundIndexBuffer;
                         DrawTextBoxBackground(windowTiles, &mainBoxBounds, 0);
@@ -1450,13 +1444,13 @@ void TextManager::RefreshGraphics(bool arg)
                     }
                 }
 
-                if (!isWindowVisible_)
+                if (!isBoxVisible_)
                     StageMemoryToVRAM(VRAMSubregion_MainBG2Screen,
                         s_stagingSpace->backgroundIndexBuffer, 0,
                         sizeof(s_stagingSpace->backgroundIndexBuffer),
                         true, false);
                 
-                if (startTextPosition_ == currentTextPosition_ || maybeMasterEnable_ == 0)
+                if (startTextPosition_ == currentTextPosition_ || !maybeMasterEnable_)
                 {
                     StagingSpace* stagingSpace = s_stagingSpace;
                     for (unsigned short i = 0; i < 0x100; i++)
@@ -1474,7 +1468,7 @@ void TextManager::RefreshGraphics(bool arg)
 
         FreeVRAMStagingMemory(bgRenderer_->charBuffer_);
 
-        if (maybeMasterEnable_ == 0)
+        if (!maybeMasterEnable_)
         {
             DestroyRenderGlyphs();
             ResetTextBGLayers();
@@ -1488,7 +1482,7 @@ void TextManager::RefreshGraphics(bool arg)
     for (int i = 0; i < 2; i++)
         clipWindows_[i].SetEnabled(false);
 
-    if (arg && maybeMasterEnable_ == 0)
+    if (arg && !maybeMasterEnable_)
         return;
 
     if (textureArena_ != NULL)
@@ -1599,7 +1593,7 @@ bool TextManager::TryAdvanceMessage()
         nextPageCursorBlinkTimer_ = 0;
         isNextPageCursorVisibleThisFrame_ = false;
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         lastFrameTextPosition_ = 0;
         voiceSoundEffectTimer_ = 0;
         ReleaseMainMessageGlyphs();
@@ -1690,13 +1684,13 @@ void TextManager::DrawDialogueOptions(bool use2D)
         dialogueOptions_.Draw(use2D);
 }
 
-static void GetCursorDrawPosition(const BGTextUIControl* elt, short* outX, short* outY)
+static void GetCursorDrawPosition(const BGTextUIControl* bgRenderer, short* outX, short* outY)
 {
-    if (elt == NULL)
+    if (bgRenderer == NULL)
         return;
-    short width = elt->widthInTiles_;
-    short left = elt->leftTile_;
-    short height = elt->heightInTiles_;
+    short width = bgRenderer->widthInTiles_;
+    short left = bgRenderer->leftTile_;
+    short height = bgRenderer->heightInTiles_;
     width *= 8;
     left *= 8;
     height *= 8;
@@ -1789,8 +1783,7 @@ void TextManager::GetLineCenteringOffsets(int *outXs, int *outYs) const
 #define LOBYTE(ch) (char)((ch))
 #define HIBYTE(ch) (char)((int)(ch) >> 8)
 
-// still gets emitted but after ConvertFormatTags... so it's in the right place
-static inline void WriteControlWord(char** ppText, int control)
+static inline void WriteControlWord(char** ppText, unsigned short control)
 {
     *((*ppText)++) = control;
     *((*ppText)++) = control >> 8;
@@ -1858,13 +1851,13 @@ void TextManager::ConvertFormatTagsAndSpecialCharacters(const char* in, char* ou
             {
                 short xArg = func_020059b0(tagInner + 2);
                 WriteControlWord(&out, ControlWord_X);
-                WriteControlWord(&out, (unsigned short)xArg);
+                WriteControlWord(&out, xArg);
             }
             else if (DoesStringBeginWith(tagInner, "Y="))
             {
                 short yArg = func_020059b0(tagInner + 2);
                 WriteControlWord(&out, ControlWord_Y);
-                WriteControlWord(&out, (unsigned short)yArg);
+                WriteControlWord(&out, yArg);
             }
             else if (DoesStringBeginWith(tagInner, "XY="))
             {
@@ -1874,21 +1867,21 @@ void TextManager::ConvertFormatTagsAndSpecialCharacters(const char* in, char* ou
                     short xArg = func_020059b0(tagInner + 3);
                     short yArg = func_020059b0(secondParam + 1);
                     WriteControlWord(&out, ControlWord_XY);
-                    WriteControlWord(&out, (unsigned short)xArg);
-                    WriteControlWord(&out, (unsigned short)yArg);
+                    WriteControlWord(&out, xArg);
+                    WriteControlWord(&out, yArg);
                 }
             }
             else if (DoesStringBeginWith(tagInner, "W="))
             {
                 short wArg = func_020059b0(tagInner + 2);
                 WriteControlWord(&out, ControlWord_W);
-                WriteControlWord(&out, (unsigned short)wArg);
+                WriteControlWord(&out, wArg);
             }
             else if (DoesStringBeginWith(tagInner, "H="))
             {
                 short hArg = func_020059b0(tagInner + 2);
                 WriteControlWord(&out, ControlWord_H);
-                WriteControlWord(&out, (unsigned short)hArg);
+                WriteControlWord(&out, hArg);
             }
             else if (DoesStringBeginWith(tagInner, "WH="))
             {
@@ -1898,8 +1891,8 @@ void TextManager::ConvertFormatTagsAndSpecialCharacters(const char* in, char* ou
                     short wArg = func_020059b0(tagInner + 3);
                     short hArg = func_020059b0(secondParam + 1);
                     WriteControlWord(&out, ControlWord_WH);
-                    WriteControlWord(&out, (unsigned short)wArg);
-                    WriteControlWord(&out, (unsigned short)hArg);
+                    WriteControlWord(&out, wArg);
+                    WriteControlWord(&out, hArg);
                 }
             }
         }
@@ -2057,7 +2050,7 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
         }
         else if (CaseInsensitiveDoesStringBeginWith(in, "<WIN>"))
         {
-            isWindowVisible_ = false;
+            isBoxVisible_ = false;
             in += 5;
         }
         else if (CaseInsensitiveDoesStringBeginWith(in, "<CEN>"))
@@ -2138,7 +2131,9 @@ const char* TextManager::HandleImmediateBoxTags(const char* in)
 
             static const unsigned short colorCodeLookup[] =
             {
-                0x7fff, 0x1ff, 0x1f, 0x3ff, 0x3e0, 0x7c00, 0x7c1f, 0x7fe0, 0x3def, 0
+                RGB15(31, 31, 31), RGB15(31, 15, 0), RGB15(31, 0, 0),
+                RGB15(31, 31, 0), RGB15(0, 31, 0), RGB15(0, 0, 31),
+                RGB15(31, 0, 31), RGB15(0, 31, 31), RGB15(15, 15, 15), 0
             };
 
             for (; colorNameLookup[colorNameIdx][0] != 0; colorNameIdx++)
@@ -2308,7 +2303,7 @@ void TextManager::AddMessage(const char* msg, int graphicsMode)
         nextPageCursorBlinkTimer_ = 0;
         isNextPageCursorVisibleThisFrame_ = false;
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         ReloadBGLayers();
     }
     isUsingBGRenderer_ = false;
@@ -2323,7 +2318,7 @@ void TextManager::AddMessage(const char* msg, int graphicsMode)
         nextPageCursorBlinkTimer_ = 0;
         isNextPageCursorVisibleThisFrame_ = false;
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
     }
     if (unknown_19ce_)
     {
@@ -2349,7 +2344,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
     closeTimer_ = 0;
     textEffects_ = 0;
     fadeRescaledAlpha_ = 0;
-    fontSize_ = 12;
+    jpFontSize_ = 12;
 
     if (pauseType_ == 3)
         AddMessage(msg, graphicsMode);
@@ -2392,7 +2387,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
         unknownGyouParameter_ = 3;
         ConfigureMainTextBox(2, 128, 252, 62);
         isCentered_ = false;
-        isWindowVisible_ = true;
+        isBoxVisible_ = true;
         boxCenterX_ = 128;
         verticalScrollAmount_ = 0;
         voiceSoundEffectTimer_ = 0;
@@ -2408,10 +2403,10 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
         isInFuriganaMode_ = false;
         isBoxShakeInProgress_ = false;
         boxShakeTimer_ = 30;
-        isBoxShakePending_ = 0;
+        isBoxShakePending_ = false;
         recoveryFirstFlag_ = false;
         recoverySecondFlag_ = false;
-        unknown_19c8_ = 0;
+        unknown_19c8_ = false;
         isJinglePlaying_ = false;
         recoveryAmount_ = 0;
         isUsingBGRenderer_ = false;
@@ -2425,7 +2420,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
         if (isUsingBGRenderer_)
         {
             bgVRAMClearNeeded_ = true;
-            firstGlyphToDraw_ = 0;
+            maybeFirstGlyphToDraw_ = 0;
             ReloadBGLayers();
         }
 
@@ -2435,7 +2430,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
             ClearGlyphTextureVRAM(textureArena_);
         }
 
-        SubstituteJpnVariables(fontSize_, msg, scratchBufferA_);
+        SubstituteJpnVariables(jpFontSize_, msg, scratchBufferA_);
         SubstituteJpnTags(scratchBufferA_, scratchBufferB_);
         LoadFirstPage(scratchBufferB_);
         ConfigureMainTextBox(2, 116, 252, 74);
@@ -2600,7 +2595,7 @@ void BlitGlyphTo4BitPixelBuffer(short x, short y, unsigned char color,
 
 static inline bool IsIconCharacter(const char* text)
 {
-    static const char iconLookup[] =
+    static const char iconLookup[] = // this is one string, I added spaces to make it more readable
         "\xea\x40" "\xea\x41" "\xea\x42" "\xea\x43" "\xea\x44"
         "\xea\x45" "\xea\x46" "\xea\x47" "\xea\x48" "\xea\x49";
 
@@ -2769,7 +2764,7 @@ int TextManager::GetAllocatedGlyphHandle(const char* text, int fontSize)
 void TextManager::EnterManualTextMode()
 {
     isManualTextMode_ = true;
-    // jpn version keeps 14 glyphs around all the time, namely
+    // jpn version keeps 14 glyphs around at all times, namely
     // ‚O‚P‚Q‚R‚S‚T‚U‚V‚W‚X‚f‚Í‚¢‚¦ (the last 3 can spell yes and no)
     numAllocatedGlyphs_ = 14;
     for (int i = 14; i < 0x80; i++)
@@ -2798,7 +2793,7 @@ unsigned short TextManager::AllocateTextGlyphs(const char *text, unsigned short 
     {
         if (dstIndex > 0 && outWords[dstIndex - 1] == ControlWord_End)
             break;
-        unsigned short controlCopy, control;
+        unsigned short control;
         memcpy(&control, transformedText + srcIndex, 2);
         if ((control & 0xff00) == 0xff00)
         {
@@ -3095,7 +3090,7 @@ static void CopyStringSafe(const char* src, char* dst, int bufferSize)
     if (src == NULL || dst == NULL)
         return;
     strncpy(dst, src, bufferSize - 1);
-    dst[bufferSize - 1] = '\0';
+    dst[bufferSize - 1] = 0;
 }
 
 void TextManager::StorePartyMemberIndex(char idx)
@@ -3108,7 +3103,7 @@ void TextManager::StoreActorString(const char *str)
     CopyStringSafe(str, actorString_, sizeof(actorString_));
 }
 
-void TextManager::StoreSelString(const char *str)
+void TextManager::StoreSelectionString(const char *str)
 {
     CopyStringSafe(str, selectionString_, sizeof(selectionString_));
 }
@@ -3136,19 +3131,19 @@ void TextManager::StoreCustomString(int index, const char *str)
     customStrings_[index][sizeof(customStrings_[index]) - 1] = '\0';
 }
 
-void TextManager::StoreCustomValue(int index, int value)
+void TextManager::StoreCustomNumber(int index, int value)
 {
     if (index >= 0 && index < 16)
         customNumbers_[index] = value;
 }
 
-void TextManager::SetValueAlignment(int index, int alignment)
+void TextManager::SetNumberAlignment(int index, int alignment)
 {
     if(index >= 0 && index < 16)
         numberAlignments_[index] = alignment;
 }
 
-void TextManager::SetValueLength(int index, int length)
+void TextManager::SetNumberLength(int index, int length)
 {
     if (index >= 0 && index < 16)
         numberLengths_[index] = length;

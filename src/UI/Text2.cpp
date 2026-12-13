@@ -342,7 +342,7 @@ void TextManager::AdvanceAutoTimer(unsigned int ticks)
     nextPageCursorBlinkTimer_ = 0;
     isNextPageCursorVisibleThisFrame_ = 0;
     bgVRAMClearNeeded_ = true;
-    firstGlyphToDraw_ = 0;
+    maybeFirstGlyphToDraw_ = 0;
     lastFrameTextPosition_ = 0;
 
     ReleaseMainMessageGlyphs();
@@ -381,7 +381,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
     if (UpdateNPCReaction(numTicks))
         return;
     
-    if (isWindowVisible_)
+    if (isBoxVisible_)
     {
         boxGraphics_.Update(numTicks);
         if (boxGraphics_.IsBoxHidden())
@@ -450,7 +450,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
         }
     }
 
-    if (offsetPastSpeakerEnd_ < 0 && unknown_19c8_ == 0)
+    if (offsetPastSpeakerEnd_ < 0 && !unknown_19c8_)
     {
         voiceSoundEffectTimer_ = 0;
         StopVoiceSoundEffect();
@@ -657,12 +657,12 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             }
             else if (word == ControlWord_WinOn)
             {
-                isWindowVisible_ = true;
+                isBoxVisible_ = true;
                 bgVRAMClearNeeded_ = true;
             }
             else if (word == ControlWord_WinOff)
             {
-                isWindowVisible_ = false;
+                isBoxVisible_ = false;
                 bgVRAMClearNeeded_ = true;
             }
             else if (word == ControlWord_CenOn)
@@ -950,7 +950,7 @@ void TextManager::InternalDraw(bool use2D)
     int shakeX, shakeY;
     GetBoxShakeOffset(&shakeX, &shakeY);
 
-    if ((maybeMasterEnable_ && isWindowVisible_) || isBoxPersistent_ != 0)
+    if ((maybeMasterEnable_ && isBoxVisible_) || isBoxPersistent_ != 0)
     {
         if (isBoxPersistent_ != 0 && boxGraphics_.IsBoxHidden())
         {
@@ -958,7 +958,7 @@ void TextManager::InternalDraw(bool use2D)
             boxGraphics_.Update(1);
         }
 
-        if (maybeMasterEnable_ && isWindowVisible_)
+        if (maybeMasterEnable_ && isBoxVisible_)
             DrawSpeakerName(use2D);
 
         short boxX, boxY;
@@ -1079,7 +1079,7 @@ void TextManager::InternalDraw(bool use2D)
 
         if (use2D)
         {
-            if (firstGlyphToDraw_ <= wordIndex)
+            if (maybeFirstGlyphToDraw_ <= wordIndex)
                 RenderGlyph2D(bgRenderer_, rglyph, offsetX, offsetY + 2, 15);
         }
         else if (unknown_19ce_)
@@ -1145,7 +1145,7 @@ void TextManager::InternalDraw(bool use2D)
     }
 
     DrawBlinkingCursor(use2D);
-    firstGlyphToDraw_ = numWords;
+    maybeFirstGlyphToDraw_ = numWords;
 
     if (!unknown_19ce_)
         return;
@@ -1312,7 +1312,7 @@ void TextManager::ProcessYesNoInput(int input)
         SubmitQuestionResponse(ControlWord_Yes, currentPageEndInFull_);
         dialogueOptions_.Destroy();
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         break;
     case 1: // no
         if (!silentYesNo && !silentNo)
@@ -1324,7 +1324,7 @@ void TextManager::ProcessYesNoInput(int input)
         SubmitQuestionResponse(ControlWord_No, currentPageEndInFull_);
         dialogueOptions_.Destroy();
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         break;
     default:
         break;
@@ -1341,7 +1341,7 @@ void TextManager::ProcessUkeYameInput(int input)
         SubmitQuestionResponse(ControlWord_Uke, currentPageEndInFull_);
         dialogueOptions_.Destroy();
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         break;
     case 1: // decline (yame)
         func_0205eaa0(data_02108760, 1, 0);
@@ -1352,7 +1352,7 @@ void TextManager::ProcessUkeYameInput(int input)
         SubmitQuestionResponse(ControlWord_Yame, currentPageEndInFull_);
         dialogueOptions_.Destroy();
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         break;
     default:
         break;
@@ -3695,7 +3695,7 @@ char* TextManager::HandleImmediateTags(char* input)
 
         if (CaseInsensitiveDoesStringBeginWith(input, "<WIN>"))
         {
-            isWindowVisible_ = false; // seems WIN is short for windowless...
+            isBoxVisible_ = false; // seems WIN is short for windowless...
             input += 5;
             continue;
         }
@@ -4382,7 +4382,7 @@ void TextManager::GetBoxShakeOffset(int *outX, int *outY)
     if (!isBoxShakeInProgress_)
         return;
     bgVRAMClearNeeded_ = true;
-    firstGlyphToDraw_ = 0;
+    maybeFirstGlyphToDraw_ = 0;
     int index = boxShakeTimer_ & 3;
 
     // note: shake x values are { -2, 0, 0, 0 }

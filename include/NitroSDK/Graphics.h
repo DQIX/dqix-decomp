@@ -30,6 +30,8 @@
 #define BGCNT_MASK_BG01_EXTENDED_PALETTE 0x2000
 #define BGCNT_MASK_SCREEN_SIZE 0xc000
 
+#define RGB15(r, g, b) (((r)) | ((g) << 5) | ((b) << 10))
+
 // returns 0 for touch screen, 1 for top screen
 inline int GetCurrentMainScreen()
 {

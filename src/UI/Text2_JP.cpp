@@ -390,7 +390,7 @@ void TextManager::AdvanceAutoTimer(unsigned int ticks)
     nextPageCursorBlinkTimer_ = 0;
     isNextPageCursorVisibleThisFrame_ = 0;
     bgVRAMClearNeeded_ = true;
-    firstGlyphToDraw_ = 0;
+    maybeFirstGlyphToDraw_ = 0;
     lastFrameTextPosition_ = 0;
 
     ReleaseMainMessageGlyphs();
@@ -430,7 +430,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
     if (UpdateNPCReaction(numTicks))
         return;
     
-    if (isWindowVisible_)
+    if (isBoxVisible_)
     {
         boxGraphics_.Update(numTicks);
         if (boxGraphics_.IsBoxHidden())
@@ -499,7 +499,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
         }
     }
 
-    if (offsetPastSpeakerEnd_ < 0 && unknown_19c8_ == 0)
+    if (offsetPastSpeakerEnd_ < 0 && !unknown_19c8_)
     {
         voiceSoundEffectTimer_ = 0;
         StopVoiceSoundEffect();
@@ -702,12 +702,12 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             }
             else if (glyph == ControlWord_WinOn)
             {
-                isWindowVisible_ = true;
+                isBoxVisible_ = true;
                 bgVRAMClearNeeded_ = true;
             }
             else if (glyph == ControlWord_WinOff)
             {
-                isWindowVisible_ = false;
+                isBoxVisible_ = false;
                 bgVRAMClearNeeded_ = true;
             }
             else if (glyph == ControlWord_CenOn)
@@ -958,7 +958,7 @@ int TextManager::DrawFurigana(int x, int y, const unsigned short* mainText,
     short use2DDrawY;
     RenderGlyph* glyphs;
     unsigned short color = 0x56b5;
-    if (!isWindowVisible_)
+    if (!isBoxVisible_)
         color = 0x6b5a;
     glyphs = renderGlyphs_;
     objDrawY = drawY - 116;
@@ -986,7 +986,7 @@ int TextManager::DrawFurigana(int x, int y, const unsigned short* mainText,
                 {
                     unsigned int offset = textureArena_->GetImageVRAMOffset();
                     RenderGlyph2DToBuffer(stagingMemory, 256, 96, glyph,
-                        drawX, bufferedDrawY, (!isWindowVisible_ ? 1 : 0) + 6);
+                        drawX, bufferedDrawY, (!isBoxVisible_ ? 1 : 0) + 6);
                     StageMemoryToVRAM(VRAMSubregion_TextureImage, stagingMemory, offset + 0x700, 
                         0x3000, true, false);
                     FreeVRAMStagingMemory(stagingMemory);
@@ -1109,7 +1109,7 @@ void TextManager::InternalDraw(bool use2D)
     int shakeX, shakeY;
     GetBoxShakeOffset(&shakeX, &shakeY);
 
-    if ((maybeMasterEnable_ && isWindowVisible_) || isBoxPersistent_)
+    if ((maybeMasterEnable_ && isBoxVisible_) || isBoxPersistent_)
     {
         if (isBoxPersistent_ && boxGraphics_.IsBoxHidden())
         {
@@ -1117,7 +1117,7 @@ void TextManager::InternalDraw(bool use2D)
             boxGraphics_.Update(1);
         }
 
-        if (maybeMasterEnable_ && isWindowVisible_)
+        if (maybeMasterEnable_ && isBoxVisible_)
             DrawSpeakerName(use2D);
 
         short boxX, boxY;
@@ -1308,7 +1308,7 @@ void TextManager::InternalDraw(bool use2D)
         int drawX = offsetX + xShift;
         if (use2D)
         {
-            if (firstGlyphToDraw_ <= wordIndex)
+            if (maybeFirstGlyphToDraw_ <= wordIndex)
                 RenderGlyph2D(bgRenderer_, rglyph, drawX, offsetY + 2, 15);
         }
         else if (unknown_19ce_)
@@ -1346,7 +1346,7 @@ void TextManager::InternalDraw(bool use2D)
     }
 
     DrawBlinkingCursor(use2D);
-    firstGlyphToDraw_ = numWords;
+    maybeFirstGlyphToDraw_ = numWords;
 
     if (!unknown_19ce_)
         return;
@@ -1514,7 +1514,7 @@ void TextManager::ProcessYesNoInput(int input)
         SubmitQuestionResponse(ControlWord_Yes, currentPageEndInFull_);
         dialogueOptions_.Destroy();
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         break;
     case 1: // no
         if (!silentYesNo && !silentNo)
@@ -1526,7 +1526,7 @@ void TextManager::ProcessYesNoInput(int input)
         SubmitQuestionResponse(ControlWord_No, currentPageEndInFull_);
         dialogueOptions_.Destroy();
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         break;
     default:
         break;
@@ -1543,7 +1543,7 @@ void TextManager::ProcessUkeYameInput(int input)
         SubmitQuestionResponse(ControlWord_Uke, currentPageEndInFull_);
         dialogueOptions_.Destroy();
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         break;
     case 1: // decline (yame)
         func_0205fd8c(data_021086a4, 1, 0);
@@ -1554,7 +1554,7 @@ void TextManager::ProcessUkeYameInput(int input)
         SubmitQuestionResponse(ControlWord_Yame, currentPageEndInFull_);
         dialogueOptions_.Destroy();
         bgVRAMClearNeeded_ = true;
-        firstGlyphToDraw_ = 0;
+        maybeFirstGlyphToDraw_ = 0;
         break;
     default:
         break;
@@ -1645,7 +1645,7 @@ void TextManager::InternalProcessPendingMessage()
         unsigned short* srcCursor = currentPageMessage_ + messageGlyphHandlesWritePosition_;
         unsigned short word = *srcCursor;
         unsigned short* dstCursor;
-        unsigned char fontSize = fontSize_;
+        unsigned char fontSize = jpFontSize_;
         dstCursor = messageGlyphHandles_ + messageGlyphHandlesWritePosition_;
 
         if (IsWordControl(word))
@@ -1681,7 +1681,7 @@ void TextManager::InternalProcessPendingMessage()
                 }
                 speakerIdentified_ = true;
                 finishedProcessingSpeaker_ = true;
-                fontSize = fontSize_;
+                fontSize = jpFontSize_;
             }
         }
         if (isInFuriganaMode_)
@@ -1752,7 +1752,7 @@ void TextManager::ProcessTextContinuation(const char* message)
 {
     ReleaseMainMessageGlyphs();
     memset(fullMessage_, 0, 0x800);
-    SubstituteJpnVariables(fontSize_, message, scratchBufferA_);
+    SubstituteJpnVariables(jpFontSize_, message, scratchBufferA_);
     SubstituteJpnTags(scratchBufferA_, scratchBufferB_);
     LoadFirstPage(scratchBufferB_);
     pauseType_ = 5;
@@ -3059,7 +3059,7 @@ char* TextManager::HandleImmediateTags(char* input)
 
         if (CaseInsensitiveDoesStringBeginWith(input, "<WIN>"))
         {
-            isWindowVisible_ = false;
+            isBoxVisible_ = false;
             input += 5;
             continue;
         }
@@ -3523,14 +3523,14 @@ int TextManager::MeasureLine(const unsigned short* text) const
             switch (word)
             {
             case ControlWord_Unknown_ff19: // dc
-                totalWidth += fontSize_;
+                totalWidth += jpFontSize_;
                 break;
             case ControlWord_FullSpace: // e8
-                switch (fontSize_)
+                switch (jpFontSize_)
                 {
                 case 8:
                 case 10:
-                    totalWidth += fontSize_;
+                    totalWidth += jpFontSize_;
                     break;
                 case 12:
                     totalWidth += fullSpaceWidth_;
@@ -3538,7 +3538,7 @@ int TextManager::MeasureLine(const unsigned short* text) const
                 }
                 break;
             case ControlWord_HalfSpace: // 110
-                totalWidth += fontSize_ >> 1;
+                totalWidth += jpFontSize_ >> 1;
                 break;
             case ControlWord_X: // 11c
                 if (totalWidth < text[1])
@@ -3618,7 +3618,7 @@ void TextManager::AdvanceLine()
         }
         else
         {
-            ReleaseGlyphByIndex(fontSize_, *wordPtr);
+            ReleaseGlyphByIndex(jpFontSize_, *wordPtr);
             ReleaseGlyphByIndex(12, *wordPtr);
             ReleaseGlyphByIndex(6, *wordPtr);
         }
@@ -3678,7 +3678,7 @@ void TextManager::GetBoxShakeOffset(int *outX, int *outY)
     if (!isBoxShakeInProgress_)
         return;
     bgVRAMClearNeeded_ = true;
-    firstGlyphToDraw_ = 0;
+    maybeFirstGlyphToDraw_ = 0;
     int index = boxShakeTimer_ & 3;
 
     // note: shake x values are { -2, 0, 0, 0 }

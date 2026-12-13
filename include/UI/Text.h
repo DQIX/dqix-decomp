@@ -92,6 +92,8 @@ enum ControlWord
     ControlWord_JPBase = 0xffe0,
 };
 
+// all StringBuilders functions append to the end of the specified string, 
+// and return its new length
 namespace StringBuilders
 {
     int AddXTag(char* buffer, int x);
@@ -118,8 +120,11 @@ namespace StringBuilders
     int Unused_AddUBTag(char* buffer, int arg1, int arg2, int arg3);
     int Unused_AddDATag(char* buffer, int arg1, int arg2, int arg3);
     int AddDBTag(char* buffer, int arg1, int arg2, int arg3);
+    // create a line of dots at the bottom right of the control
     int AddTenTag(char* buffer, int x, int y);
+    // heading of UI control, e.g. "Whose?" when assigning skill points out of battle
     int AddTitleTag(char* buffer, const char* text, int index);
+    // used somewhere in overlay 3 (shops, inn, bank?) but I couldn't find it
     int AddTalkTag(char* buffer, const char* text);
 #ifdef usa
     int AddXRightTag(char* buffer, const char* text, int xright);
@@ -191,6 +196,7 @@ VarWidthGlyph* GetFontGlyphByIndex(int glyph, int fontID);
 int GetFontGlyphKerning(int leftGlyph, int rightGlyph, int fontID);
 VarWidthFontDataFile* GetFontDataFile(int fontID);
 int GetFontSpaceSize(int fontID);
+// number is replaced by its absolute value
 int MeasureNumberTextWidth(int fontID, int num);
 int MeasureNumberTextWidthGivenSize(int fontSize, int num);
 
@@ -217,9 +223,7 @@ int GetTextCenteringOffset(const char* text, int availableWidth, int fontSize);
 const void* GetMonospaceGlyphBitmap(int size, const char* sjis);
 
 // sizeof == 0x1e2c == 7724.
-// jpn: sizeof == 0x1c50 == 7248.
-// Dynamically allocated by func_020421c4 (usa) / func_02042964 (jpn). 
-// Initialized by func_02042c68 / 02043340, get member types from here
+// jpn: sizeof == 0x1c50 == 7248
 class TextManager
 {
 public:
@@ -256,7 +260,7 @@ public:
                                    // optimization to prevent constantly redrawing
                                    // the same glyph in BG mode, but only used when
                                    // the cursor is blinking
-    /* usa: 0x0040, jpn: 0x000c */ int firstGlyphToDraw_;
+    /* usa: 0x0040, jpn: 0x000c */ int maybeFirstGlyphToDraw_;
     /* usa: 0x0044, jpn: 0x0010 */ int lastFrameTextPosition_;
 
 #if defined(usa)
@@ -306,6 +310,11 @@ public:
     /* usa: 0x0090, jpn: 0x0050 */ DialogueOptionManager dialogueOptions_;
     /* usa: 0x02c8, jpn: 0x0218 */ int nextYesNoDefault_;
     /* usa: 0x02cc, jpn: 0x021c */ unsigned char glyphVRAMAllocationStatus_[4];
+
+                                   // Note: 'cursor' here refers to the icon pointing to yes/no
+                                   // or accept/decline, *not* the white triangle at the bottom of
+                                   // the text box (we refer to that as the 'next page cursor')
+
     /* usa: 0x02d0, jpn: 0x0220 */ int cursorObjectsLoadHandle_;
                                    // has 0x400 bytes allocated to it
     /* usa: 0x02d4, jpn: 0x0224 */ SafeAllocator* cursorObjectsAllocator_;
@@ -421,7 +430,8 @@ public:
     /* usa: 0x1957, jpn: 0x1785 */ char unknownOtherTagSTArrayIndex_;
     /* usa: 0x1958, jpn: 0x1786 */ char closeTimer_;
     /* usa: 0x1959, jpn: 0x1787 */ unsigned char npcReactionTimer_; // for pause during exclamation/question
-    /* usa: 0x195a, jpn: 0x1788 */ unsigned char fontSize_; // unused in usa version
+    /* usa: 0x195a, jpn: 0x1788 */ unsigned char jpFontSize_; // unused in usa version
+                                   // 0x1: paused due to jingle? used by quests
                                    // 0x2: shadow (used e.g. by pickup text)
                                    // 0x4: text will fade in & out
                                    // --> 0x8: text currently fading in
@@ -443,7 +453,7 @@ public:
     /* usa: 0x19ae, jpn: 0x17de */ char nextPageCursorBlinkTimer_;
     /* usa: 0x19af, jpn: 0x17df */ bool isNextPageCursorVisibleThisFrame_;
     /* usa: 0x19b0, jpn: 0x17e0 */ bool isManualTextMode_;
-    /* usa: 0x19b1, jpn: 0x17e1 */ bool isWindowVisible_;
+    /* usa: 0x19b1, jpn: 0x17e1 */ bool isBoxVisible_;
     /* usa: 0x19b2, jpn: 0x17e2 */ bool voiceSfxEnabled_;
     /* usa: 0x19b3, jpn: 0x17e3 */ unsigned char voicePlaybackState_; // 0 = stopped, 1 = playing (not a bool!)
                                    // seems to be unused, but if set during 3D text rendering
@@ -465,9 +475,9 @@ public:
                                    // as long as this is set
     /* usa: 0x19c1, jpn: 0x17f1 */ bool isBoxShakePending_;
 #ifdef jpn
-    /* usa: ------, jpn: 0x17f2 */ unsigned char isInFuriganaMode_;
+    /* usa: ------, jpn: 0x17f2 */ bool isInFuriganaMode_;
 #endif
-    /* usa: 0x19c2, jpn: 0x17f3 */ unsigned char finishedProcessingSpeaker_;
+    /* usa: 0x19c2, jpn: 0x17f3 */ bool finishedProcessingSpeaker_;
     /* usa: 0x19c3, jpn: 0x17f4 */ bool speakerIdentified_;
     /* usa: 0x19c4, jpn: 0x17f5 */ bool hasSpeaker_;
                                    // probably left in for debugging? makes text ~5x faster
@@ -475,7 +485,7 @@ public:
     /* usa: 0x19c5, jpn: 0x17f6 */ bool fastForward_;
     /* usa: 0x19c6, jpn: 0x17f7 */ bool recoveryFirstFlag_;
     /* usa: 0x19c7, jpn: 0x17f8 */ bool recoverySecondFlag_; 
-    /* usa: 0x19c8, jpn: 0x17f9 */ unsigned char unknown_19c8_;
+    /* usa: 0x19c8, jpn: 0x17f9 */ bool unknown_19c8_;
     /* usa: 0x19c9, jpn: 0x17fa */ bool isJinglePlaying_; // e.g. quest accept, wipeout
     /* usa: 0x19ca, jpn: 0x17fb */ bool isNextPageCursorPresent_;
     /* usa: 0x19cb, jpn: 0x17fc */ bool isBoxPersistent_;
@@ -679,16 +689,16 @@ public:
     void StorePartyMemberIndex(char idx);
     void StoreMapSectionString(int section, const char* str);
     void StoreActorString(const char* str);
-    void StoreSelString(const char* str);
+    void StoreSelectionString(const char* str);
     void StoreTargetString(const char* str);
     void StoreActionString(const char* str);
 #ifdef jpn
     void StoreCombatTextNumber(int number);
 #endif
     void StoreCustomString(int index, const char* str);
-    void StoreCustomValue(int index, int value);
-    void SetValueAlignment(int index, int alignment);
-    void SetValueLength(int index, int length);
+    void StoreCustomNumber(int index, int value);
+    void SetNumberAlignment(int index, int alignment);
+    void SetNumberLength(int index, int length);
 
 #if defined(usa)
     void ProcessMarkup(int unused, const char* input, char* output, int boxWidth, int margin, unsigned char fontIndex);
