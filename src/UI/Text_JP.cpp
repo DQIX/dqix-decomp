@@ -986,7 +986,7 @@ void TextManager::Initialize()
     boxCenterX_ = 128;
     memset(unknown_95c_, 0, sizeof(unknown_95c_));
     memset(unknown_97c_, 0, sizeof(unknown_97c_));
-    speakerDifference_19c2_ = 1;
+    finishedProcessingSpeaker_ = 1;
     memset(speakerName_, 0xff01, sizeof(speakerName_));
     speakerNameLength_ = 0;
     preventBoxClose_ = false;
@@ -1614,7 +1614,7 @@ bool TextManager::TryAdvanceMessage()
     case 2: // pad-wait or pad-wait-no-cursor
         if (GetNextWord() == ControlWord_PadWaitNoCursor)
         {
-            while (currentTextPosition_ < glyphIndexListLength_6c_)
+            while (currentTextPosition_ < messageGlyphHandlesWritePosition_)
             {
                 unsigned short nextWord = messageGlyphHandles_[currentTextPosition_];
                 if (IsWordControl(nextWord))
@@ -2366,7 +2366,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
         speakerIdentified_ = false;
         speakerNameLength_ = 0;
         offsetPastSpeakerEnd_ = 0;
-        speakerDifference_19c2_ = true;
+        finishedProcessingSpeaker_ = true;
         silentPageAdvance_ = false;
         isManualTextMode_ = false;
         acceptLInput_ = true;

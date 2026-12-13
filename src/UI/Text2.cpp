@@ -455,7 +455,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
         voiceSoundEffectTimer_ = 0;
         StopVoiceSoundEffect();
     }
-    else if (glyphIndexListMainMessageStart_88_ < currentTextPosition_)
+    else if (messageGlyphHandlesMainStartOffset_ < currentTextPosition_)
     {
         if (voiceSoundEffectTimer_>= 4)
         {
@@ -471,15 +471,15 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
         numTicks = 16;
     if ((textEffects_ & 4) && pauseType_ != 0)
         numTicks = 24;
-    int var13 = unknown_80_ >> 4;
-    unknown_80_ += numTicks * 16;
-    int numLoopIterations = (unknown_80_ >> 4) - var13;
-    if (unknown_80_ >= 0xffffff)
-        unknown_80_ = 0;
+    int var13 = highPrecisionTimer_ >> 4;
+    highPrecisionTimer_ += numTicks * 16;
+    int numLoopIterations = (highPrecisionTimer_ >> 4) - var13;
+    if (highPrecisionTimer_ >= 0xffffff)
+        highPrecisionTimer_ = 0;
 
     while (numLoopIterations != 0)
     {
-        if (glyphIndexListLength_6c_ <= currentTextPosition_)
+        if (messageGlyphHandlesWritePosition_ <= currentTextPosition_)
             return;
         unsigned short word = messageGlyphHandles_[currentTextPosition_];
         if (IsNextCharacterControlAlt(&word))
@@ -986,7 +986,7 @@ void TextManager::InternalDraw(bool use2D)
     
     if (currentPageStartInFull_ == NULL || currentPageEndInFull_ == NULL)
         return;
-    if (glyphIndexListLength_6c_ == 0)
+    if (messageGlyphHandlesWritePosition_ == 0)
         return;
 
     DrawDialogueOptions(use2D);
@@ -1041,7 +1041,7 @@ void TextManager::InternalDraw(bool use2D)
     unsigned int numWords = currentTextPosition_;
     int offsetX, offsetY;
     unsigned int wordIndex = startTextPosition_;
-    unsigned int messageStart = glyphIndexListMainMessageStart_88_;
+    unsigned int messageStart = messageGlyphHandlesMainStartOffset_;
     if (wordIndex < messageStart)
         wordIndex = messageStart;
 
@@ -1381,29 +1381,29 @@ bool TextManager::IsNextCharacterControlOrJump(const void* input) const
 
 void TextManager::InternalProcessPendingMessage()
 {
-    if (currentPageStartInFull_ == NULL || currentPageEndInFull_ == NULL || unknown_70_ <= glyphIndexListLength_6c_)
+    if (currentPageStartInFull_ == NULL || currentPageEndInFull_ == NULL || messageGlyphHandlesTotalWriteCount_ <= messageGlyphHandlesWritePosition_)
         return;
 
-    while (glyphIndexListLength_6c_ < unknown_70_)
+    while (messageGlyphHandlesWritePosition_ < messageGlyphHandlesTotalWriteCount_)
     {
-        char* srcCursor = currentPageMessage_ + unknown_7c_;
-        unsigned short* dstCursor = messageGlyphHandles_ + glyphIndexListLength_6c_;
+        char* srcCursor = currentPageMessage_ + currentPageMessageReadPosition_;
+        unsigned short* dstCursor = messageGlyphHandles_ + messageGlyphHandlesWritePosition_;
 
         unsigned short control;
         memcpy(&control, srcCursor, 2);
         if (IsNextCharacterControlAlt(&control))
         {
             *dstCursor = control;
-            unknown_7c_ += 2;
-            glyphIndexListLength_6c_++;
+            currentPageMessageReadPosition_ += 2;
+            messageGlyphHandlesWritePosition_++;
             int numExtraWords = GetControlWordNumExtraWords(&control);
             memcpy(dstCursor + 1, srcCursor + 2, numExtraWords * 2);
-            unknown_7c_ += numExtraWords * 2;
-            glyphIndexListLength_6c_ += numExtraWords;
+            currentPageMessageReadPosition_ += numExtraWords * 2;
+            messageGlyphHandlesWritePosition_ += numExtraWords;
             continue;
         }
 
-        if (speakerDifference_19c2_ == 0)
+        if (!finishedProcessingSpeaker_)
         {
             hasSpeaker_ = true;
             if (offsetPastSpeakerEnd_ <= 0)
@@ -1417,7 +1417,7 @@ void TextManager::InternalProcessPendingMessage()
                     short widthAlignPadding = 8 - (speakerNameWidth_ & 7);
                     speakerTextBox_.width = speakerNameWidth_ + 18 + widthAlignPadding;
                     speakerTextBox_.height = 22;
-                    speakerDifference_19c2_ = true;
+                    finishedProcessingSpeaker_ = true;
                 }
                 speakerIdentified_ = true;
             }
@@ -1428,20 +1428,20 @@ void TextManager::InternalProcessPendingMessage()
         if (glyph != NULL && glyphIdx >= 0)
         {
             int glyphAllocIdx = GetAllocatedGlyphHandle(glyph);
-            unknown_7c_ += glyph->tagLength;
+            currentPageMessageReadPosition_ += glyph->tagLength;
             if (glyphAllocIdx < 0)
             {
                 unsigned short newAllocIdx = AllocateTextGlyph(glyphIdx, glyph, fontID_);
-                if (speakerDifference_19c2_ == 0)
+                if (!finishedProcessingSpeaker_)
                     speakerName_[speakerNameLength_] = newAllocIdx;
                 *dstCursor = newAllocIdx;
-                glyphIndexListLength_6c_++;
+                messageGlyphHandlesWritePosition_++;
                 numAllocatedGlyphs_++;
                 numAllocatedGlyphs_ &= 0x7f;
                 break;
             }
             unsigned short allocIdx16 = (unsigned short)glyphAllocIdx;
-            if (speakerDifference_19c2_ == 0)
+            if (!finishedProcessingSpeaker_)
             {
                 speakerName_[speakerNameLength_] = allocIdx16;
                 speakerNameLength_++;
@@ -1454,19 +1454,19 @@ void TextManager::InternalProcessPendingMessage()
         else
         {
             char nextCh = *srcCursor;
-            if (speakerDifference_19c2_ == 0 && nextCh == ' ')
+            if (!finishedProcessingSpeaker_ && nextCh == ' ')
             {
                 speakerName_[speakerNameLength_] = ControlWord_Unknown_ff19;
                 speakerNameLength_++;
                 speakerNameLength_ &= 0x3f;
             }
             *dstCursor = ControlWord_Unknown_ff19;
-            unknown_7c_++;
+            currentPageMessageReadPosition_++;
         }
-        glyphIndexListLength_6c_++;
+        messageGlyphHandlesWritePosition_++;
     }
 
-    if (speakerDifference_19c2_ == 0)
+    if (!finishedProcessingSpeaker_)
     {
         speakerNameLength_++;
         speakerNameLength_ &= 0x3f;
@@ -3851,9 +3851,9 @@ void TextManager::LoadFirstPage(const char* inFullMsg, int boxWidth)
 
 void TextManager::CopyPage()
 {
-    unknown_7c_ = 0;
-    glyphIndexListLength_6c_ = 0;
-    unknown_70_ = 0;
+    currentPageMessageReadPosition_ = 0;
+    messageGlyphHandlesWritePosition_ = 0;
+    messageGlyphHandlesTotalWriteCount_ = 0;
     startTextPosition_ = 0;
     currentTextPosition_ = 0;
     char* source = currentPageStartInFull_;
@@ -3869,7 +3869,7 @@ void TextManager::CopyPage()
             controlWordByteCount = (GetControlWordNumExtraWords(source) + 1) * 2;
             memcpy(dest, source, controlWordByteCount);
             dest += controlWordByteCount;
-            unknown_70_ += controlWordByteCount;
+            messageGlyphHandlesTotalWriteCount_ += controlWordByteCount;
         }
         if (totalMessageLength_ < (source - fullMessage_))
         {
@@ -3917,7 +3917,7 @@ void TextManager::CopyPage()
                 copyLength = glyph->tagLength;
             memcpy(dest, source, copyLength);
             dest += copyLength;
-            unknown_70_++;
+            messageGlyphHandlesTotalWriteCount_++;
             source += copyLength;
         }
     }
@@ -3998,13 +3998,13 @@ char* TextManager::FindControlCharacter(unsigned short control, char* input) con
 void TextManager::ComputeSpeaker()
 {
     int speakerLength = 0;
-    mainMessageStartOffset_84_ = 0;
-    glyphIndexListMainMessageStart_88_ = 0;
+    maybeCurrentPageMessageMainStartOffset_ = 0;
+    messageGlyphHandlesMainStartOffset_ = 0;
     speakerNameWidth_ = 0;
     speakerNameLength_ = 0;
     offsetPastSpeakerEnd_ = 0;
 
-    unsigned char backupNewSpeaker = speakerDifference_19c2_;
+    bool prevFinishedProcessingSpeaker = finishedProcessingSpeaker_;
     CBool newSpeaker = true;
 
     int numCharsAtStart = 0;
@@ -4038,7 +4038,7 @@ void TextManager::ComputeSpeaker()
             speakerLength = speakerEnd - speaker;
             memcpy(speakerBuffer, speaker, speakerLength);
             newSpeaker = false;
-            speakerDifference_19c2_ = 0;
+            finishedProcessingSpeaker_ = false;
             speakerPtr = speakerBuffer;
             while (true)
             {
@@ -4070,7 +4070,7 @@ void TextManager::ComputeSpeaker()
         }
         else
         {
-            speakerDifference_19c2_ = backupNewSpeaker;
+            finishedProcessingSpeaker_ = prevFinishedProcessingSpeaker;
         }
     }
     else if (noSpeakerStart != NULL || altNoSpeakerStart != NULL)
@@ -4078,7 +4078,7 @@ void TextManager::ComputeSpeaker()
     else
         offsetPastSpeakerEnd_ = -1;
 
-    if (!speakerDifference_19c2_ && speakerLength != 0)
+    if (!finishedProcessingSpeaker_ && speakerLength != 0)
         newSpeaker = strcmp(speakerAsciiName_, speakerBuffer); // nonzero when strings distinct
 
     if (newSpeaker)
@@ -4092,14 +4092,14 @@ void TextManager::ComputeSpeaker()
         speakerIdentified_ = false;
         if (speakerNameLength_ != 0)
         {
-            mainMessageStartOffset_84_ = offsetPastSpeakerEnd_;
-            glyphIndexListMainMessageStart_88_ = speakerNameLength_ + numCharsAtStart + 3;
+            maybeCurrentPageMessageMainStartOffset_ = offsetPastSpeakerEnd_;
+            messageGlyphHandlesMainStartOffset_ = speakerNameLength_ + numCharsAtStart + 3;
         }
     }
     else if (speakerNameLength_ != 0)
     {
-        mainMessageStartOffset_84_ = offsetPastSpeakerEnd_;
-        glyphIndexListMainMessageStart_88_ = speakerNameLength_ + numCharsAtStart + 3;
+        maybeCurrentPageMessageMainStartOffset_ = offsetPastSpeakerEnd_;
+        messageGlyphHandlesMainStartOffset_ = speakerNameLength_ + numCharsAtStart + 3;
         startTextPosition_ = speakerNameLength_ + numCharsAtStart + 3;
         currentTextPosition_ = speakerNameLength_ + numCharsAtStart + 3;
         speakerNameLength_++;
@@ -4112,10 +4112,10 @@ void TextManager::ReleaseMainMessageGlyphs()
 {
     if (currentPageStartInFull_ == NULL || currentPageEndInFull_ == NULL)
         return;
-    if (glyphIndexListLength_6c_ == 0)
+    if (messageGlyphHandlesWritePosition_ == 0)
         return;
     unsigned short* pIndex;
-    for (unsigned int i = glyphIndexListMainMessageStart_88_; i < glyphIndexListLength_6c_; i++)
+    for (unsigned int i = messageGlyphHandlesMainStartOffset_; i < messageGlyphHandlesWritePosition_; i++)
     {
         pIndex = &messageGlyphHandles_[i];
         if (IsNextCharacterControlAlt(pIndex))
@@ -4123,8 +4123,8 @@ void TextManager::ReleaseMainMessageGlyphs()
         else
             ReleaseGlyphByIndex(*pIndex);
     }
-    glyphIndexListLength_6c_ = 0;
-    unknown_70_ = 0;
+    messageGlyphHandlesWritePosition_ = 0;
+    messageGlyphHandlesTotalWriteCount_ = 0;
     startTextPosition_ = 0;
     currentTextPosition_ = 0;
 }
@@ -4257,7 +4257,7 @@ void TextManager::InternalGetLineCenteringOffsets(int* outXs, int* outYs) const
 {
     int middle = boxCenterX_;
     int outIndex;
-    const char* textPtr = currentPageMessage_ + mainMessageStartOffset_84_;
+    const char* textPtr = currentPageMessage_ + maybeCurrentPageMessageMainStartOffset_;
     
     outXs[0] = middle - (MeasureLine(textPtr) >> 1);
     outYs[0] = 0;
@@ -4671,7 +4671,7 @@ void TextManager::CalculateNewlines(bool arg2, char *input, char *output,
                 shouldWriteHyphen = false;
                 if (arg2)
                 {
-                    unknown_70_++;
+                    messageGlyphHandlesTotalWriteCount_++;
                 }
             }
             glyphSpacing++;

@@ -283,18 +283,20 @@ public:
     /* usa: 0x0060, jpn: 0x002c */ char* scratchBufferA_;
     /* usa: 0x0064, jpn: 0x0030 */ char* scratchBufferB_;
     /* usa: 0x0068, jpn: 0x0034 */ unsigned int totalMessageLength_;
-    /* usa: 0x006c, jpn: 0x0038 */ unsigned int glyphIndexListLength_6c_;
-    /* usa: 0x0070, jpn: 0x003c */ unsigned int unknown_70_;
+    /* usa: 0x006c, jpn: 0x0038 */ unsigned int messageGlyphHandlesWritePosition_;
+    /* usa: 0x0070, jpn: 0x003c */ unsigned int messageGlyphHandlesTotalWriteCount_;
                                    // the glyphs of messageGlyphHandles_[i] for 
                                    // i = startTextPosition_ to currentTextPosition_ will be drawn
     /* usa: 0x0074, jpn: 0x0040 */ unsigned int startTextPosition_;
     /* usa: 0x0078, jpn: 0x0044 */ unsigned int currentTextPosition_;
 
 #ifdef usa
-    /* usa: 0x007c, jpn: ------ */ int unknown_7c_;
-    /* usa: 0x0080, jpn: ------ */ int unknown_80_;
-    /* usa: 0x0084, jpn: ------ */ int mainMessageStartOffset_84_;
-    /* usa: 0x0088, jpn: ------ */ unsigned int glyphIndexListMainMessageStart_88_;
+    /* usa: 0x007c, jpn: ------ */ int currentPageMessageReadPosition_;
+    /* usa: 0x0080, jpn: ------ */ int highPrecisionTimer_; // for typewriter effect
+                                   // position of 'main part' of message in currentPageMessage_
+    /* usa: 0x0084, jpn: ------ */ int maybeCurrentPageMessageMainStartOffset_;
+                                   // like maybeCurrentPageMessageMainStartOffset_ but for messageGlyphHandles_
+    /* usa: 0x0088, jpn: ------ */ unsigned int messageGlyphHandlesMainStartOffset_;
 #endif
 #ifdef jpn
     /* usa: ------, jpn: 0x0048 */ unsigned int* furiganaSpacingTable_;
@@ -465,10 +467,12 @@ public:
 #ifdef jpn
     /* usa: ------, jpn: 0x17f2 */ unsigned char isInFuriganaMode_;
 #endif
-    /* usa: 0x19c2, jpn: 0x17f3 */ unsigned char speakerDifference_19c2_;
+    /* usa: 0x19c2, jpn: 0x17f3 */ unsigned char finishedProcessingSpeaker_;
     /* usa: 0x19c3, jpn: 0x17f4 */ bool speakerIdentified_;
     /* usa: 0x19c4, jpn: 0x17f5 */ bool hasSpeaker_;
-    /* usa: 0x19c5, jpn: 0x17f6 */ bool fastForward_; // probably left in for debugging
+                                   // probably left in for debugging? makes text ~5x faster
+                                   // but disables typewriter effect
+    /* usa: 0x19c5, jpn: 0x17f6 */ bool fastForward_;
     /* usa: 0x19c6, jpn: 0x17f7 */ bool recoveryFirstFlag_;
     /* usa: 0x19c7, jpn: 0x17f8 */ bool recoverySecondFlag_; 
     /* usa: 0x19c8, jpn: 0x17f9 */ unsigned char unknown_19c8_;
