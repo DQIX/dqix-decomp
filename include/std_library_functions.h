@@ -18,6 +18,8 @@ long labs(long); // identical to abs() but also used
 void* memcpy(void* dst, const void* src, unsigned int length);
 void* memmove(void* dst, const void* src, unsigned int length);
 void* memset(void* dst, int value, unsigned int length);
+void* memchr(const void* ptr, int ch, unsigned int length);
+int memcmp(const void* lhs, const void* rhs, unsigned int length);
 
 unsigned int strlen(const char* str);
 // The implementation for this is vectorized (when dst % 4 == src % 4),
@@ -45,7 +47,6 @@ int sprintf(char* buffer, const char* format, ...);
 }
 #endif
 
-
 #define offsetof(type, member) ((unsigned int)(&((type*)0)->member))
 
 typedef unsigned long long uint64_t;
@@ -60,7 +61,10 @@ typedef char int8_t;
 typedef unsigned int uintptr_t;
 typedef signed int intptr_t;
 
-typedef unsigned int size_t;
+typedef unsigned long size_t;
+
+// not really standard library but used in a bunch of places
+typedef int CBool;
 
 #define INLINE_MEMCPY(to, from, size) \
     { \

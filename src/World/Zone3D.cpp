@@ -1,18 +1,18 @@
 #include "World/Zone3D.h"
 #include "GameState/GameState.h"
 #include "Filesystem/BackgroundLoader.h"
-#include "Filesystem/NarcHandle.h"
-#include "Filesystem/FileAccessor.h"
-#include "Filesystem/LowNitroHandle.h"
+#include "NitroSDK/Filesystem/NarcHandle.h"
+#include "NitroSDK/Filesystem/FileAccessor.h"
+#include "NitroSDK/Filesystem/LowNitroHandle.h"
 #include "Filesystem/FileIO.h"
 #include "Resource/GameResources.h"
-#include "Graphics/NSBXX/NSBXX.h"
+#include "NitroSDK/Graphics3D/Graphics3D.h"
 #include "World/ZonePredicates.h"
 
 // we still need to include this file because of Vector3i::operator= being
 // implicitly defined here, so use this to include all the other functions 
 // defined after it (a very incomplete list atm)
-// #define ZONE3D_EXPERIMENTAL
+//#define ZONE3D_EXPERIMENTAL
 
 #if defined(jpn)
 #define func_02011584 func_020112f4
@@ -21,7 +21,6 @@
 #define func_02053c6c func_02054fe4
 #define func_0207a5b8 func_0207b3f0
 #define func_0207b9cc func_0207c804
-#define func_0207df50 func_0207ecd0
 #define func_0208a9b4 func_0208b2a8
 #define func_02094d00 func_02096950
 #define func_02099950 func_0209b684
@@ -38,14 +37,9 @@ extern "C"
     void* func_02053c6c(void*);
     void func_0205e104(const char*, SafeAllocator*, const void*, unsigned int);
 
-    // Texture functions
-    void* func_0207df50(void*);
-    void func_0207df90(void*);
-    void func_0207dfac(void*);
-
     void* func_0208a9b4();
     void func_02094d00(void*);
-    Zone3D_StructPtr_8* func_02099950(void*, unsigned short id);
+    Zone3D_StructPtr_8* func_02099950(void*, int id);
 
     void func_020c9be0(); // abort() or similar
     void func_020de848(void*);
@@ -90,19 +84,19 @@ extern char data_020ef20b[]; // "/data/ani/d_%c%03d.spr"
 extern char data_020ef222[]; // "tsuboware"
 extern char data_020ef22c[]; // "ARC:%s"
 
-void Zone3D::SwitchZone(unsigned short newID)
+void Zone3D::SwitchZone(int newID, int)
 {
     GameState* gameState = GameState::GetInstance();
     BackgroundLoader* loader = BackgroundLoader::GetInstance();
 
     void* uVar3 = func_02011584(gameState);
-    (void)func_ov017_0218b5b0();
-    GameObject* iVar4 = gameState->GetUnknownGameObject();
+    (void)GetGameResources();
+    PartyMember* leader = gameState->GetPartyLeader();
 
     pAllocator_68_ = pAllocator_4c_;
     pAllocator_68_->Reset();
 
-    func_0207df50(unknown_ptr_50_);
+    textureArena_50_->Reset();
     func_02013750(this, true);
 
     previousZoneID_ = currentZoneID_;
@@ -151,10 +145,10 @@ void Zone3D::SwitchZone(unsigned short newID)
     unknown_4_ = pUnknownStruct_8_->unknown_2_;
     if (pUnknownStruct_8_->unknown_c_low_ == 0)
     {
-        GameObject* iVar5 = gameState->GetProtagonist();
-        if (iVar5 != NULL)
+        PartyMember* protagonist = gameState->GetCartridgeProtagonist();
+        if (protagonist != NULL)
         {
-            void* iVar6 = func_02053c6c(iVar5);
+            void* iVar6 = func_02053c6c(protagonist);
             if (iVar6 != NULL)
                 *(unsigned short*)((int)iVar6 + 0x566) = pUnknownStruct_8_->unknown_0_;
         }
@@ -192,8 +186,8 @@ void Zone3D::SwitchZone(unsigned short newID)
         if (currentGrottoFloor_23ba_ != -1)
         {
             copyOfCurrentGrottoFloor_23bb_ = currentGrottoFloor_23ba_;
-            position_23c0_ = iVar4->obj3D_.position_;
-            unknown_23cc_ = *(short*)((int)iVar4 + 0xae);
+            position_23c0_ = leader->position_;
+            unknown_23cc_ = *(short*)((int)leader + 0xae);
         }
         isInMainGrottoFloor_23b8_ = false;
         currentGrottoFloor_23ba_ = -1;
@@ -202,7 +196,11 @@ void Zone3D::SwitchZone(unsigned short newID)
     mapListLoadHandle_ = loader->QueueLoadFile(data_020ef0f0, NULL);
 }
 
-// implicitly defined Vector3i::operator=(const Vector3i&)
+// fake function, optimized out by linker but stops operator= being inlined above
+void force_emission_of_vector3_copy_assignment_operator(Vector3fix* a)
+{
+    *a = *a;
+}
 
 #ifdef ZONE3D_EXPERIMENTAL
 
@@ -312,7 +310,7 @@ bool Zone3D::UnpackMapAMBL()
                     {
                         SafeAllocator* alloc = pAllocator_68_;
                         unsigned int decompressedSize;
-                        const void* decompressed = DecompressLZ77FileIntoScratchSpace(*alloc, innerFilePtr, decompressedSize);
+                        const void* decompressed = DecompressLZ77FileIntoScratchSpace(alloc, innerFilePtr, &decompressedSize);
                         // this call is responsible for setting the top-screen map
                         func_0205e104(mapListInfo_.maybeModelName, alloc, decompressed, decompressedSize);
                     }
@@ -346,7 +344,7 @@ bool Zone3D::ProcessBMBLFile(const void* filedata, unsigned int /*filesize*/)
 {
     SafeAllocator* allocator = pAllocator_68_;
     unsigned int decompressedLength;
-    void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+    void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
     Zone3D_StructPtr_8* ptr8 = pUnknownStruct_8_;
 
     bFeatures_.Reset();
@@ -360,7 +358,7 @@ bool Zone3D::ProcessBPOSFile(const void* filedata, unsigned int /*filesize*/)
 {
     SafeAllocator* allocator = pAllocator_68_;
     unsigned int decompressedLength;
-    void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+    void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
     Zone3D_StructPtr_8* ptr8 = pUnknownStruct_8_;
 
     bFeatures_.LoadFromScript(allocator, decompressed, decompressedLength);
@@ -372,7 +370,7 @@ bool Zone3D::ProcessBATSFile(const void* filedata, unsigned int /*filesize*/)
 {
     SafeAllocator* allocator = pAllocator_68_;
     unsigned int decompressedLength;
-    void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+    void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
     lighting_.Initialize();
     lighting_.LoadFromScript(decompressed, decompressedLength, allocator);
     return true;
@@ -381,7 +379,7 @@ bool Zone3D::ProcessBATSFile(const void* filedata, unsigned int /*filesize*/)
 bool Zone3D::ProcessNSBTXFile(const void* filedata, unsigned int filesize, const char* filename)
 {
     SafeAllocator* allocator = pAllocator_68_;
-    void* graphicsPtr = unknown_ptr_50_;
+    TextureArena* graphicsPtr = textureArena_50_;
 
     Model3DListNode* modelNode = (Model3DListNode*)allocator->Allocate(sizeof(Model3DListNode));
     if (modelNode != NULL)
@@ -397,26 +395,26 @@ bool Zone3D::ProcessNSBTXFile(const void* filedata, unsigned int filesize, const
             modelNode->pNext_ = firstModel_418_;
             firstModel_418_ = modelNode;
             unsigned int decompressedLength;
-            void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+            void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
             if (decompressed != NULL)
             {
-                func_0207df90(graphicsPtr);
+                graphicsPtr->Restore();
                 modelNode->model_.SetRawFile(decompressed, decompressedLength);
                 modelNode->model_.ClearRawFileCache();
                 modelNode->model_.ProcessRawFile(Model3D::TextureStagingMode_Immediate);
-                func_0207dfac(graphicsPtr);
-                NSBXXTex* texture = modelNode->model_.GetTEX0();
+                graphicsPtr->Save();
+                Nitro3DTextureSet* texture = modelNode->model_.GetTEX0();
                 if (texture != NULL)
                 {
-                    textureImageMemory_ += NSBXX_Tex_GetBlock1Length(texture);
-                    texturePaletteMemory_ += NSBXX_Tex_GetBlock4Length(texture);
+                    textureImageMemory_ += Nitro3D_GetTextureBlock1Length(texture);
+                    texturePaletteMemory_ += Nitro3D_GetTextureBlock4Length(texture);
                 }
                 bool success = false;
                 if (texture != 0)
                 {
                     // bit weird, but I guess block 1 starts right after the metadata ends
-                    unsigned int textureMetadataLength = texture->block1Offset_;
-                    NSBXXTex* copyOfpVar5 = (NSBXXTex*)allocator->Allocate(textureMetadataLength);
+                    unsigned int textureMetadataLength = texture->block1Offset;
+                    Nitro3DTextureSet* copyOfpVar5 = (Nitro3DTextureSet*)allocator->Allocate(textureMetadataLength);
                     if (copyOfpVar5 != NULL)
                     {
                         memcpy(copyOfpVar5, texture, textureMetadataLength);
@@ -558,7 +556,7 @@ bool Zone3D::ProcessBMDJFile(const void* filedata, unsigned int filesize, ZoneFe
     newStruct->unknown_0_ = misc->unk_0;
     newStruct->vec_48_ = misc->vector_4.vec;
     unsigned int decompressedLength;
-    void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+    void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
     if (decompressed == NULL)
         return false;
 
@@ -572,17 +570,17 @@ bool Zone3D::ProcessAtmosphericEffects()
 {
     if (!atmosphericEffects_.IsArchiveLoaded())
         return false;
-    atmosphericEffects_.ProcessArchive(&atmosphericEffects_, pAllocator_68_, unknown_ptr_50_);
+    atmosphericEffects_.ProcessArchive(&atmosphericEffects_, pAllocator_68_, textureArena_50_);
     for (AtmosphericEffect* effect = atmosphericEffects_.GetFirstEffect();
         effect != NULL; effect = effect->pNext_)
     {
         if (effect->object_.pModel_ == NULL)
             continue;
-        NSBXXTex* tex0 = effect->object_.pModel_->GetTEX0();
+        Nitro3DTextureSet* tex0 = effect->object_.pModel_->GetTEX0();
         if (tex0 == NULL)
             continue;
-        textureImageMemory_ += NSBXX_Tex_GetBlock1Length(tex0);
-        texturePaletteMemory_ += NSBXX_Tex_GetBlock4Length(tex0);
+        textureImageMemory_ += Nitro3D_GetTextureBlock1Length(tex0);
+        texturePaletteMemory_ += Nitro3D_GetTextureBlock4Length(tex0);
     }
     return true;
 }

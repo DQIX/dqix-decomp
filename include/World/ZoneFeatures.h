@@ -2,7 +2,7 @@
 
 #include "../Graphics/Vector.h"
 #include "../Memory/SafeAllocator.h"
-#include "../System/Memory.h"
+#include "../NitroSDK/Memory.h"
 #include "../Grotto/Main/TileFeatures.h"
 
 union WrappedVector3fix
@@ -183,7 +183,7 @@ public:
         WrappedVector3fix vector_0;
         WrappedVector3fix vector_c;
         fix16_t unk_18;
-        char padding_1a[2];
+        // 2 bytes padding
         fix32_t minX;
         fix32_t minZ;
         fix32_t maxX;
