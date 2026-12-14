@@ -11,7 +11,7 @@ src/GameState/GameStateInstance.cpp:
 
 src/GameState/GameStateObjects.cpp:
 	complete
-	.text start:0x0200fbcc end:0x0200fd00
+	.text start:0x0200fbcc end:0x0200fdf0
 
 src/GameState/GameTime.cpp:
     complete
@@ -24,6 +24,10 @@ src/Grotto/Main/GrottoNameDataFile.cpp:
 src/Grotto/Main/GrottoStruct.cpp:
     complete
     .text start:0x020114a8 end:0x020114b4
+
+src/Input/Input.cpp:
+    complete
+    .text start:0x02011fc0 end:0x020129a0
 
 src/World/Zone3D.cpp:
     complete
@@ -48,6 +52,12 @@ src/World/MapListLoader.cpp:
 src/Grotto/Main/TileFeatures.cpp:
 	complete
 	.text start:0x0201e7e0 end:0x0201e950
+
+src/Graphics/BoxGraphics3D.cpp:
+    complete
+    .text start:0x0202ed14 end:0x0202f270
+    .rodata start:0x020e7d40 end:0x020e7d80
+    .data start:0x020ef69c end:0x020ef6c4
 
 src/Filesystem/BackgroundLoader.cpp:
     complete
@@ -87,7 +97,41 @@ src/World/Object3D.cpp:
 
 src/Resource/Brightness.cpp:
     complete
-    .text start:0x0203a938 end:0x0203aef0
+    .text start:0x0203a938 end:0x0203b080
+
+src/Graphics/RenderGlyph.cpp:
+    complete
+    .text start:0x02041b68 end:0x02041f50
+    .bss start:0x0210773c end:0x02107740
+
+src/UI/Text_JP.cpp:
+    complete
+    .text start:0x02041f50 end:0x02047504
+    .init start:0x020e6664 end:0x020e6678
+    .rodata start:0x020e83e4 end:0x020e8514
+    .ctor start:0x020eeac4 end:0x020eeac8
+    .data start:0x020efd90 end:0x020f00f4
+    .bss start:0x02107740 end:0x02107794
+
+src/Resource/PAC.cpp:
+    complete
+    .text start:0x0204755c end:0x0204775c
+
+src/Graphics/SPRSprite.cpp:
+    complete
+    .text start:0x02047fbc end:0x02048f24
+    .data start:0x020f0140 end:0x020f0150
+
+src/Graphics/BGLayer.cpp:
+    complete
+    .text start:0x0204b404 end:0x0204cb9c
+    .rodata start:0x020e855c end:0x020e85b4
+    .data start:0x020f01d8 end:0x020f0270
+
+src/UI/BGTextUIControl.cpp:
+    complete
+    .text start:0x0204d430 end:0x02051924
+    .data start:0x020f0270 end:0x020f033c
 
 src/Graphics/LightingManager.cpp:
     complete
@@ -96,6 +140,30 @@ src/Graphics/LightingManager.cpp:
     .ctor start:0x020eeac8 end:0x020eeacc
     .data start:0x020f033c end:0x020f0450
     .bss start:0x02107860 end:0x02107910
+
+src/Graphics/OBJSpriteSet.cpp:
+    complete
+    .text start:0x0205b510 end:0x0205c548
+    .data start:0x020f0570 end:0x020f0584
+
+src/Graphics/OBJBlitter.cpp:
+    complete
+    .text start:0x0205c548 end:0x0205cd8c
+
+src/UI/GridMenu.cpp:
+    complete
+    .text start:0x0205cd8c end:0x0205da9c
+    .rodata start:0x020e8788 end:0x020e87ac
+
+src/UI/DialogueOptions.cpp:
+    complete
+    .text start:0x0205da9c end:0x0205e228
+
+src/UI/Text2_JP.cpp:
+    complete
+    .text start:0x020665bc end:0x0206d080
+    .rodata start:0x020e87dc end:0x020e88c4
+    .data start:0x020f0728 end:0x020f0af0
 
 src/Util/Random.cpp:
 	complete
@@ -138,6 +206,10 @@ src/World/LootableContainer.cpp:
     .text start:0x0207c88c end:0x0207d07c
     .data start:0x020f0fe0 end:0x020f1050
 
+src/Graphics/TextureArena.cpp:
+    complete
+    .text start:0x0207ebc8 end:0x0207ede0
+
 src/Graphics/Animation3D.cpp:
     complete
     .text start:0x0207ede0 end:0x0207efbc
@@ -172,200 +244,253 @@ src/Grotto/Main/TreasureMapDataStructs.cpp:
 
 src/Grotto/Main/DetailedTreasureMapData.cpp:
     complete
+    .text start:0x020a5c20 end:0x020a6050
     .rodata start:0x020e914c end:0x020e9188
-    .text start:0x020a5c20 end:0x020a7a5c
+
+src/Grotto/Main/LegacyBossMapData.cpp:
+    complete
+    .text start:0x020a6050 end:0x020a63b0
+    .data start:0x020f1c0c end:0x020f1c48
+
+src/Grotto/Main/RegularMapData.cpp:
+    complete
+    .text start:0x020a63b0 end:0x020a7588
+    .data start:0x020f1c48 end:0x020f1c5c
+
+src/Grotto/Main/TreasureMapFileData.cpp:
+    complete
+    .text start:0x020a7588 end:0x020a7a5c
+    .data start:0x020f1c5c end:0x020f1c7c
 
 src/Grotto/Main/TreasureMapMetadata.cpp:
 	complete
 	.text start:0x020a7a5c end:0x020a7e28
 
-src/Memory/SignedAllocator.cpp:
+src/NitroSDK/Memory/SignedAllocator.cpp:
     complete
     .bss start:0x02109cb4 end:0x02109cc4
     .text start:0x020b0994 end:0x020b0cd8
 
-src/Memory/HPXEAllocator.cpp:
+src/NitroSDK/Memory/HPXEAllocator.cpp:
     complete
     .text start:0x020b0cd8 end:0x020b1304
 
-src/Memory/HMRFAllocator.cpp:
+src/NitroSDK/Memory/HMRFAllocator.cpp:
     complete
     .text start:0x020b1304 end:0x020b15bc
 
-src/Memory/UnusedSignedAllocator.cpp:
+src/NitroSDK/Memory/UnusedSignedAllocator.cpp:
     complete
     .text start:0x020b15bc end:0x020b1624
 
-src/Filesystem/NarcHandle.cpp:
+src/NitroSDK/Filesystem/NarcHandle.cpp:
     complete
     .text start:0x020b1624 end:0x020b1894
 
-src/Memory/AllocatorTypes.cpp:
+src/NitroSDK/Memory/AllocatorTypes.cpp:
     complete
-    .rodata start:0x020e926c end:0x020e9284
+    .rodata start:0x020e926c end:0x020e928c
     .text start:0x020b1894 end:0x020b1900
 
-src/Memory/AllocatorUnion.cpp:
+src/NitroSDK/Memory/AllocatorUnion.cpp:
     complete
     .text start:0x020b1938 end:0x020b1990
 
-src/Graphics/NSBXX/Animation.cpp:
+src/NitroSDK/Graphics2D/Graphics2D.cpp:
     complete
-    .text start:0x020b4598 end:0x020b4908
+    .text start:0x020b1990 end:0x020b284c
+    .rodata start:0x020e928c end:0x020e92bc
 
-src/Graphics/NSBXX/TEX.cpp:
+src/NitroSDK/Graphics3D/AnimationInit.cpp:
+    complete
+    .text start:0x020b4538 end:0x020b4638
+    .data start:0x020f1dd8 end:0x020f1e4c
+
+src/NitroSDK/Graphics3D/Animation.cpp:
+    complete
+    .text start:0x020b4638 end:0x020b4908
+
+src/NitroSDK/Graphics3D/Texture.cpp:
     complete
     .text start:0x020b4908 end:0x020b518c
 
-src/Graphics/NSBXX/RenderConfig.cpp:
+src/NitroSDK/Graphics3D/RenderConfig.cpp:
     complete
     .text start:0x020b518c end:0x020b559c
+    .bss start:0x02109cc8 end:0x02109f2c
 
-src/Graphics/NSBXX/AnimationProcessing.cpp:
+src/NitroSDK/Graphics3D/AnimationProcessing.cpp:
     complete
     .text start:0x020b559c end:0x020b5aec
 
-src/Graphics/NSBXX/RenderCommands.cpp:
+src/NitroSDK/Graphics3D/RenderCommandProcLookup.cpp:
     complete
-    .text start:0x020b5aec end:0x020b7224
+    .data start:0x020f1e4c end:0x020f1e74
 
-//src/Graphics/NSBXX/RenderCommand_9.cpp:
-//    complete
-//    .text start:0x020b7224 end:0x020b7980
-
-src/Graphics/NSBXX/RenderCommands_10_13.cpp:
+src/NitroSDK/Graphics3D/RenderCommands.cpp:
     complete
-    .text start:0x020b7980 end:0x020b8464
+    .text start:0x020b5aec end:0x020b8464
+    .rodata start:0x020e934c end:0x020e9390
+    .data start:0x020f1e74 end:0x020f1ff4
+    .bss start:0x02109f2c end:0x0210cc30
 
-src/Graphics/NSBXX/GeometryFifo.cpp:
+src/NitroSDK/Graphics3D/GeometryFifo.cpp:
     complete
     .text start:0x020b8464 end:0x020b8964
+    .bss start:0x0210cc30 end:0x0210cc3c
 
-src/Graphics/NSBXX/NSBXX.cpp:
+src/NitroSDK/Graphics3D/Model.cpp:
     complete
     .text start:0x020b8964 end:0x020b8e38
 
-//src/Graphics/NSBXX/NameList.cpp:
-//    complete
-//    .text start:0x020b8e38 end:0x020b9160
-
-src/Graphics/NSBXX/PatternAnimation.cpp:
+src/NitroSDK/Graphics3D/Search.cpp:
     complete
-    .text start:0x020b9160 end:0x020b930c
+    .text start:0x020b8e38 end:0x020b920c
 
-//src/Graphics/NSBXX/JAC.cpp:
-//    complete
-//    .text start:0x020b930c end:0x020ba92c
+src/NitroSDK/Graphics3D/PatternAnimation.cpp:
+    complete
+    .text start:0x020b920c end:0x020b930c
 
-src/Graphics/NSBXX/MAM.cpp:
+src/NitroSDK/Graphics3D/JAC.cpp:
+    complete
+    .text start:0x020b930c end:0x020ba92c
+    .rodata start:0x020e9390 end:0x020e93b4
+
+src/NitroSDK/Graphics3D/MAM.cpp:
     complete
     .text start:0x020ba92c end:0x020bad44
 
-src/Graphics/NSBXX/MAT.cpp:
+src/NitroSDK/Graphics3D/MAT.cpp:
     complete
     .text start:0x020bad44 end:0x020bb168
 
-src/Graphics/NSBXX/MPT.cpp:
+src/NitroSDK/Graphics3D/MPT.cpp:
     complete
     .text start:0x020bb168 end:0x020bb3f8
 
-src/Graphics/NSBXX/VAV.cpp:
+src/NitroSDK/Graphics3D/VAV.cpp:
     complete
     .text start:0x020bb3f8 end:0x020bb47c
 
-src/Graphics/NSBXX/RenderCommandProcs.cpp:
+src/NitroSDK/Graphics3D/RenderCommandProcs.cpp:
     complete
     .text start:0x020bb47c end:0x020bcef0
+    .data start:0x020f1ff4 end:0x020f2054
 
-src/System/VRAM.cpp:
+src/NitroSDK/VRAMAllocationBase.cpp:
+    complete
+    .text start:0x020bcef0 end:0x020bcf10
+    .data start:0x020f2054 end:0x020f2064
+
+src/NitroSDK/TextureVRAMAllocation.cpp:
+    complete
+    .text start:0x020bcf10 end:0x020bd24c
+    .data start:0x020f2064 end:0x020f20f8
+    .bss start:0x0210cc3c end:0x0210cc40
+
+src/NitroSDK/PaletteVRAMAllocation.cpp:
+    complete
+    .text start:0x020bd24c end:0x020bd430
+    .bss start:0x0210cc40 end:0x0210cc4c
+
+src/NitroSDK/VRAM.cpp:
     complete
     .text start:0x020c5518 end:0x020c6740
 
-src/System/BGBases.cpp:
+src/NitroSDK/BGBases.cpp:
     complete
     .text start:0x020c6740 end:0x020c6bb0
 
-src/System/ColorEffects.cpp:
+src/NitroSDK/ColorEffects.cpp:
     complete
     .text start:0x020c6bb0 end:0x020c6c38
 
-src/System/LoadToVRAM.cpp:
+src/NitroSDK/LoadToVRAM.cpp:
     complete
     .text start:0x020c72ec end:0x020c83e0
 
-//src/System/InterruptHandler.cpp:
+//src/NitroSDK/InterruptHandler.cpp:
 //    complete
 //    .text start:0x020c8420 end:0x020c875c
 
-src/System/InterruptEnableDisable.cpp:
+src/NitroSDK/InterruptEnableDisable.cpp:
     complete
     .text start:0x020c875c end:0x020c8814
 
-src/System/GamecardBusOwnership.cpp:
+src/NitroSDK/GamecardBusOwnership.cpp:
     complete
     .text start:0x020c8914 end:0x020c8b4c
 
-src/System/ContextList.cpp:
+src/NitroSDK/ContextList.cpp:
     complete
     .text start:0x020c8c70 end:0x020c8f28
 
-//src/System/ProcessorContext.cpp:
-//    complete
-//    .text start:0x020c9080 end:0x020c9800
+src/NitroSDK/ProcessorContext.cpp:
+    complete
+    .text start:0x020c9080 end:0x020c9800
 
-src/System/Mutex.cpp:
+src/NitroSDK/Mutex.cpp:
     complete
     .text start:0x020c9b28 end:0x020c9d18
 
-src/System/Cache.cpp:
+src/NitroSDK/Cache.cpp:
     complete
     .text start:0x020c9d18 end:0x020c9e14
 
-src/System/Timing.cpp:
+src/NitroSDK/Timing.cpp:
     complete
     .text start:0x020ca71c end:0x020cad54
 
-src/System/CPSRInterruptState.cpp:
+src/NitroSDK/CPSRInterruptState.cpp:
     complete
     .text start:0x020cb1b4 end:0x020cb238
 
-src/System/DMA.cpp:
+src/NitroSDK/DMA.cpp:
     complete
     .text start:0x020cb6d8 end:0x020cbb74
 
-src/System/IPC.cpp:
+src/NitroSDK/IPC.cpp:
     complete
     .bss start:0x02111344 end:0x021113c8
     .text start:0x020cc7e4 end:0x020ccb00
 
-src/Filesystem/NitroVM.cpp:
+src/NitroSDK/Filesystem/NitroVM.cpp:
     complete
     .rodata start:0x020ed7d4 end:0x020ed7f8
     .text start:0x020ccb00 end:0x020cdbc8
 
-src/Filesystem/LowNitroHandle.cpp:
+src/NitroSDK/Filesystem/LowNitroHandle.cpp:
     complete
     .text start:0x020cdbc8 end:0x020ce40c
 
-src/Filesystem/FileAccessor.cpp:
+src/NitroSDK/Filesystem/FileAccessor.cpp:
     complete
     .text start:0x020ce40c end:0x020cea48
 
-src/Filesystem/OverlayFSManagement.cpp:
+src/NitroSDK/Filesystem/OverlayFSManagement.cpp:
     complete
     .text start:0x020cea48 end:0x020cef60
 
-src/Filesystem/CardReadManagerInit.cpp:
+src/NitroSDK/TouchScreen.cpp:
+    complete
+    .text start:0x020cf0dc end:0x020cfbf4
+    .bss start:0x02111450 end:0x0211148c
+
+src/NitroSDK/Filesystem/CardReadManagerInit.cpp:
     complete
     .text start:0x020d1788 end:0x020d1a98
 
-src/Filesystem/CardReadManagerAcquireBus.cpp:
+src/NitroSDK/Filesystem/CardReadManagerAcquireBus.cpp:
     complete
     .text start:0x020d1a98 end:0x020d1b0c
 
-src/Filesystem/CardReadManager.cpp:
+src/NitroSDK/Filesystem/CardReadManager.cpp:
     complete
     .text start:0x020d2318 end:0x020d2a90
+
+src/Util/StringTests.cpp:
+    complete
+    .text start:0x020d9eb4 end:0x020d9fb8
 
 src/Filesystem/ExtendedNitroVM.cpp:
     complete
@@ -374,6 +499,17 @@ src/Filesystem/ExtendedNitroVM.cpp:
 src/Filesystem/GPC.cpp:
     complete
     .text start:0x020da9d8 end:0x020db0bc
+    .init start:0x020e6ff0 end:0x020e705c
+    .ctor start:0x020eeb30 end:0x020eeb34
+    .data start:0x020f297c end:0x020f2990
+
+src/Filesystem/GPCVersion.cpp:
+    complete
+    .data start:0x020f2990 end:0x020f29a4
+
+src/Filesystem/GPCSignatures.cpp:
+    complete
+    .data start:0x020f29a4 end:0x020f29bc
 
 src/Resource/ResourceMutex.cpp:
     complete
@@ -384,3 +520,19 @@ src/Graphics/VRAMStaging.cpp:
     complete
     .bss start:0x0214fdac end:0x02154df0
     .text start:0x020dda84 end:0x020ddc1c
+
+src/Resource/StringList.cpp:
+    complete
+    .text start:0x020e17a8 end:0x020e2284
+    .data start:0x020f2cc4 end:0x020f2cd0
+    
+src/UI/OBJTextUI.cpp:
+    complete
+    .text start:0x020e2e80 end:0x020e4030
+    .rodata start:0x020eea10 end:0x020eea7c
+    .data start:0x020f2d00 end:0x020f2d38
+
+src/Graphics/ClipWindow.cpp:
+    complete
+    .text start:0x020e4558 end:0x020e48f4
+    .data start:0x020f2d38 end:0x020f2d70

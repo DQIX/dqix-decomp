@@ -1,14 +1,13 @@
 #include "Graphics/AtmosphericEffect.h"
 #include "Filesystem/BackgroundLoader.h"
-#include "Filesystem/NarcHandle.h"
-#include "Filesystem/NitroVM.h"
-#include "Filesystem/LowNitroHandle.h"
-#include "Filesystem/FileAccessor.h"
+#include "NitroSDK/Filesystem/NarcHandle.h"
+#include "NitroSDK/Filesystem/NitroVM.h"
+#include "NitroSDK/Filesystem/LowNitroHandle.h"
+#include "NitroSDK/Filesystem/FileAccessor.h"
 #include "Filesystem/FileIO.h"
 #include "Resource/Script.h"
-#include "Graphics/NSBXX/RenderConfig.h"
-#include "Graphics/NSBXX/GeometryFifo.h"
-#include "Graphics/NSBXX/NSBXX.h"
+#include "NitroSDK/Graphics3D/Graphics3D.h"
+#include "Graphics/TextureArena.h"
 #include "GameState/GameState.h"
 #include "Graphics/LightingManager.h"
 
@@ -28,10 +27,11 @@
     (s_sums[1] = s_sums[2] + c), \
     /* s_sums[0] = */ s_sums[1] + b) }
 
+static float s_dataFloatD = 180.0f;
 static float s_dataFloatA = 30.0f;
 static float s_dataFloatB = 180.0f;
 static float s_dataFloatC = 30.0f;
-static float s_dataFloatD = 180.0f;
+
 DECLARE_SUM_ARRAY(s_dataFloatA, s_dataFloatD, s_dataFloatC, s_dataFloatB);
 
 struct EffectScriptData
@@ -44,17 +44,12 @@ struct EffectScriptData
 #if defined(jpn)
 #define func_02033fa0 func_02033ad8 
 #define func_0204be20 func_0204cc40 
-#define func_0207df90 func_0207ed10 
-#define func_0207dfac func_0207ed2c 
 #endif
 
 extern "C"
 {
     void* func_02033fa0(void*);
     bool func_0204be20(void*);
-
-    void func_0207df90(void*);
-    void func_0207dfac(void*);
 }
 
 void AtmosphericEffect::Initialize()
@@ -343,7 +338,7 @@ bool AtmosphericEffectSet::IsArchiveLoaded()
     return false;
 }
 
-void AtmosphericEffectSet::ProcessArchive(AtmosphericEffectSet *target, SafeAllocator *allocator, void *pZone50Thing)
+void AtmosphericEffectSet::ProcessArchive(AtmosphericEffectSet* target, SafeAllocator* allocator, TextureArena* textureArena)
 {
     if (rawArchive_ == NULL)
         return;
@@ -454,13 +449,13 @@ void AtmosphericEffectSet::ProcessArchive(AtmosphericEffectSet *target, SafeAllo
                 fileID++;
             }
             narc.Destroy();
-            func_0207df90(pZone50Thing);
+            textureArena->Restore();
             loadInfo.allocator = allocator;
             loadInfo.fileData = loopObject->archiveFileData_;
             loadInfo.unk_8 = loopObject->archiveFileSize_;
             loadInfo.unk_10 = 1;
             loopObject->object_.LoadFromCHRArchive(&loadInfo);
-            func_0207dfac(pZone50Thing);
+            textureArena->Save();
         }
     }
 
@@ -566,15 +561,15 @@ bool AtmosphericEffectSet::Draw()
         Mat4x4_WriteProjectionUnknown(
             effectiveScreenHeight >> 1, -effectiveScreenHeight >> 1,
             -effectiveScreenWidth >> 1, effectiveScreenWidth >> 1,
-            1 << 12, 100 << 12, 1 << 12, &data_0210a010.projectionMatrix);
+            1 << 12, 100 << 12, 1 << 12, &g_nitro3DRenderConfig.projectionMatrix);
 
-        data_0210a010.flags &= ~((1 << RENDER_CONFIG_FLAG_4) | (1 << RENDER_CONFIG_FLAG_6));
-        data_0210a010.eyeVector = eye;
-        data_0210a010.upVector = up;
-        data_0210a010.targetVector = target;
-        Mat4x3_WriteViewMatrix(&eye, &up, &target, &data_0210a010.viewMatrix);
+        g_nitro3DRenderConfig.flags &= ~((1 << RENDER_CONFIG_FLAG_4) | (1 << RENDER_CONFIG_FLAG_6));
+        g_nitro3DRenderConfig.eyeVector = eye;
+        g_nitro3DRenderConfig.upVector = up;
+        g_nitro3DRenderConfig.targetVector = target;
+        Mat4x3_WriteViewMatrix(&eye, &up, &target, &g_nitro3DRenderConfig.viewMatrix);
         
-        data_0210a010.flags &= ~(
+        g_nitro3DRenderConfig.flags &= ~(
             (1 << RENDER_CONFIG_FLAG_INVERSE_VIEW_CACHE_VALID) |
             (1 << RENDER_CONFIG_FLAG_WORLDVIEW_CACHE_VALID) |
             (1 << RENDER_CONFIG_FLAG_5) | (1 << RENDER_CONFIG_FLAG_6));
@@ -627,11 +622,11 @@ bool AtmosphericEffectSet::Draw()
                 loopObject->object_.position_.x = finalX;
                 loopObject->object_.position_.y = -45 << 12;
                 loopObject->object_.position_.z = finalZ;
-                RenderConfig::SubmitToFifo();
-                SendQueuedDataToGeometryFifo();
+                Nitro3DRenderConfig::SubmitToFifo();
+                Nitro3D_FlushFifoQueue();
                 // clear the polygon ID from the POLYGON_ATTR bitmask
-                NSBXX_Model_AdjustPolygonAttrMask(loopObject->object_.pModel_->rawInternalModel_, false, 0x3f000000);
-                RenderConfig::SetPolygonAttributes(0, 0, 2 | 1, polygonID, 31, 0);
+                Nitro3D_ConfigureModelPolygonAttrMask(loopObject->object_.pModel_->rawInternalModel_, false, 0x3f000000);
+                Nitro3DRenderConfig::SetPolygonAttributes(0, 0, 2 | 1, polygonID, 31, 0);
                 loopObject->object_.Draw(true);
             }
         }
@@ -650,8 +645,8 @@ bool AtmosphericEffectSet::Draw()
         loopObject = loopObject->pNext_;
     }
 
-    RenderConfig::SubmitToFifo();
-    SendQueuedDataToGeometryFifo();
+    Nitro3DRenderConfig::SubmitToFifo();
+    Nitro3D_FlushFifoQueue();
     return true;
 }
 
@@ -751,7 +746,7 @@ void AtmosphericEffectSet::DetermineVisibilityFromTimeOfDay()
 
 void AtmosphericEffectSet::DetermineVisibilityFromUnknown()
 {
-    bool inputShouldHide = func_0204be20(func_02033fa0(GameState::GetInstance()->GetUnknownGameObject()));
+    bool inputShouldHide = func_0204be20(func_02033fa0(GameState::GetInstance()->GetPartyLeader()));
 
     if (inputShouldHide != unknown_14_bit_2_ || visibilityDirty_)
     {

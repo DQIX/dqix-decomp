@@ -1,12 +1,12 @@
 #include "World/Zone3D.h"
 #include "GameState/GameState.h"
 #include "Filesystem/BackgroundLoader.h"
-#include "Filesystem/NarcHandle.h"
-#include "Filesystem/FileAccessor.h"
-#include "Filesystem/LowNitroHandle.h"
+#include "NitroSDK/Filesystem/NarcHandle.h"
+#include "NitroSDK/Filesystem/FileAccessor.h"
+#include "NitroSDK/Filesystem/LowNitroHandle.h"
 #include "Filesystem/FileIO.h"
 #include "Resource/GameResources.h"
-#include "Graphics/NSBXX/NSBXX.h"
+#include "NitroSDK/Graphics3D/Graphics3D.h"
 #include "World/ZonePredicates.h"
 
 // we still need to include this file because of Vector3i::operator= being
@@ -21,7 +21,6 @@
 #define func_02053c6c func_02054fe4
 #define func_0207a5b8 func_0207b3f0
 #define func_0207b9cc func_0207c804
-#define func_0207df50 func_0207ecd0
 #define func_0208a9b4 func_0208b2a8
 #define func_02094d00 func_02096950
 #define func_02099950 func_0209b684
@@ -38,14 +37,9 @@ extern "C"
     void* func_02053c6c(void*);
     void func_0205e104(const char*, SafeAllocator*, const void*, unsigned int);
 
-    // Texture functions
-    void* func_0207df50(void*);
-    void func_0207df90(void*);
-    void func_0207dfac(void*);
-
     void* func_0208a9b4();
     void func_02094d00(void*);
-    Zone3D_StructPtr_8* func_02099950(void*, unsigned short id);
+    Zone3D_StructPtr_8* func_02099950(void*, int id);
 
     void func_020c9be0(); // abort() or similar
     void func_020de848(void*);
@@ -90,19 +84,19 @@ extern char data_020ef20b[]; // "/data/ani/d_%c%03d.spr"
 extern char data_020ef222[]; // "tsuboware"
 extern char data_020ef22c[]; // "ARC:%s"
 
-void Zone3D::SwitchZone(unsigned short newID)
+void Zone3D::SwitchZone(int newID, int)
 {
     GameState* gameState = GameState::GetInstance();
     BackgroundLoader* loader = BackgroundLoader::GetInstance();
 
     void* uVar3 = func_02011584(gameState);
-    (void)func_ov017_0218b5b0();
-    GameObject* iVar4 = gameState->GetUnknownGameObject();
+    (void)GetGameResources();
+    PartyMember* leader = gameState->GetPartyLeader();
 
     pAllocator_68_ = pAllocator_4c_;
     pAllocator_68_->Reset();
 
-    func_0207df50(unknown_ptr_50_);
+    textureArena_50_->Reset();
     func_02013750(this, true);
 
     previousZoneID_ = currentZoneID_;
@@ -151,10 +145,10 @@ void Zone3D::SwitchZone(unsigned short newID)
     unknown_4_ = pUnknownStruct_8_->unknown_2_;
     if (pUnknownStruct_8_->unknown_c_low_ == 0)
     {
-        GameObject* iVar5 = gameState->GetProtagonist();
-        if (iVar5 != NULL)
+        PartyMember* protagonist = gameState->GetCartridgeProtagonist();
+        if (protagonist != NULL)
         {
-            void* iVar6 = func_02053c6c(iVar5);
+            void* iVar6 = func_02053c6c(protagonist);
             if (iVar6 != NULL)
                 *(unsigned short*)((int)iVar6 + 0x566) = pUnknownStruct_8_->unknown_0_;
         }
@@ -192,8 +186,8 @@ void Zone3D::SwitchZone(unsigned short newID)
         if (currentGrottoFloor_23ba_ != -1)
         {
             copyOfCurrentGrottoFloor_23bb_ = currentGrottoFloor_23ba_;
-            position_23c0_ = iVar4->obj3D_.position_;
-            unknown_23cc_ = *(short*)((int)iVar4 + 0xae);
+            position_23c0_ = leader->position_;
+            unknown_23cc_ = *(short*)((int)leader + 0xae);
         }
         isInMainGrottoFloor_23b8_ = false;
         currentGrottoFloor_23ba_ = -1;

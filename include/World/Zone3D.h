@@ -9,6 +9,7 @@
 #include "Grotto/Main/TileFeatures.h"
 #include "ZoneFeatures.h"
 #include "MapListLoader.h"
+#include "../Graphics/TextureArena.h"
 
 struct Zone3D_StructPtr_8
 {
@@ -44,7 +45,7 @@ public:
     Zone3D_StructPtr_8* pUnknownStruct_8_;
     MapListInfo mapListInfo_;
     SafeAllocator* pAllocator_4c_;
-    void* unknown_ptr_50_; // referenced in the nsbtx processor, so something graphical
+    TextureArena* textureArena_50_;
     SafeAllocator internalAllocator_;
     SafeAllocator* pAllocator_68_;
 
@@ -116,7 +117,7 @@ public:
     char unk_2821[3];
 public:
     // usa: func_0201383c
-    void SwitchZone(unsigned short newID);
+    void SwitchZone(int newID, int);
 
     // usa: func_02013fb4
     bool ProcessMaplist9();

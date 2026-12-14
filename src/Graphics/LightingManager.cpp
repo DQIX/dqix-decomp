@@ -1,7 +1,7 @@
 #include "Graphics/LightingManager.h"
 #include "World/Zone3D.h"
-#include "System/Memory.h"
-#include "System/Graphics.h"
+#include "NitroSDK/Memory.h"
+#include "NitroSDK/Graphics.h"
 #include "GameState/GameState.h"
 #include "Resource/GameResources.h"
 
@@ -426,7 +426,7 @@ void LightingManager::GetCurrentAdvancedLightingValues(unsigned short *outMaybeA
             lerpFactor /= s_dayTransitionLength;
         }
 
-        void* ov17thing = func_ov017_0218b5b0()->unknown_ptr_3718;
+        void* ov17thing = GetGameResources()->unknown_ptr_3718;
         if (ov17thing != NULL)
         {
             void* ov0thing = func_ov017_021b8468(ov17thing);
@@ -620,14 +620,14 @@ void LightingManager::Initialize()
     unknown_84 = 1;
     fogEnabled_ = true;
 
-    RenderConfig::SetLightVector(0, 0, 0, 0);
-    RenderConfig::SetLightVector(1, 0, 0, 0);
-    RenderConfig::SetLightVector(2, 0, 0, 0);
-    RenderConfig::SetLightVector(3, 0, 0, 0);
-    RenderConfig::SetLightColor(0, 0);
-    RenderConfig::SetLightColor(1, 0);
-    RenderConfig::SetLightColor(2, 0);
-    RenderConfig::SetLightColor(3, 0);
+    Nitro3DRenderConfig::SetLightVector(0, 0, 0, 0);
+    Nitro3DRenderConfig::SetLightVector(1, 0, 0, 0);
+    Nitro3DRenderConfig::SetLightVector(2, 0, 0, 0);
+    Nitro3DRenderConfig::SetLightVector(3, 0, 0, 0);
+    Nitro3DRenderConfig::SetLightColor(0, 0);
+    Nitro3DRenderConfig::SetLightColor(1, 0);
+    Nitro3DRenderConfig::SetLightColor(2, 0);
+    Nitro3DRenderConfig::SetLightColor(3, 0);
 
     lightRGBScale_ = 1 << 12;
     lightRGBScaleInitial_ = 1 << 12;
@@ -638,10 +638,10 @@ void LightingManager::Initialize()
 
 void LightingManager::SetZone(Zone3D *zone) { pZone_ = zone; }
 
-void LightingManager::ModelTransformTintBrightnessContrast(NSBXXInternalModel *model)
+void LightingManager::ModelTransformTintBrightnessContrast(Nitro3DModel *model)
 {
     GameState* gameState = GameState::GetInstance();
-    (void)func_ov017_0218b5b0();
+    (void)GetGameResources();
     
     if (pZone_ == NULL)
         return;
@@ -687,7 +687,7 @@ void LightingManager::ModelTransformTintBrightnessContrast(NSBXXInternalModel *m
         }
     }
 
-    NSBXXNameList* meshList = model->GetMeshListSafe();
+    Nitro3DNameList* meshList = model->GetMeshListSafe();
     
     lightingInfo->basic_.FillMissingEntries();
     func_0207ba28(lightingInfo, index, &redMix_2c_, &greenMix_30_, &blueMix_34_);
@@ -699,31 +699,26 @@ void LightingManager::ModelTransformTintBrightnessContrast(NSBXXInternalModel *m
     spriteDiffuseColor_ = lightingInfo->basic_.spriteDiffuseColor[index];
     modelDiffuseColor_ = lightingInfo->basic_.modelDiffuseColor[index];
     edgeColor_ = lightingInfo->basic_.edgeColor[index];
-    RenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
-    func_ov017_021901ac(func_ov017_0218b5b0());
+    Nitro3DRenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
+    func_ov017_021901ac(GetGameResources());
     tint_4a_ = modelDiffuseColor_;
 
     
-    for (meshIndex = 0; meshIndex < model->numMeshes_; meshIndex++)
+    for (meshIndex = 0; meshIndex < model->numMeshes; meshIndex++)
     {
         unsigned char opcode0;
         unsigned char opcode1;
         unsigned char opcode2;
         unsigned char opcode3;
 
-        NSBXXMesh* mesh;
-        void* pOffset;
-        if (meshList != NULL && (pOffset = meshList->GetEntryv3Safe(meshIndex)))
-            mesh = (NSBXXMesh*)meshList->GetEntryFromPtrOffset(pOffset);
-        else
-            mesh = NULL;
+        Nitro3DMesh* mesh = meshList->GetEntryFromu32Offset<Nitro3DMesh>(meshIndex);
         
-        if (!(mesh->unk_4 & 2))
+        if (!(mesh->flags & 2))
             continue;
 
-        fifoBlob = (unsigned char*)mesh + mesh->gpuCommandsOffset_;
+        fifoBlob = (unsigned char*)mesh + mesh->gpuCommandsOffset;
         readPos = 0;
-        while (readPos < mesh->gpuCommandsLength_)
+        while (readPos < mesh->gpuCommandsLength)
         {
             opcode0 = fifoBlob[readPos];
             opcode1 = fifoBlob[readPos + 1];
@@ -765,15 +760,15 @@ void LightingManager::ProcessZoneChange(Zone3D *newZone)
     int index;
     LightingInfo* info = &zone->lighting_;    
     gameState = GameState::GetInstance();
-    func_ov017_0218b5b0();
+    GetGameResources();
     char* struct0205ec34 = func_0205ec34();
 
     if (info->maybeMode_ == 2)
     {
         info->advanced_.FillMissingEntries();
         info->fogList.FillMissingEntries();
-        RenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
-        func_ov017_021901ac(func_ov017_0218b5b0());
+        Nitro3DRenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
+        func_ov017_021901ac(GetGameResources());
         tint_4a_ = modelDiffuseColor_;
     }
     else if (info->maybeMode_ == 1)
@@ -823,8 +818,8 @@ void LightingManager::ProcessZoneChange(Zone3D *newZone)
             edgeColor_, edgeColor_, edgeColor_, edgeColor_
         };
         func_020c555c(edgeColors);
-        RenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
-        func_ov017_021901ac(func_ov017_0218b5b0());
+        Nitro3DRenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
+        func_ov017_021901ac(GetGameResources());
         tint_4a_ = modelDiffuseColor_;
     }
     else // lighting mode is not 1 or 2
@@ -839,18 +834,18 @@ void LightingManager::ProcessZoneChange(Zone3D *newZone)
             edgeColor_, edgeColor_, edgeColor_, edgeColor_
         };
         func_020c555c(edgeColors);
-        RenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
-        func_ov017_021901ac(func_ov017_0218b5b0());
+        Nitro3DRenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
+        func_ov017_021901ac(GetGameResources());
         tint_4a_ = modelDiffuseColor_;
     }
-    RenderConfig::SetLightVector(0, 0, 0, 0);
-    RenderConfig::SetLightVector(1, 0, 0, 0);
-    RenderConfig::SetLightVector(2, 0, 0, 0);
-    RenderConfig::SetLightVector(3, 0, 0, 0);
-    RenderConfig::SetLightColor(0, 0);
-    RenderConfig::SetLightColor(1, 0);
-    RenderConfig::SetLightColor(2, 0);
-    RenderConfig::SetLightColor(3, 0);
+    Nitro3DRenderConfig::SetLightVector(0, 0, 0, 0);
+    Nitro3DRenderConfig::SetLightVector(1, 0, 0, 0);
+    Nitro3DRenderConfig::SetLightVector(2, 0, 0, 0);
+    Nitro3DRenderConfig::SetLightVector(3, 0, 0, 0);
+    Nitro3DRenderConfig::SetLightColor(0, 0);
+    Nitro3DRenderConfig::SetLightColor(1, 0);
+    Nitro3DRenderConfig::SetLightColor(2, 0);
+    Nitro3DRenderConfig::SetLightColor(3, 0);
 }
 
 void LightingManager::RecomputeAdvancedLighting()
@@ -859,7 +854,7 @@ void LightingManager::RecomputeAdvancedLighting()
     if (zone == NULL)
         return;
     GameState* gameState = GameState::GetInstance();
-    (void)func_ov017_0218b5b0();
+    (void)GetGameResources();
     if (zone->lighting_.maybeMode_ == 1 || zone->lighting_.maybeMode_ != 2)
         return;
 
@@ -962,9 +957,8 @@ void LightingManager::RecomputeAdvancedLighting()
 
 void SetVector3fixComponents(Vector3fix* vec, fix32_t x, fix32_t y, fix32_t z)
 {
-    vec->x = x;
-    vec->y = y;
-    vec->z = z;
+    Vector3fix copy = { x, y, z };
+    *vec = copy;
 }
 
 void LightingManager::SubmitToRenderConfig()
@@ -972,14 +966,14 @@ void LightingManager::SubmitToRenderConfig()
     Zone3D* zone = pZone_;
     if (zone == NULL)
         return;
-    (void)func_ov017_0218b5b0();
-    RenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
+    (void)GetGameResources();
+    Nitro3DRenderConfig::SetDiffuseAmbientColors(modelDiffuseColor_, 0, false);
     if (zone->lighting_.maybeMode_ == 2)
     {
-        RenderConfig::SetLightVector(0, lightVectors_[0].x, lightVectors_[0].y, lightVectors_[0].z);
-        RenderConfig::SetLightColor(0, lightColors_[0]);
-        RenderConfig::SetLightVector(1, lightVectors_[1].x, lightVectors_[1].y, lightVectors_[1].z);
-        RenderConfig::SetLightColor(1, lightColors_[1]);
+        Nitro3DRenderConfig::SetLightVector(0, lightVectors_[0].x, lightVectors_[0].y, lightVectors_[0].z);
+        Nitro3DRenderConfig::SetLightColor(0, lightColors_[0]);
+        Nitro3DRenderConfig::SetLightVector(1, lightVectors_[1].x, lightVectors_[1].y, lightVectors_[1].z);
+        Nitro3DRenderConfig::SetLightColor(1, lightColors_[1]);
         unsigned short edgeColors[8] = {
             edgeColor_, edgeColor_, edgeColor_, edgeColor_,
             edgeColor_, edgeColor_, edgeColor_, edgeColor_
@@ -988,9 +982,9 @@ void LightingManager::SubmitToRenderConfig()
     }
 }
 
-void LightingManager::ApplyAmbientColorToModel(NSBXXInternalModel* model)
+void LightingManager::ApplyAmbientColorToModel(Nitro3DModel* model)
 {
-    NSBXX_Model_SetAmbientReflectionColor(model, ambientColor_);
+    Nitro3D_SetModelAmbientColor(model, ambientColor_);
 }
 
 void LightingManager::MaybeComputeHorizonPosition()
@@ -1040,7 +1034,7 @@ void LightingManager::DrawBackgroundGradient()
     unsigned short outerColor;
     unsigned short innerColor;
     LightingInfo* lightingInfo = &pZone_->lighting_;
-    GameResources* resources = func_ov017_0218b5b0();
+    GameResources* resources = GetGameResources();
     if (lightingInfo->maybeMode_ == 1)
     {
         int index = timeOfDayIndex_;

@@ -10,6 +10,7 @@ from get_platform import get_platform
 
 
 DEFAULT_WIBO_PATH = "./wibo"
+DEFAULT_LINK_WIBO_PATH = "./wibo-link"
 
 
 parser = argparse.ArgumentParser(description="Generates build.ninja")
@@ -17,22 +18,28 @@ parser.add_argument('-w', type=str, default=DEFAULT_WIBO_PATH, dest="wine", requ
 parser.add_argument("--compiler", type=Path, required=False, help="Path to pre-installed compiler root directory")
 parser.add_argument("--no-extract", action="store_true", help="Skip extract step")
 parser.add_argument("--dsd", type=Path, required=False, help="Path to pre-installed dsd CLI")
-parser.add_argument('version', help='Game version')
+parser.add_argument('version', choices=["usa", "jpn", "eur"], help='Game version')
 args = parser.parse_args()
 
 
 # Config
 GAME = "dqix"
 DSD_VERSION = 'v0.10.2'
-WIBO_VERSION = '0.6.16'
-OBJDIFF_VERSION = 'v2.7.1'
-MWCC_VERSION = "2.0/sp2p2" # minimum version required to match fixed point s64 arithmetic around 0x02030f30 (not sdk code). might need p3 or p4?
+WIBO_VERSION = 'temp'
+LINK_WIBO_VERSION = '0.6.16' # mwldarm runs ~15x slower under wibo master and needs no x87 fix
+OBJDIFF_VERSION = 'v3.8.1'
+
+DEFAULT_MWCC_VERSION = "2.0/sp2p2"
+SDK_MWCC_VERSION = "2.0/sp1p2"
+
+GAME_OPT_LEVEL_AND_SETTINGS = "-O2 -ipa file"
+SDK_OPT_LEVEL = "-O4,p"
+
 DECOMP_ME_COMPILER = "mwcc_30_137"
 CC_FLAGS = " ".join([
-    "-O2",                  # Optimize maximally, omit p: it optimizes out things that the game doesn't normally
+    ## Optimization level removed here, as it needs to be specified per file
     "-enum int",            # Use int-sized enums
     "-char signed",         # Char type is signed
-    "-str noreuse",         # Equivalent strings are different objects
     "-proc arm946e",        # Target processor
     "-gccext,on",           # Enable GCC extensions
     "-fp soft",             # Compute float operations in software
@@ -46,7 +53,8 @@ CC_FLAGS = " ".join([
     "-gccinc",              # Interpret #include "..." and #include <...> equally
     "-nolink",              # Do not link
     "-msgstyle gcc",        # Use GCC-like messages (some IDEs will make file names clickable)
-    "-str pool,reuse"       # Pool and reuse strings within translation units
+    "-str pool,reuse",      # Pool and reuse strings within translation units
+    "-enc sjis"             # shift-JIS encoding for files
 ])
 active_function_name = "-force_active func_ov030_021d8a40"
 if args.version == "jpn":
@@ -58,7 +66,9 @@ LD_FLAGS = " ".join([
     "-m Entry",             # Set entry function
     "-map closure,unused",  # Generate map file
     "-msgstyle gcc",        # Use GCC-like messages (some IDEs will make file names clickable)
+    "-sym on",              # Emit debug info (for use with melonDS)
     "-dead",                # Don't allow dead code
+    "-sym on",              # link-time debug info for melonDS
     active_function_name    # fix issue with overlay 30 being excluded by the previous command
 ])
 DSD_OBJDIFF_ARGS = " ".join([
@@ -81,8 +91,6 @@ libs_path        = root_path / "libs"
 extract_path     = root_path / "extract"
 tools_path       = root_path / "tools"
 mwcc_root        = args.compiler or tools_path / "mwccarm"
-mwcc_path        = mwcc_root / MWCC_VERSION
-
 
 # Includes
 includes = [
@@ -101,10 +109,13 @@ if platform is None:
     exit(1)
 EXE = platform.exe
 WINE = args.wine if platform.system != "windows" else ""
+WINE_DEP = [WINE] if platform.system != "windows" and WINE == DEFAULT_WIBO_PATH else []
+SHELL = "cmd /c " if platform.system == "windows" else ""
+LINK_WINE = DEFAULT_LINK_WIBO_PATH if WINE_DEP else WINE
+LINK_WINE_DEP = [LINK_WINE] if WINE_DEP else []
 DSD = str(args.dsd or os.path.join('.', str(root_path / f"dsd{EXE}")))
 OBJDIFF = os.path.join('.', str(root_path / f"objdiff-cli{EXE}"))
-CC = os.path.join('.', str(mwcc_path / "mwccarm.exe"))
-LD = os.path.join('.', str(mwcc_path / "mwldarm.exe"))
+LD = os.path.join('.', str(mwcc_root / DEFAULT_MWCC_VERSION / "mwldarm.exe"))
 PYTHON = sys.executable
 
 
@@ -114,10 +125,6 @@ class Project:
         '''Version of the game'''
         self.game_config = config_path / game_version
         '''Root directory for dsd configs'''
-
-        if not self.game_config.is_dir():
-            print(f"Version '{game_version}' not recognized")
-            exit(1)
 
         self.game_build = build_path / game_version
         '''Path to build directory'''
@@ -136,6 +143,9 @@ class Project:
 
     def arm9_config_yaml(self) -> Path:
         return self.game_config / "arm9" / "config.yaml"
+
+    def is_initialized(self) -> bool:
+        return self.arm9_config_yaml().is_file()
 
     def baserom(self) -> Path:
         return extract_path / f'baserom_{GAME}_{self.game_version}.nds'
@@ -180,9 +190,12 @@ def main():
     with build_ninja_path.open("w") as file:
         n = ninja_syntax.Writer(file)
 
+        n.variable("python", f'"{PYTHON}"')
+        n.newline()
+
         n.rule(
             name="download_tool",
-            command=f'{PYTHON} tools/download_tool.py $tool $tag --path $path'
+            command=f'$python tools/download_tool.py $tool $tag --path $path'
         )
         n.newline()
 
@@ -200,13 +213,16 @@ def main():
 
         n.rule(
             name="delink",
-            command=f"{DSD} delink --config-path $config_path"
+            command=f'{SHELL}{DSD} delink --config-path $config_path && $python tools/stamp.py $out'
         )
         n.newline()
 
+        
+        n.variable("opt_level", "-O2")
         # -MMD excludes all includes instead of just system includes for some reason, so use -MD instead.
-        mwcc_cmd = f'{WINE} "{CC}" {CC_FLAGS} {CC_INCLUDES} $cc_flags -d $game_version -MD -c $in -o $basedir'
-        mwcc_implicit = [CC]
+        region_defines = "-d usa -d eur" if args.version == "eur" else "-d $game_version"
+        mwcc_cmd = f'{WINE} "$mwcc_version" $opt_level {CC_FLAGS} {CC_INCLUDES} $cc_flags {region_defines} -MD -c $in -o $basedir'
+        mwcc_implicit = [get_compiler_version("")] + WINE_DEP
         if platform.system != "windows":
             transform_dep = "tools/transform_dep.py"
             mwcc_cmd += f" && $python {transform_dep} $basefile.d $basefile.d"
@@ -227,7 +243,7 @@ def main():
 
         n.rule(
             name="mwld",
-            command=f'{WINE} "{LD}" {LD_FLAGS} @$objects_file $lcf_file -o $out'
+            command=f'{LINK_WINE} "{LD}" {LD_FLAGS} @$objects_file $lcf_file -o $out'
         )
         n.newline()
 
@@ -251,13 +267,13 @@ def main():
 
         n.rule(
             name="objdiff_report",
-            command=f"{OBJDIFF} report generate -o $out"
+            command=f"{OBJDIFF} report generate -c combineTextSections=false -o $out"
         )
         n.newline()
 
         n.rule(
             name="m2ctx",
-            command=f"{PYTHON} tools/m2ctx.py -f $out $in"
+            command=f"$python tools/m2ctx.py -f $out $in"
         )
         n.newline()
 
@@ -275,12 +291,17 @@ def main():
 
         n.rule(
             name="sha1",
-            command=f"{PYTHON} tools/sha1.py $in -c $sha1_file"
+            command=f"$python tools/sha1.py $in -c $sha1_file"
         )
         n.newline()
 
         add_download_tool_builds(n)
         add_extract_build(n, project)
+        if not project.is_initialized():
+            if not args.no_extract:
+                n.default("extract")
+            print(f"{project.arm9_config_yaml()} not found, so only the extract step was generated.")
+            return
         add_delink_and_lcf_builds(n, project)
         add_mwcc_builds(n, project, mwcc_implicit)
         add_mwld_and_rom_builds(n, project)
@@ -315,7 +336,7 @@ def add_download_tool_builds(n: ninja_syntax.Writer):
     if args.compiler is None:
         n.build(
             rule="download_tool",
-            outputs=[CC, LD],
+            outputs=[get_compiler_version(""), LD],
             variables={
                 "tool": "mwccarm",
                 "tag": "latest",
@@ -335,6 +356,16 @@ def add_download_tool_builds(n: ninja_syntax.Writer):
             },
         )
         n.newline()
+        n.build(
+            rule="download_tool",
+            outputs=LINK_WINE,
+            variables={
+                "tool": "wibo",
+                "tag": LINK_WIBO_VERSION,
+                "path": LINK_WINE,
+            },
+        )
+        n.newline()
 
 
 def add_extract_build(n: ninja_syntax.Writer, project: Project):
@@ -350,6 +381,13 @@ def add_extract_build(n: ninja_syntax.Writer, project: Project):
         )
         n.newline()
 
+        n.build(
+            inputs=str(project.baserom_config()),
+            rule="phony",
+            outputs="extract",
+        )
+        n.newline()
+
 
 def add_mwld_and_rom_builds(n: ninja_syntax.Writer, project: Project):
     lcf_file = str(project.arm9_lcf())
@@ -358,7 +396,7 @@ def add_mwld_and_rom_builds(n: ninja_syntax.Writer, project: Project):
     elf_file = str(project.arm9_o())
     n.build(
         inputs=project.source_object_files() + [lcf_file, objects_file, delink_file],
-        implicit=LD,
+        implicit=[LD] + LINK_WINE_DEP,
         rule="mwld",
         outputs=elf_file,
         variables={
@@ -427,6 +465,8 @@ def add_mwcc_builds(n: ninja_syntax.Writer, project: Project, mwcc_implicit: lis
             rule="mwcc",
             outputs=str(src_obj_path.with_suffix(".o")),
             variables={
+                "mwcc_version": get_compiler_version(source_file),
+                "opt_level": get_opt_level(source_file),
                 "game_version": project.game_version,
                 "cc_flags": " ".join(cc_flags),
                 "basedir": os.path.dirname(src_obj_path),
@@ -444,6 +484,20 @@ def add_mwcc_builds(n: ninja_syntax.Writer, project: Project, mwcc_implicit: lis
         )
         n.newline()
 
+def is_source_file_sdk(src: Path):
+    sdk_dir = src_path / "NitroSDK"
+    return sdk_dir in src.parents
+
+def get_opt_level(src: Path):
+    if is_source_file_sdk(src):
+        return SDK_OPT_LEVEL
+    return GAME_OPT_LEVEL_AND_SETTINGS
+
+def get_compiler_version(src: Path):
+    version = DEFAULT_MWCC_VERSION
+    if src != "" and is_source_file_sdk(src):
+        version = SDK_MWCC_VERSION
+    return os.path.join('.', str(mwcc_root / version / "mwccarm.exe"))
 
 def get_c_cpp_files(dirs: list[Path]):
     for dir in dirs:
@@ -468,7 +522,7 @@ def add_delink_and_lcf_builds(n: ninja_syntax.Writer, project: Project):
     delinks_path = project.arm9_delinks()
     n.build(
         inputs=project.dsd_configs() + [rom_config],
-        implicit=DSD,
+        implicit=[DSD, "tools/stamp.py"],
         rule="delink",
         outputs=str(delinks_path / "delink.yaml"),
         variables={
@@ -551,7 +605,7 @@ def add_objdiff_builds(n: ninja_syntax.Writer, project: Project):
 
     n.build(
         inputs=["objdiff.json"],
-        implicit=[OBJDIFF] + project.source_object_files(),
+        implicit=[OBJDIFF, str(project.arm9_delink_yaml())] + project.source_object_files(),
         rule="objdiff_report",
         outputs=str(project.objdiff_report()),
     )
