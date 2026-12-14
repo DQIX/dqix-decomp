@@ -41,7 +41,7 @@ src/Grotto/Main/TileFeatures.cpp:
     complete
     .text start:0x0201ea64 end:0x0201ebd4
 
-src/Graphics/TextBoxGraphics.cpp:
+src/Graphics/BoxGraphics3D.cpp:
     complete
     .text start:0x0202f1b4 end:0x0202f710
     .rodata start:0x020e740c end:0x020e744c
@@ -49,8 +49,8 @@ src/Graphics/TextBoxGraphics.cpp:
 
 src/Filesystem/BackgroundLoader.cpp:
     complete
-    .bss start:0x02104304 end:0x02104b0c
     .text start:0x0202f710 end:0x02030644
+    .bss start:0x02104304 end:0x02104b0c
 
 src/Resource/Script.cpp:
     complete
@@ -87,8 +87,19 @@ src/Resource/Brightness.cpp:
     complete
     .text start:0x0203aef0 end:0x0203b638
 
+src/Graphics/RenderGlyph.cpp:
+    complete
+    .text start:0x0204167c end:0x02041a38
+    .bss start:0x021077fc end:0x02107800
+
 src/UI/Text.cpp:
-    .text start:0x0204167c end:0x020466e0
+    complete
+    .text start:0x02041a38 end:0x020466f4
+    .init start:0x020e5d94 end:0x020e5da8
+    .rodata start:0x020e7a60 end:0x020e7b28
+    .ctor start:0x020eeb54 end:0x020eeb58
+    .data start:0x020efe78 end:0x020f00cc
+    .bss start:0x02107800 end:0x02107850
 
 src/Resource/PAC.cpp:
     complete
@@ -105,9 +116,10 @@ src/Graphics/BGLayer.cpp:
     .rodata start:0x020e7b70 end:0x020e7bc8
     .data start:0x020f01b0 end:0x020f0248
 
-src/UI/UIElement.cpp:
+src/UI/BGTextUIControl.cpp:
     complete
     .text start:0x0204c620 end:0x02050464
+    .data start:0x020f0248 end:0x020f030c
 
 src/Graphics/LightingManager.cpp:
     complete
@@ -122,8 +134,10 @@ src/Graphics/OBJSpriteSet.cpp:
     .text start:0x0205a1a8 end:0x0205b1bc
     .data start:0x020f0504 end:0x020f0518
 
-src/Graphics/Blitter.cpp:
+src/Graphics/OBJBlitter.cpp:
+    complete
     .text start:0x0205b1bc end:0x0205ba3c
+    .data start:0x020f0518 end:0x020f051c
 
 src/UI/GridMenu.cpp:
     complete
@@ -131,10 +145,14 @@ src/UI/GridMenu.cpp:
     .rodata start:0x020e7dc0 end:0x020e7de4
 
 src/UI/DialogueOptions.cpp:
+    complete
     .text start:0x0205c74c end:0x0205cf08
 
 src/UI/Text2.cpp:
+    complete
     .text start:0x020652e0 end:0x0206bf3c
+    .rodata start:0x020e7e14 end:0x020e87c0
+    .data start:0x020f06c0 end:0x020f0994
 
 src/Util/Random.cpp:
 	complete
@@ -487,13 +505,30 @@ src/Resource/ResourceMutex.cpp:
 
 src/Graphics/VRAMStaging.cpp:
     complete
-    .bss start:0x0214e5e4 end:0x02153628
     .text start:0x020dc08c end:0x020dc224
+    .bss start:0x0214e5e4 end:0x02153628
 
 src/Resource/StringList.cpp:
     complete
     .text start:0x020dfbe4 end:0x020e064c
     .data start:0x020f2b6c end:0x020f2b78
+
+src/UI/OBJTextUI.cpp:
+    complete
+    .text start:0x020e1298 end:0x020e24a0
+    .rodata start:0x020ee95c end:0x020ee9c8
+    .data start:0x020f2bb0 end:0x020f2bdc
+
+src/Graphics/ClipWindow.cpp:
+    complete
+    .text start:0x020e29c8 end:0x020e2d64
+    .data start:0x020f2bdc end:0x020f2c14
+
+src/Util/Grammar.cpp:
+    complete
+    .text start:0x020e463c end:0x020e5068
+    .rodata start:0x020ee9e8 end:0x020eeb28
+    .data start:0x020f2cf8 end:0x020f2dd4
 
 src/Resource/GameStrings.cpp:
     complete
