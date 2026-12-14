@@ -926,7 +926,7 @@ void TextManager::DrawSpeakerName(bool use2D)
             {
                 if (code == ControlWord_End)
                     break;
-                if (code == ControlWord_Unknown_ff19)
+                if (code == ControlWord_EmptyGlyph)
                 {
                     x += fontWidth + 1;
                     continue;
@@ -1069,7 +1069,7 @@ void TextManager::InternalDraw(bool use2D)
                 offsetY += vSpacing;
                 lastGlyphIndex = 0xff;
             }
-            else if (nextWord == ControlWord_Unknown_ff19)
+            else if (nextWord == ControlWord_EmptyGlyph)
             {
                 offsetX += spaceSize + 1;
                 lastGlyphIndex = 0xff;
@@ -1462,11 +1462,11 @@ void TextManager::AllocateMessageGlyphHandlesSingleStep()
             char nextCh = *srcCursor;
             if (!finishedProcessingSpeaker_ && nextCh == ' ')
             {
-                speakerName_[speakerNameLength_] = ControlWord_Unknown_ff19;
+                speakerName_[speakerNameLength_] = ControlWord_EmptyGlyph;
                 speakerNameLength_++;
                 speakerNameLength_ &= 0x3f;
             }
-            *dstCursor = ControlWord_Unknown_ff19;
+            *dstCursor = ControlWord_EmptyGlyph;
             currentPageMessageReadPosition_++;
         }
         messageGlyphHandlesWritePosition_++;
@@ -4273,7 +4273,7 @@ int TextManager::MeasureLine(const char* text) const
             short extraWord;
             switch (control)
             {
-            case ControlWord_Unknown_ff19:
+            case ControlWord_EmptyGlyph:
                 lastGlyphIndex = 0xff;
                 totalWidth += GetFontGlyphKerning(lastGlyphIndex, currentGlyphIndex, fontID_);
                 break;
@@ -4537,7 +4537,7 @@ void TextManager::CalculateNewlines(bool countLineBreaks, char *input, char *out
             break;
         unsigned short control;
         memcpy(&control, input, 2);
-        if (IsNextCharacterControlAlt(&control) && control != ControlWord_Unknown_ff19)
+        if (IsNextCharacterControlAlt(&control) && control != ControlWord_EmptyGlyph)
         {
             int numControlWordBytes = (GetControlWordNumExtraWords(&control) + 1) * 2;
             memcpy(output, input, numControlWordBytes);
@@ -4617,7 +4617,7 @@ void TextManager::CalculateNewlines(bool countLineBreaks, char *input, char *out
         }
 
         int nextGlyphIndex = GetNextFontGlyphIndex(input, fontType);
-        if (control == ControlWord_Unknown_ff19)
+        if (control == ControlWord_EmptyGlyph)
             nextGlyphIndex = -1;
         if (nextChar == '<' && nextGlyphIndex < 0)
         {
@@ -4669,7 +4669,7 @@ void TextManager::CalculateNewlines(bool countLineBreaks, char *input, char *out
         bool foundHyphen = false;
         int glyphSpacing = defaultSpacing + 1;
         int ioCopyLength = 1;
-        if (control == ControlWord_Unknown_ff19)
+        if (control == ControlWord_EmptyGlyph)
         {
             shouldWriteHyphen = true;
             ioCopyLength = 2;

@@ -2478,7 +2478,7 @@ unsigned short TextManager::AllocateTextGlyphs(const char* text, unsigned short*
             }
             else
             {
-                outWords[dstIndex] = ControlWord_Unknown_ff19;
+                outWords[dstIndex] = ControlWord_EmptyGlyph;
                 srcIndex++;
             }
             dstIndex++;
@@ -2530,7 +2530,7 @@ void TextManager::DrawAllocatedText(const unsigned short* words, int x, int y, u
                 lastGlyphIndex = 0xff;
                 continue;
             }
-            if (thisWord == ControlWord_Unknown_ff19)
+            if (thisWord == ControlWord_EmptyGlyph)
             {
                 currentX += defaultSpacing + 1;
                 lastGlyphIndex = 0xff;
@@ -2589,7 +2589,7 @@ int TextManager::MeasureAllocatedText(const unsigned short* wordList, int numWor
             currentLength = 0;
             lastGlyphIndex = 0xff;
         }
-        else if (word == ControlWord_Unknown_ff19)
+        else if (word == ControlWord_EmptyGlyph)
         {
             lastGlyphIndex = 0xff;
             currentLength += defaultSpacing + 1;

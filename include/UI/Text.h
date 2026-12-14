@@ -41,7 +41,7 @@ enum ControlWord
     /* usa: 0xff16, jpn: 0xff16 */ ControlWord_Uke,
     /* usa: 0xff17, jpn: 0xff17 */ ControlWord_Yame,
     /* usa: 0xff18, jpn: 0xff18 */ ControlWord_LineBreak,
-    /* usa: 0xff19, jpn: 0xff19 */ ControlWord_Unknown_ff19,
+    /* usa: 0xff19, jpn: 0xff19 */ ControlWord_EmptyGlyph, // for unsupported/missing glyphs?
 #ifdef jpn
     /* usa: ------, jpn: 0xff1a */ ControlWord_FullSpace,
     /* usa: ------, jpn: 0xff1b */ ControlWord_HalfSpace,

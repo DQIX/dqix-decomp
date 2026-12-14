@@ -2840,7 +2840,7 @@ unsigned short TextManager::AllocateTextGlyphs(const char *text, unsigned short 
             }
             else
             {
-                outWords[dstIndex] = ControlWord_Unknown_ff19;
+                outWords[dstIndex] = ControlWord_EmptyGlyph;
             }
             srcIndex += 2;
             dstIndex++;
@@ -2890,7 +2890,7 @@ void TextManager::DrawAllocatedText(const unsigned short* words, int x, int y,
                 currentX += spacingX >> 1;
                 continue;
             }
-            if (thisWord == ControlWord_Unknown_ff19)
+            if (thisWord == ControlWord_EmptyGlyph)
             {
                 currentX += spacingX;
                 continue;

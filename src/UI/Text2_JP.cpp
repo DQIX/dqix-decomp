@@ -1073,7 +1073,7 @@ void TextManager::DrawSpeakerName(bool use2D)
             {
                 if (code == ControlWord_End)
                     break;
-                if (code == ControlWord_Unknown_ff19)
+                if (code == ControlWord_EmptyGlyph)
                 {
                     x += 10;
                     continue;
@@ -1256,7 +1256,7 @@ void TextManager::InternalDraw(bool use2D)
             {
                 activeFuriganaStart = &messageGlyphHandles_[wordIndex];
             }
-            else if (nextWord == ControlWord_Unknown_ff19)
+            else if (nextWord == ControlWord_EmptyGlyph)
             {
                 offsetX += textHSpacing_;
             }
@@ -1719,11 +1719,11 @@ void TextManager::AllocateMessageGlyphHandlesSingleStep()
         {
             if (!finishedProcessingSpeaker_)
             {
-                speakerName_[speakerNameLength_] = ControlWord_Unknown_ff19;
+                speakerName_[speakerNameLength_] = ControlWord_EmptyGlyph;
                 speakerNameLength_++;
                 speakerNameLength_ &= 0xf;
             }
-            *dstCursor = ControlWord_Unknown_ff19;
+            *dstCursor = ControlWord_EmptyGlyph;
         }
         messageGlyphHandlesWritePosition_++;
     }
@@ -3523,7 +3523,7 @@ int TextManager::MeasureLine(const unsigned short* text) const
             int numExtraWords = GetControlWordNumExtraWords(word);
             switch (word)
             {
-            case ControlWord_Unknown_ff19:
+            case ControlWord_EmptyGlyph:
                 totalWidth += jpFontSize_;
                 break;
             case ControlWord_FullSpace:
