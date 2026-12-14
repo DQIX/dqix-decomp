@@ -221,15 +221,15 @@ func_0200fd48 kind:function(arm,size=0x10) addr:0x0200fd48
 func_0200fd58 kind:function(arm,size=0x18) addr:0x0200fd58
 _ZN9GameState20GetGameObjectByIndexEi kind:function(arm,size=0x20) addr:0x0200fd70
 _ZN9GameState31GetMaybeWanderingMonsterByIndexEi kind:function(arm,size=0x3c) addr:0x0200fd90
-_ZN9GameState14GetProtagonistEv kind:function(arm,size=0x10) addr:0x0200fdcc
-_ZN9GameState20GetUnknownGameObjectEv kind:function(arm,size=0x14) addr:0x0200fddc
+_ZN9GameState23GetCartridgeProtagonistEv kind:function(arm,size=0x10) addr:0x0200fdcc
+_ZN9GameState14GetPartyLeaderEv kind:function(arm,size=0x14) addr:0x0200fddc
 _ZN9GameState21GetPartyMemberByIndexEi kind:function(arm,size=0x3c) addr:0x0200fdf0
 _ZN9GameState27GetMaybeFieldMonsterByIndexEi kind:function(arm,size=0x3c) addr:0x0200fe2c
 _ZN9GameState19GetCombatantByIndexEi kind:function(arm,size=0x3c) addr:0x0200fe68
-func_0200fea4 kind:function(arm,size=0x3c) addr:0x0200fea4
-func_0200fee0 kind:function(arm,size=0x3c) addr:0x0200fee0
-func_0200ff1c kind:function(arm,size=0x3c) addr:0x0200ff1c
-func_0200ff58 kind:function(arm,size=0x3c) addr:0x0200ff58
+_ZN9GameState15GetEnemyByIndexEi kind:function(arm,size=0x3c) addr:0x0200fea4
+_ZN9GameState12GetObject200Ei kind:function(arm,size=0x3c) addr:0x0200fee0
+_ZN9GameState12GetObject100Ei kind:function(arm,size=0x3c) addr:0x0200ff1c
+_ZN9GameState19GetCompanionByIndexEi kind:function(arm,size=0x3c) addr:0x0200ff58
 func_0200ff94 kind:function(arm,size=0x2c) addr:0x0200ff94
 func_0200ffc0 kind:function(arm,size=0x10) addr:0x0200ffc0
 func_0200ffd0 kind:function(arm,size=0x10) addr:0x0200ffd0
@@ -652,7 +652,7 @@ func_02020028 kind:function(arm,size=0x44) addr:0x02020028
 func_0202006c kind:function(arm,size=0x18) addr:0x0202006c
 func_02020084 kind:function(arm,size=0x3c) addr:0x02020084
 func_020200c0 kind:function(arm,size=0x460) addr:0x020200c0
-func_02020520 kind:function(arm,size=0x1c) addr:0x02020520
+_ZN10OBJBlitter10BlitRegion5ResetEv kind:function(arm,size=0x1c) addr:0x02020520
 func_0202053c kind:function(arm,size=0x18) addr:0x0202053c
 func_02020554 kind:function(arm,size=0x1cc) addr:0x02020554
 func_02020720 kind:function(arm,size=0x118) addr:0x02020720
@@ -1005,15 +1005,15 @@ func_0202ef04 kind:function(arm,size=0x10) addr:0x0202ef04
 func_0202ef14 kind:function(arm,size=0x1b0) addr:0x0202ef14
 func_0202f0c4 kind:function(arm,size=0x1c) addr:0x0202f0c4
 func_0202f0e0 kind:function(arm,size=0xc4) addr:0x0202f0e0
-func_0202f1a4 kind:function(arm,size=0x38) addr:0x0202f1a4
-func_0202f1dc kind:function(arm,size=0x70) addr:0x0202f1dc
-func_0202f24c kind:function(arm,size=0xc4) addr:0x0202f24c
-func_0202f310 kind:function(arm,size=0x70) addr:0x0202f310
-func_0202f380 kind:function(arm,size=0x84) addr:0x0202f380
-func_0202f404 kind:function(arm,size=0x58) addr:0x0202f404
-func_0202f45c kind:function(arm,size=0x248) addr:0x0202f45c
-func_0202f6a4 kind:function(arm,size=0x30) addr:0x0202f6a4
-func_0202f6d4 kind:function(arm,size=0x2c) addr:0x0202f6d4
+_ZN13BoxGraphics3D5ResetEv kind:function(arm,size=0x38) addr:0x0202f1a4
+_ZN13BoxGraphics3D7DestroyEv kind:function(arm,size=0x70) addr:0x0202f1dc
+_ZN13BoxGraphics3D6CreateEv kind:function(arm,size=0xc4) addr:0x0202f24c
+_ZN13BoxGraphics3D12LoadFromFileEP13SafeAllocatorPKv kind:function(arm,size=0x70) addr:0x0202f310
+_ZN13BoxGraphics3D6UpdateEi kind:function(arm,size=0x84) addr:0x0202f380
+_ZN13BoxGraphics3D4DrawEii kind:function(arm,size=0x58) addr:0x0202f404
+_ZN13BoxGraphics3D4DrawEiiiiii kind:function(arm,size=0x248) addr:0x0202f45c
+_ZN13BoxGraphics3D12BeginDisplayEv kind:function(arm,size=0x30) addr:0x0202f6a4
+_ZN13BoxGraphics3D10EndDisplayEv kind:function(arm,size=0x2c) addr:0x0202f6d4
 _ZN16BackgroundLoader4Task14ZeroInitializeEv kind:function(arm,size=0x44) addr:0x0202f700
 _Z30BackgroundLoaderThreadFunctionP16BackgroundLoader kind:function(arm,size=0x1c) addr:0x0202f744
 _ZN16BackgroundLoader4Task15GetFullFilenameEPc kind:function(arm,size=0x38) addr:0x0202f760
@@ -1586,139 +1586,139 @@ func_020415d8 kind:function(arm,size=0x50) addr:0x020415d8
 func_02041628 kind:function(arm,size=0x18) addr:0x02041628
 func_02041640 kind:function(arm,size=0x14) addr:0x02041640
 func_02041654 kind:function(arm,size=0x18) addr:0x02041654
-func_0204166c kind:function(arm,size=0x54) addr:0x0204166c
-func_020416c0 kind:function(arm,size=0xc) addr:0x020416c0
-func_020416cc kind:function(arm,size=0x14) addr:0x020416cc
-func_020416e0 kind:function(arm,size=0x74) addr:0x020416e0
-func_02041754 kind:function(arm,size=0x5c) addr:0x02041754
-func_020417b0 kind:function(arm,size=0x244) addr:0x020417b0
-func_020419f4 kind:function(arm,size=0x34) addr:0x020419f4
-func_02041a28 kind:function(arm,size=0x34) addr:0x02041a28
-func_02041a5c kind:function(arm,size=0x34) addr:0x02041a5c
-func_02041a90 kind:function(arm,size=0x3c) addr:0x02041a90
-func_02041acc kind:function(arm,size=0x34) addr:0x02041acc
-func_02041b00 kind:function(arm,size=0x34) addr:0x02041b00
-func_02041b34 kind:function(arm,size=0x3c) addr:0x02041b34
-func_02041b70 kind:function(arm,size=0x3c) addr:0x02041b70
-func_02041bac kind:function(arm,size=0x5c) addr:0x02041bac
-func_02041c08 kind:function(arm,size=0x5c) addr:0x02041c08
-func_02041c64 kind:function(arm,size=0x5c) addr:0x02041c64
-func_02041cc0 kind:function(arm,size=0x34) addr:0x02041cc0
-func_02041cf4 kind:function(arm,size=0x54) addr:0x02041cf4
-func_02041d48 kind:function(arm,size=0x54) addr:0x02041d48
-func_02041d9c kind:function(arm,size=0x34) addr:0x02041d9c
-func_02041dd0 kind:function(arm,size=0xa0) addr:0x02041dd0
-func_02041e70 kind:function(arm,size=0x34) addr:0x02041e70
-func_02041ea4 kind:function(arm,size=0x34) addr:0x02041ea4
-func_02041ed8 kind:function(arm,size=0x4c) addr:0x02041ed8
-func_02041f24 kind:function(arm,size=0x4c) addr:0x02041f24
-func_02041f70 kind:function(arm,size=0x3c) addr:0x02041f70
-func_02041fac kind:function(arm,size=0x3c) addr:0x02041fac
-func_02041fe8 kind:function(arm,size=0x34) addr:0x02041fe8
-func_0204201c kind:function(arm,size=0x3c) addr:0x0204201c
-func_02042058 kind:function(arm,size=0x2c) addr:0x02042058
-func_02042084 kind:function(arm,size=0x64) addr:0x02042084
-func_020420e8 kind:function(arm,size=0xa8) addr:0x020420e8
-func_02042190 kind:function(arm,size=0x10) addr:0x02042190
-func_020421a0 kind:function(arm,size=0x10) addr:0x020421a0
-func_020421b0 kind:function(arm,size=0x14) addr:0x020421b0
-func_020421c4 kind:function(arm,size=0x2e8) addr:0x020421c4
-func_020424ac kind:function(arm,size=0x38) addr:0x020424ac
-func_020424e4 kind:function(arm,size=0x68) addr:0x020424e4
-func_0204254c kind:function(arm,size=0x68) addr:0x0204254c
-func_020425b4 kind:function(arm,size=0x30) addr:0x020425b4
-func_020425e4 kind:function(arm,size=0x54) addr:0x020425e4
-func_02042638 kind:function(arm,size=0x10) addr:0x02042638
-func_02042648 kind:function(arm,size=0x10) addr:0x02042648
-func_02042658 kind:function(arm,size=0x4c) addr:0x02042658
-func_020426a4 kind:function(arm,size=0x18) addr:0x020426a4
-func_020426bc kind:function(arm,size=0xa8) addr:0x020426bc
-func_02042764 kind:function(arm,size=0xa0) addr:0x02042764
-func_02042804 kind:function(arm,size=0x140) addr:0x02042804
-func_02042944 kind:function(arm,size=0x54) addr:0x02042944
-func_02042998 kind:function(arm,size=0x24) addr:0x02042998
-func_020429bc kind:function(arm,size=0x18) addr:0x020429bc
-func_020429d4 kind:function(arm,size=0x10) addr:0x020429d4
-func_020429e4 kind:function(arm,size=0x6c) addr:0x020429e4
-func_02042a50 kind:function(arm,size=0x40) addr:0x02042a50
-func_02042a90 kind:function(arm,size=0x64) addr:0x02042a90
-func_02042af4 kind:function(arm,size=0x1c) addr:0x02042af4
-func_02042b10 kind:function(arm,size=0xc) addr:0x02042b10
-func_02042b1c kind:function(arm,size=0x14) addr:0x02042b1c
-func_02042b30 kind:function(arm,size=0xc) addr:0x02042b30
-func_02042b3c kind:function(arm,size=0x5c) addr:0x02042b3c
-func_02042b98 kind:function(arm,size=0x8c) addr:0x02042b98
-func_02042c24 kind:function(arm,size=0x18) addr:0x02042c24
-func_02042c3c kind:function(arm,size=0x18) addr:0x02042c3c
-func_02042c54 kind:function(arm,size=0x14) addr:0x02042c54
-func_02042c68 kind:function(arm,size=0x364) addr:0x02042c68
-func_02042fcc kind:function(arm,size=0x34) addr:0x02042fcc
-func_02043000 kind:function(arm,size=0x40) addr:0x02043000
-func_02043040 kind:function(arm,size=0x70) addr:0x02043040
-func_020430b0 kind:function(arm,size=0x60) addr:0x020430b0
-func_02043110 kind:function(arm,size=0x14) addr:0x02043110
-func_02043124 kind:function(arm,size=0xe0) addr:0x02043124
-func_02043204 kind:function(arm,size=0x20) addr:0x02043204
-func_02043224 kind:function(arm,size=0xa0) addr:0x02043224
-func_020432c4 kind:function(arm,size=0xa4) addr:0x020432c4
-func_02043368 kind:function(arm,size=0x234) addr:0x02043368
-func_0204359c kind:function(arm,size=0xc) addr:0x0204359c
-func_020435a8 kind:function(arm,size=0x58) addr:0x020435a8
-func_02043600 kind:function(arm,size=0x1bc) addr:0x02043600
-func_020437bc kind:function(arm,size=0x190) addr:0x020437bc
-func_0204394c kind:function(arm,size=0x64) addr:0x0204394c
-func_020439b0 kind:function(arm,size=0x6c4) addr:0x020439b0
-func_02044074 kind:function(arm,size=0x18) addr:0x02044074
-func_0204408c kind:function(arm,size=0x18) addr:0x0204408c
-func_020440a4 kind:function(arm,size=0x14) addr:0x020440a4
-func_020440b8 kind:function(arm,size=0x14) addr:0x020440b8
-func_020440cc kind:function(arm,size=0x354) addr:0x020440cc
-func_02044420 kind:function(arm,size=0x74) addr:0x02044420
-func_02044494 kind:function(arm,size=0x28) addr:0x02044494
-func_020444bc kind:function(arm,size=0x18) addr:0x020444bc
-func_020444d4 kind:function(arm,size=0xc) addr:0x020444d4
-func_020444e0 kind:function(arm,size=0x50) addr:0x020444e0
-func_02044530 kind:function(arm,size=0x2c) addr:0x02044530
-func_0204455c kind:function(arm,size=0x40) addr:0x0204455c
-func_0204459c kind:function(arm,size=0x294) addr:0x0204459c
-func_02044830 kind:function(arm,size=0xc) addr:0x02044830
-func_0204483c kind:function(arm,size=0x138) addr:0x0204483c
-func_02044974 kind:function(arm,size=0x30) addr:0x02044974
-func_020449a4 kind:function(arm,size=0x2d0) addr:0x020449a4
-func_02044c74 kind:function(arm,size=0x98) addr:0x02044c74
-func_02044d0c kind:function(arm,size=0x230) addr:0x02044d0c
-func_02044f3c kind:function(arm,size=0xd0) addr:0x02044f3c
-func_0204500c kind:function(arm,size=0x5ec) addr:0x0204500c
-func_020455f8 kind:function(arm,size=0x90) addr:0x020455f8
-func_02045688 kind:function(arm,size=0x48) addr:0x02045688
-func_020456d0 kind:function(arm,size=0x70) addr:0x020456d0
-func_02045740 kind:function(arm,size=0xa0) addr:0x02045740
-func_020457e0 kind:function(arm,size=0x8) addr:0x020457e0
-func_020457e8 kind:function(arm,size=0x3c) addr:0x020457e8
-func_02045824 kind:function(arm,size=0x40) addr:0x02045824
-func_02045864 kind:function(arm,size=0x154) addr:0x02045864
-func_020459b8 kind:function(arm,size=0x248) addr:0x020459b8
-func_02045c00 kind:function(arm,size=0xac) addr:0x02045c00
-func_02045cac kind:function(arm,size=0x68) addr:0x02045cac
-func_02045d14 kind:function(arm,size=0x228) addr:0x02045d14
-func_02045f3c kind:function(arm,size=0x234) addr:0x02045f3c
-func_02046170 kind:function(arm,size=0x160) addr:0x02046170
-func_020462d0 kind:function(arm,size=0xb0) addr:0x020462d0
-func_02046380 kind:function(arm,size=0x124) addr:0x02046380
-func_020464a4 kind:function(arm,size=0x38) addr:0x020464a4
-func_020464dc kind:function(arm,size=0xc) addr:0x020464dc
-func_020464e8 kind:function(arm,size=0x1c) addr:0x020464e8
-func_02046504 kind:function(arm,size=0x1c) addr:0x02046504
-func_02046520 kind:function(arm,size=0x1c) addr:0x02046520
-func_0204653c kind:function(arm,size=0x1c) addr:0x0204653c
-func_02046558 kind:function(arm,size=0x1c) addr:0x02046558
-func_02046574 kind:function(arm,size=0x4c) addr:0x02046574
-func_020465c0 kind:function(arm,size=0x18) addr:0x020465c0
-func_020465d8 kind:function(arm,size=0x18) addr:0x020465d8
-func_020465f0 kind:function(arm,size=0x18) addr:0x020465f0
-func_02046608 kind:function(arm,size=0xc0) addr:0x02046608
-func_020466c8 kind:function(arm,size=0x8) addr:0x020466c8
-func_020466d0 kind:function(arm,size=0x14) addr:0x020466d0
+_ZN11RenderGlyph5ResetEv kind:function(arm,size=0x54) addr:0x0204166c
+_ZN11RenderGlyph7DestroyEv kind:function(arm,size=0xc) addr:0x020416c0
+_ZNK11RenderGlyph11GetGlyphTagEv kind:function(arm,size=0x14) addr:0x020416cc
+_ZN11RenderGlyph8PopulateEhPK13VarWidthGlyphPKviih kind:function(arm,size=0x74) addr:0x020416e0
+_ZN11RenderGlyph12UploadToVRAMEv kind:function(arm,size=0x5c) addr:0x02041754
+_ZN11RenderGlyph6Draw3DEiPK8Viewporti kind:function(arm,size=0x244) addr:0x020417b0
+_Z14WriteTexCoordsii kind:function(arm,size=0x34) addr:0x020419f4 local
+_ZN14StringBuilders7AddXTagEPci kind:function(arm,size=0x34) addr:0x02041a28
+_ZN14StringBuilders7AddYTagEPci kind:function(arm,size=0x34) addr:0x02041a5c
+_ZN14StringBuilders8AddXYTagEPcii kind:function(arm,size=0x3c) addr:0x02041a90
+_ZN14StringBuilders11AddWidthTagEPci kind:function(arm,size=0x34) addr:0x02041acc
+_ZN14StringBuilders12AddHeightTagEPci kind:function(arm,size=0x34) addr:0x02041b00
+_ZN14StringBuilders17AddWidthHeightTagEPcii kind:function(arm,size=0x3c) addr:0x02041b34
+_ZN14StringBuilders13AddIndexedTagEPciPKc kind:function(arm,size=0x3c) addr:0x02041b70
+_ZN14StringBuilders15AddSolidRectTagEPciiiii kind:function(arm,size=0x5c) addr:0x02041bac
+_ZN14StringBuilders11AddFrameTagEPciiiii kind:function(arm,size=0x5c) addr:0x02041c08
+_ZN14StringBuilders10AddWireTagEPciiiii kind:function(arm,size=0x5c) addr:0x02041c64
+_ZN14StringBuilders10AddLineTagEPci kind:function(arm,size=0x34) addr:0x02041cc0
+_ZN14StringBuilders11AddLineXTagEPciiii kind:function(arm,size=0x54) addr:0x02041cf4
+_ZN14StringBuilders11AddLineYTagEPciiii kind:function(arm,size=0x54) addr:0x02041d48
+_ZN14StringBuilders10AddSizeTagEPci kind:function(arm,size=0x34) addr:0x02041d9c
+_ZN14StringBuilders20AddReducedPaletteTagEPci kind:function(arm,size=0xa0) addr:0x02041dd0
+_ZN14StringBuilders13AddPaletteTagEPci kind:function(arm,size=0x34) addr:0x02041e70
+_ZN14StringBuilders12AddCursorTagEPci kind:function(arm,size=0x34) addr:0x02041ea4
+_ZN14StringBuilders8AddUATagEPciii kind:function(arm,size=0x4c) addr:0x02041ed8
+_ZN14StringBuilders8AddDBTagEPciii kind:function(arm,size=0x4c) addr:0x02041f24
+_ZN14StringBuilders9AddTenTagEPcii kind:function(arm,size=0x3c) addr:0x02041f70
+_ZN14StringBuilders11AddTitleTagEPcPKci kind:function(arm,size=0x3c) addr:0x02041fac
+_ZN14StringBuilders10AddTalkTagEPcPKc kind:function(arm,size=0x34) addr:0x02041fe8
+_ZN14StringBuilders12AddXRightTagEPcPKci kind:function(arm,size=0x3c) addr:0x0204201c
+_ZN14StringBuilders7AddTextEPcPKc kind:function(arm,size=0x2c) addr:0x02042058
+_ZN14StringBuilders15AddCenteredTextEPcPKcii kind:function(arm,size=0x64) addr:0x02042084
+_Z16MeasureTextWidthPKci kind:function(arm,size=0xa8) addr:0x020420e8
+_Z15GetFontIDBySizei kind:function(arm,size=0x10) addr:0x02042190
+_ZN11TextManager11GetInstanceEv kind:function(arm,size=0x10) addr:0x020421a0
+_Z14GetWindataTilei kind:function(arm,size=0x14) addr:0x020421b0
+_Z20InitializeTextSystemP13SafeAllocator kind:function(arm,size=0x2e8) addr:0x020421c4
+_Z13GetTextTagEndPc kind:function(arm,size=0x38) addr:0x020424ac
+_Z21GetNextFontGlyphIndexPKci kind:function(arm,size=0x68) addr:0x020424e4
+_Z16GetNextFontGlyphPKci kind:function(arm,size=0x68) addr:0x0204254c
+_Z19GetFontGlyphByIndexii kind:function(arm,size=0x30) addr:0x020425b4
+_Z19GetFontGlyphKerningiii kind:function(arm,size=0x54) addr:0x020425e4
+_Z15GetFontDataFilei kind:function(arm,size=0x10) addr:0x02042638
+_Z16GetFontSpaceSizei kind:function(arm,size=0x10) addr:0x02042648
+_Z22MeasureNumberTextWidthii kind:function(arm,size=0x4c) addr:0x02042658
+_Z31MeasureNumberTextWidthGivenSizeii kind:function(arm,size=0x18) addr:0x020426a4
+_Z21ConvertAsciiToIndicesPKcPhi kind:function(arm,size=0xa8) addr:0x020426bc
+_Z21ConvertIndicesToAsciiPKhPci kind:function(arm,size=0xa0) addr:0x02042764
+_Z14LoadCustomFontP13SafeAllocatorPKcPP21VarWidthFontIndexFilePP20VarWidthFontDataFile kind:function(arm,size=0x140) addr:0x02042804 local
+_Z15LoadCustomFontsP13SafeAllocator kind:function(arm,size=0x54) addr:0x02042944
+_Z24FixMonospaceFontPointersPv kind:function(arm,size=0x24) addr:0x02042998
+_Z16GetMonospaceFonti kind:function(arm,size=0x18) addr:0x020429bc
+_Z19GetFontStagingSpacev kind:function(arm,size=0x10) addr:0x020429d4
+_Z23GetMonospaceGlyphBitmapP13MonospaceFontPKc kind:function(arm,size=0x6c) addr:0x020429e4
+_Z23GetMonospaceGlyphBitmapiPKc kind:function(arm,size=0x40) addr:0x02042a50
+_ZN11TextManager16AcquireGlyphVRAMEPhj kind:function(arm,size=0x64) addr:0x02042a90
+_ZN11TextManager16ReleaseGlyphVRAMEPhi kind:function(arm,size=0x1c) addr:0x02042af4
+_ZN11TextManager16SetActiveTextBoxEP7TextBox kind:function(arm,size=0xc) addr:0x02042b10
+_ZN11TextManager19RevertActiveTextBoxEv kind:function(arm,size=0x14) addr:0x02042b1c
+_ZN11TextManager15SetTextureArenaEP12TextureArena kind:function(arm,size=0xc) addr:0x02042b30
+_ZN11TextManager28ConfigureForOverworldMessageEv kind:function(arm,size=0x5c) addr:0x02042b3c
+_ZN11TextManager20ConfigureMainTextBoxEiiii kind:function(arm,size=0x8c) addr:0x02042b98
+_ZN13BoxGraphics3D14SetBoxPositionEss kind:function(arm,size=0x18) addr:0x02042c24
+_ZN13BoxGraphics3D10SetBoxSizeEss kind:function(arm,size=0x18) addr:0x02042c3c
+_ZN8Viewport3SetEiiii kind:function(arm,size=0x14) addr:0x02042c54
+_ZN11TextManager10InitializeEv kind:function(arm,size=0x364) addr:0x02042c68
+_ZN7TextBox5ResetEv kind:function(arm,size=0x34) addr:0x02042fcc
+_ZN11TextManager7DestroyEv kind:function(arm,size=0x40) addr:0x02043000
+_ZN11TextManager19DestroyRenderGlyphsEv kind:function(arm,size=0x70) addr:0x02043040
+_ZN11TextManager10ResetBoxesEv kind:function(arm,size=0x60) addr:0x020430b0
+_ZN13BoxGraphics3D14ResetBoxStatusEv kind:function(arm,size=0x14) addr:0x02043110
+_ZN11TextManager17ResetTextBGLayersEv kind:function(arm,size=0xe0) addr:0x02043124
+_ZN11TextManager7CleanupEv kind:function(arm,size=0x20) addr:0x02043204
+_ZN11TextManager5CloseEv kind:function(arm,size=0xa0) addr:0x02043224
+_ZN11TextManager22InitializeRenderGlyphsEv kind:function(arm,size=0xa4) addr:0x020432c4
+_ZN11TextManager18LoadCursorGraphicsEv kind:function(arm,size=0x234) addr:0x02043368
+_ZN11TextManager25UpdateMessageGlyphHandlesEj kind:function(arm,size=0xc) addr:0x0204359c
+_Z21DrawTextBoxBorderTileP15BGTextUIControlssi kind:function(arm,size=0x58) addr:0x020435a8 local
+_Z19DrawTextBoxBorder2DP15BGTextUIControlPK13TextBoxBounds kind:function(arm,size=0x1bc) addr:0x02043600 local
+_Z21DrawTextBoxBackgroundPtPK13TextBoxBoundsi kind:function(arm,size=0x190) addr:0x020437bc local
+_Z21ClearGlyphTextureVRAMP12TextureArena kind:function(arm,size=0x64) addr:0x0204394c local
+_ZN11TextManager15RefreshGraphicsEb kind:function(arm,size=0x6c4) addr:0x020439b0
+_ZN13TextBoxBounds5ClearEv kind:function(arm,size=0x18) addr:0x02044074
+_ZN13TextBoxBounds9SetBoundsEssss kind:function(arm,size=0x18) addr:0x0204408c
+_ZN11TextManager21CreateTextBoxGraphicsEv kind:function(arm,size=0x14) addr:0x020440a4
+_ZN11TextManager19LoadTextBoxGraphicsEP13SafeAllocatorPKv kind:function(arm,size=0x14) addr:0x020440b8
+_ZN11TextManager17TryAdvanceMessageEv kind:function(arm,size=0x354) addr:0x020440cc
+_ZNK11TextManager27GetControlWordNumExtraWordsEPKv kind:function(arm,size=0x74) addr:0x02044420
+_ZNK11TextManager25IsNextCharacterControlAltEPKv kind:function(arm,size=0x28) addr:0x02044494
+_ZN11TextManager16ResumeTextScrollEv kind:function(arm,size=0x18) addr:0x020444bc
+_ZN11TextManager6UpdateEj kind:function(arm,size=0xc) addr:0x020444d4
+_ZN11TextManager4DrawEv kind:function(arm,size=0x50) addr:0x020444e0
+_ZN11TextManager19DrawDialogueOptionsEb kind:function(arm,size=0x2c) addr:0x02044530
+_Z21GetCursorDrawPositionPK15BGTextUIControlPsS2_ kind:function(arm,size=0x40) addr:0x0204455c local
+_ZN11TextManager26DrawBlinkingNextPageCursorEb kind:function(arm,size=0x294) addr:0x0204459c
+_ZNK11TextManager23GetLineCenteringOffsetsEPiS0_ kind:function(arm,size=0xc) addr:0x02044830
+_ZN11TextManager37ConvertFormatTagsAndSpecialCharactersEPKcPc kind:function(arm,size=0x138) addr:0x0204483c
+_Z16WriteControlWordPPci kind:function(arm,size=0x30) addr:0x02044974 local
+_ZN11TextManager22HandleImmediateBoxTagsEPKc kind:function(arm,size=0x2d0) addr:0x020449a4
+_ZN11TextManager15ClearBGRendererEP15BGTextUIControl kind:function(arm,size=0x98) addr:0x02044c74
+_Z14ReloadBGLayersv kind:function(arm,size=0x230) addr:0x02044d0c local
+_ZN11TextManager10AddMessageEPKci kind:function(arm,size=0xd0) addr:0x02044f3c
+_ZN11TextManager11ShowMessageEPKcii kind:function(arm,size=0x5ec) addr:0x0204500c
+_ZN11TextManager20PlayVoiceSoundEffectEv kind:function(arm,size=0x90) addr:0x020455f8
+_ZN11TextManager20StopVoiceSoundEffectEv kind:function(arm,size=0x48) addr:0x02045688
+_ZN11TextManager25UpdateNextPageCursorBlinkEv kind:function(arm,size=0x70) addr:0x020456d0
+_ZN11TextManager27HandleUnknownInput_02045740Ev kind:function(arm,size=0xa0) addr:0x02045740
+_ZNK11TextManager15GetChosenAnswerEv kind:function(arm,size=0x8) addr:0x020457e0
+_ZN11TextManager19RecordWaitTimeValueEi kind:function(arm,size=0x3c) addr:0x020457e8
+_ZN11TextManager19RecordWaitTimeValueEii kind:function(arm,size=0x40) addr:0x02045824
+_Z26BlitGlyphTo4BitPixelBufferiiPK13VarWidthGlyphPhiihh kind:function(arm,size=0x154) addr:0x02045864
+_ZN11TextManager17AllocateTextGlyphEhPK13VarWidthGlyphh kind:function(arm,size=0x248) addr:0x020459b8
+_ZN11TextManager23GetAllocatedGlyphHandleEPK13VarWidthGlyph kind:function(arm,size=0xac) addr:0x02045c00
+_ZN11TextManager19EnterManualTextModeEv kind:function(arm,size=0x68) addr:0x02045cac
+_ZN11TextManager18AllocateTextGlyphsEPKcPth kind:function(arm,size=0x228) addr:0x02045d14
+_ZN11TextManager17DrawAllocatedTextEPKtiitiibhi kind:function(arm,size=0x234) addr:0x02045f3c
+_ZN11TextManager20MeasureAllocatedTextEPKtih kind:function(arm,size=0x160) addr:0x02046170
+_ZN11TextManager14FreeTextGlyphsEPti kind:function(arm,size=0xb0) addr:0x020462d0
+_ZN11TextManager15ClearCachedDataEv kind:function(arm,size=0x124) addr:0x02046380
+_Z14CopyStringSafePKcPci kind:function(arm,size=0x38) addr:0x020464a4 local
+_ZN11TextManager21StorePartyMemberIndexEc kind:function(arm,size=0xc) addr:0x020464dc
+_ZN11TextManager21StoreMapSectionStringEiPKc kind:function(arm,size=0x1c) addr:0x020464e8
+_ZN11TextManager16StoreActorStringEPKc kind:function(arm,size=0x1c) addr:0x02046504
+_ZN11TextManager20StoreSelectionStringEPKc kind:function(arm,size=0x1c) addr:0x02046520
+_ZN11TextManager17StoreTargetStringEPKc kind:function(arm,size=0x1c) addr:0x0204653c
+_ZN11TextManager17StoreActionStringEPKc kind:function(arm,size=0x1c) addr:0x02046558
+_ZN11TextManager17StoreCustomStringEiPKc kind:function(arm,size=0x4c) addr:0x02046574
+_ZN11TextManager17StoreCustomNumberEii kind:function(arm,size=0x18) addr:0x020465c0
+_ZN11TextManager18SetNumberAlignmentEii kind:function(arm,size=0x18) addr:0x020465d8
+_ZN11TextManager15SetNumberLengthEii kind:function(arm,size=0x18) addr:0x020465f0
+_ZN11TextManager13ProcessMarkupEiPKcPciih kind:function(arm,size=0xc0) addr:0x02046608
+_ZN11TextManager14SetObjRendererEP9OBJTextUI kind:function(arm,size=0x8) addr:0x020466c8
+_ZN13SafeAllocatorC1Ev kind:function(arm,size=0x14) addr:0x020466d0
 func_020466e4 kind:function(arm,size=0x10) addr:0x020466e4
 func_020466f4 kind:function(arm,size=0x14) addr:0x020466f4
 func_02046708 kind:function(arm,size=0x14) addr:0x02046708
@@ -1958,49 +1958,49 @@ func_0204bf30 kind:function(arm,size=0x14) addr:0x0204bf30
 func_0204bf44 kind:function(arm,size=0xec) addr:0x0204bf44
 func_0204c030 kind:function(arm,size=0x5d8) addr:0x0204c030
 func_0204c608 kind:function(arm,size=0x8) addr:0x0204c608
-func_0204c610 kind:function(arm,size=0x44) addr:0x0204c610
-func_0204c654 kind:function(arm,size=0x30) addr:0x0204c654
-func_0204c684 kind:function(arm,size=0xd0) addr:0x0204c684
-func_0204c754 kind:function(arm,size=0x1c) addr:0x0204c754
-func_0204c770 kind:function(arm,size=0x38) addr:0x0204c770
-func_0204c7a8 kind:function(arm,size=0x24) addr:0x0204c7a8
-func_0204c7cc kind:function(arm,size=0x14) addr:0x0204c7cc
-func_0204c7e0 kind:function(arm,size=0x24) addr:0x0204c7e0
-func_0204c804 kind:function(arm,size=0x78) addr:0x0204c804
-func_0204c87c kind:function(arm,size=0x74) addr:0x0204c87c
-func_0204c8f0 kind:function(arm,size=0x74) addr:0x0204c8f0
-func_0204c964 kind:function(arm,size=0x1c) addr:0x0204c964
-func_0204c980 kind:function(arm,size=0x1a0) addr:0x0204c980
-func_0204cb20 kind:function(arm,size=0x148) addr:0x0204cb20
-func_0204cc68 kind:function(arm,size=0xf8) addr:0x0204cc68
-func_0204cd60 kind:function(arm,size=0x123c) addr:0x0204cd60
-func_0204df9c kind:function(arm,size=0x9c) addr:0x0204df9c
-func_0204e038 kind:function(arm,size=0x190) addr:0x0204e038
-func_0204e1c8 kind:function(arm,size=0x218) addr:0x0204e1c8
-func_0204e3e0 kind:function(arm,size=0x5b8) addr:0x0204e3e0
-func_0204e998 kind:function(arm,size=0x90) addr:0x0204e998
-func_0204ea28 kind:function(arm,size=0x34) addr:0x0204ea28
-func_0204ea5c kind:function(arm,size=0x258) addr:0x0204ea5c
-func_0204ecb4 kind:function(arm,size=0x438) addr:0x0204ecb4
-func_0204f0ec kind:function(arm,size=0x4c) addr:0x0204f0ec
-func_0204f138 kind:function(arm,size=0x28) addr:0x0204f138
-func_0204f160 kind:function(arm,size=0x14) addr:0x0204f160
-func_0204f174 kind:function(arm,size=0x248) addr:0x0204f174
-func_0204f3bc kind:function(arm,size=0x60) addr:0x0204f3bc
-func_0204f41c kind:function(arm,size=0x3cc) addr:0x0204f41c
-func_0204f7e8 kind:function(arm,size=0x12c) addr:0x0204f7e8
-func_0204f914 kind:function(arm,size=0xf8) addr:0x0204f914
-func_0204fa0c kind:function(arm,size=0xdc) addr:0x0204fa0c
-func_0204fae8 kind:function(arm,size=0x110) addr:0x0204fae8
-func_0204fbf8 kind:function(arm,size=0x48) addr:0x0204fbf8
-func_0204fc40 kind:function(arm,size=0xc0) addr:0x0204fc40
-func_0204fd00 kind:function(arm,size=0x2c0) addr:0x0204fd00
-func_0204ffc0 kind:function(arm,size=0xa4) addr:0x0204ffc0
-func_02050064 kind:function(arm,size=0x9c) addr:0x02050064
-func_02050100 kind:function(arm,size=0x300) addr:0x02050100
-func_02050400 kind:function(arm,size=0x2c) addr:0x02050400
-func_0205042c kind:function(arm,size=0x14) addr:0x0205042c
-func_02050440 kind:function(arm,size=0x14) addr:0x02050440
+_ZNK15BGTextUIControl16GetElementBoundsEsPsS0_S0_S0_ kind:function(arm,size=0x44) addr:0x0204c610
+_ZN15BGTextUIControl16SetElementBoundsEsssss kind:function(arm,size=0x30) addr:0x0204c654
+_ZN15BGTextUIControl5ResetEv kind:function(arm,size=0xd0) addr:0x0204c684
+_ZN15BGTextUIControl7DestroyEv kind:function(arm,size=0x1c) addr:0x0204c754
+_ZN15BGTextUIControl10SetMarginsEPKc kind:function(arm,size=0x38) addr:0x0204c770
+_ZN15BGTextUIControl14AllocateSpriteEP13SafeAllocatorPvj kind:function(arm,size=0x24) addr:0x0204c7a8
+_ZNK15BGTextUIControl13IsFullyLoadedEv kind:function(arm,size=0x14) addr:0x0204c7cc
+_ZNK15BGTextUIControl19IsIndexBufferUsableEv kind:function(arm,size=0x24) addr:0x0204c7e0
+_ZN15BGTextUIControl18UseDefaultSettingsEv kind:function(arm,size=0x78) addr:0x0204c804
+_ZN15BGTextUIControl6UpdateEi kind:function(arm,size=0x74) addr:0x0204c87c
+_ZN15BGTextUIControl7DisplayEv kind:function(arm,size=0x74) addr:0x0204c8f0
+_ZN15BGTextUIControl10FullUpdateEv kind:function(arm,size=0x1c) addr:0x0204c964
+_ZN15BGTextUIControl6CreateEPKciibbh kind:function(arm,size=0x1a0) addr:0x0204c980
+_ZN15BGTextUIControl12LoadMenuPageEPKcbh kind:function(arm,size=0x148) addr:0x0204cb20
+_ZN15BGTextUIControl13FillRectangleEissss kind:function(arm,size=0xf8) addr:0x0204cc68
+_ZN15BGTextUIControl11PrepareMenuEPKcsh kind:function(arm,size=0x123c) addr:0x0204cd60
+_ZN15BGTextUIControl9BlitGlyphEPK13VarWidthGlyphsshh kind:function(arm,size=0x9c) addr:0x0204df9c
+_ZN15BGTextUIControl14BlitBitmap1BitEPKvsssshh kind:function(arm,size=0x190) addr:0x0204e038
+_ZN15BGTextUIControl14BlitBitmap4BitEPKvsssshh kind:function(arm,size=0x218) addr:0x0204e1c8
+_ZN15BGTextUIControl11PrepareTextEPKcibbh kind:function(arm,size=0x5b8) addr:0x0204e3e0
+_ZN15BGTextUIControl13AssignIndicesEv kind:function(arm,size=0x90) addr:0x0204e998
+_Z14TestPointInBoxssssss kind:function(arm,size=0x34) addr:0x0204ea28 local
+_ZN15BGTextUIControl22RoundBackgroundCornersEv kind:function(arm,size=0x258) addr:0x0204ea5c
+_ZN15BGTextUIControl26DrawRoundedRectangleBorderEssssPKc kind:function(arm,size=0x438) addr:0x0204ecb4
+_ZN15BGTextUIControl18ClearElementBoundsEv kind:function(arm,size=0x4c) addr:0x0204f0ec
+_ZN15BGTextUIControl21GetElementBoundArraysEPPsS1_S1_S1_ kind:function(arm,size=0x28) addr:0x0204f138
+_ZN15BGTextUIControl13SetVRAMOffsetEih kind:function(arm,size=0x14) addr:0x0204f160
+_ZN15BGTextUIControl20CreateBasicRectangleEsssshbbPKc kind:function(arm,size=0x248) addr:0x0204f174
+_ZN15BGTextUIControl16DrawDividingLineEs kind:function(arm,size=0x60) addr:0x0204f3bc
+_ZN15BGTextUIControl10RenderTextEssPKchhPsS2_h kind:function(arm,size=0x3cc) addr:0x0204f41c
+_ZN15BGTextUIControl12RenderNumberEssihhPsS0_bhbb kind:function(arm,size=0x12c) addr:0x0204f7e8
+_ZN15BGTextUIControl14FillRectangle2Eissss kind:function(arm,size=0xf8) addr:0x0204f914
+_ZN15BGTextUIControl14BlitGrayCursorEss kind:function(arm,size=0xdc) addr:0x0204fa0c
+_ZN15BGTextUIControl14DrawPageArrowsEv kind:function(arm,size=0x110) addr:0x0204fae8
+_ZN15BGTextUIControl14UploadCharDataEv kind:function(arm,size=0x48) addr:0x0204fbf8
+_ZN15BGTextUIControl13CheckValueTagEPPKcS1_Psi kind:function(arm,size=0xc0) addr:0x0204fc40
+_ZN15BGTextUIControl26TestCornerOverlapAlignmentEj kind:function(arm,size=0x2c0) addr:0x0204fd00
+_ZN15BGTextUIControl14DrawGrayCursorEv kind:function(arm,size=0xa4) addr:0x0204ffc0
+_ZNK15BGTextUIControl16GetCharacterBaseEv kind:function(arm,size=0x9c) addr:0x02050064
+_ZN15BGTextUIControl25RefreshPageNumberGraphicsEb kind:function(arm,size=0x300) addr:0x02050100
+_ZN15BGTextUIControl16ResetPageNumbersEb kind:function(arm,size=0x2c) addr:0x02050400
+_ZN15BGTextUIControl13SetPageNumberEh kind:function(arm,size=0x14) addr:0x0205042c
+_ZN15BGTextUIControl12SetPageCountEh kind:function(arm,size=0x14) addr:0x02050440
 _ZN15LightingManager11GetInstanceEv kind:function(arm,size=0xc) addr:0x02050454
 _Z16GetDayThresholdsPfS_S_S_S_ kind:function(arm,size=0x44) addr:0x02050460
 _ZN15LightingManager16AdvancedLighting18FillMissingEntriesEv kind:function(arm,size=0x238) addr:0x020504a4
@@ -2205,62 +2205,62 @@ _ZN12OBJSpriteSet10SetOAMWordEPNS_8MetatileEjttt kind:function(arm,size=0xd0) ad
 _ZN12OBJSpriteSet18Compute2x2MatricesEP9Matrix2x2S1_PKNS_8MetatileE kind:function(arm,size=0x9c) addr:0x0205b0d8
 _ZNK12OBJSpriteSet18GetMetatileObjModeEPKNS_8MetatileE kind:function(arm,size=0x1c) addr:0x0205b174
 _ZNK12OBJSpriteSet26GetMetatilePaletteInternalEPKNS_8MetatileE kind:function(arm,size=0x1c) addr:0x0205b190
-func_0205b1ac kind:function(arm,size=0x60) addr:0x0205b1ac
-func_0205b20c kind:function(arm,size=0x14) addr:0x0205b20c
-func_0205b220 kind:function(arm,size=0x8) addr:0x0205b220
-func_0205b228 kind:function(arm,size=0xc) addr:0x0205b228
-func_0205b234 kind:function(arm,size=0x138) addr:0x0205b234
-func_0205b36c kind:function(arm,size=0x1c4) addr:0x0205b36c
-func_0205b530 kind:function(arm,size=0x144) addr:0x0205b530
-func_0205b674 kind:function(arm,size=0xc0) addr:0x0205b674
-func_0205b734 kind:function(arm,size=0x15c) addr:0x0205b734
-func_0205b890 kind:function(arm,size=0x19c) addr:0x0205b890
-func_0205ba2c kind:function(arm,size=0x3c) addr:0x0205ba2c
-func_0205ba68 kind:function(arm,size=0x64) addr:0x0205ba68
-func_0205bacc kind:function(arm,size=0x30) addr:0x0205bacc
-func_0205bafc kind:function(arm,size=0x8) addr:0x0205bafc
-func_0205bb04 kind:function(arm,size=0x80) addr:0x0205bb04
-func_0205bb84 kind:function(arm,size=0x48) addr:0x0205bb84
-func_0205bbcc kind:function(arm,size=0x44) addr:0x0205bbcc
-func_0205bc10 kind:function(arm,size=0x14) addr:0x0205bc10
-func_0205bc24 kind:function(arm,size=0x8) addr:0x0205bc24
-func_0205bc2c kind:function(arm,size=0xb0) addr:0x0205bc2c
-func_0205bcdc kind:function(arm,size=0x28) addr:0x0205bcdc
-func_0205bd04 kind:function(arm,size=0x1c) addr:0x0205bd04
-func_0205bd20 kind:function(arm,size=0x38) addr:0x0205bd20
-func_0205bd58 kind:function(arm,size=0x20) addr:0x0205bd58
-func_0205bd78 kind:function(arm,size=0x128) addr:0x0205bd78
-func_0205bea0 kind:function(arm,size=0x58) addr:0x0205bea0
-func_0205bef8 kind:function(arm,size=0x44) addr:0x0205bef8
-func_0205bf3c kind:function(arm,size=0x1c) addr:0x0205bf3c
-func_0205bf58 kind:function(arm,size=0x550) addr:0x0205bf58
-func_0205c4a8 kind:function(arm,size=0x60) addr:0x0205c4a8
-func_0205c508 kind:function(arm,size=0x34) addr:0x0205c508
-func_0205c53c kind:function(arm,size=0x28) addr:0x0205c53c
-func_0205c564 kind:function(arm,size=0xc) addr:0x0205c564
-func_0205c570 kind:function(arm,size=0x40) addr:0x0205c570
-func_0205c5b0 kind:function(arm,size=0x10c) addr:0x0205c5b0
-func_0205c6bc kind:function(arm,size=0x28) addr:0x0205c6bc
-func_0205c6e4 kind:function(arm,size=0x2c) addr:0x0205c6e4
-func_0205c710 kind:function(arm,size=0x2c) addr:0x0205c710
-func_0205c73c kind:function(arm,size=0x40) addr:0x0205c73c
-func_0205c77c kind:function(arm,size=0x14) addr:0x0205c77c
-func_0205c790 kind:function(arm,size=0xb0) addr:0x0205c790
-func_0205c840 kind:function(arm,size=0xc4) addr:0x0205c840
-func_0205c904 kind:function(arm,size=0x68) addr:0x0205c904
-func_0205c96c kind:function(arm,size=0x1f4) addr:0x0205c96c
-func_0205cb60 kind:function(arm,size=0x4) addr:0x0205cb60
-func_0205cb64 kind:function(arm,size=0x10) addr:0x0205cb64
-func_0205cb74 kind:function(arm,size=0xdc) addr:0x0205cb74
-func_0205cc50 kind:function(arm,size=0xd8) addr:0x0205cc50
-func_0205cd28 kind:function(arm,size=0x44) addr:0x0205cd28
-func_0205cd6c kind:function(arm,size=0x28) addr:0x0205cd6c
-func_0205cd94 kind:function(arm,size=0x54) addr:0x0205cd94
-func_0205cde8 kind:function(arm,size=0x40) addr:0x0205cde8
-func_0205ce28 kind:function(arm,size=0x28) addr:0x0205ce28
-func_0205ce50 kind:function(arm,size=0x44) addr:0x0205ce50
-func_0205ce94 kind:function(arm,size=0x38) addr:0x0205ce94
-func_0205cecc kind:function(arm,size=0x2c) addr:0x0205cecc
+_Z13GetBlitRegionPN10OBJBlitter10BlitRegionEjii kind:function(arm,size=0x60) addr:0x0205b1ac local
+_ZN10OBJBlitter5ResetEv kind:function(arm,size=0x14) addr:0x0205b20c
+_ZN10OBJBlitter14SetDestinationEPh kind:function(arm,size=0x8) addr:0x0205b220
+_ZN10OBJBlitter10SetRegionsEPNS_10BlitRegionEh kind:function(arm,size=0xc) addr:0x0205b228
+_ZN10OBJBlitter8BlitTextEssPKchh kind:function(arm,size=0x138) addr:0x0205b234
+_ZN10OBJBlitter9BlitGlyphEPK13VarWidthGlyphsshh kind:function(arm,size=0x1c4) addr:0x0205b36c
+_ZN10OBJBlitter8BlitTileEPKvsshh kind:function(arm,size=0x144) addr:0x0205b530
+_ZN10OBJBlitter10BlitNumberEssihhhh kind:function(arm,size=0xc0) addr:0x0205b674
+_ZN10OBJBlitter13FillRectangleEssssh kind:function(arm,size=0x15c) addr:0x0205b734
+_ZN10OBJBlitter24PrepareRegionsFromSpriteEPNS_10BlitRegionEiPN12OBJSpriteSet8MetatileE kind:function(arm,size=0x19c) addr:0x0205b890
+_ZN13BasicGridMenu5ResetEv kind:function(arm,size=0x3c) addr:0x0205ba2c
+_ZN13BasicGridMenu7SetSizeEiih kind:function(arm,size=0x64) addr:0x0205ba68
+_ZN13BasicGridMenu15SetElementCountEi kind:function(arm,size=0x30) addr:0x0205bacc
+_ZNK13BasicGridMenu15GetElementCountEv kind:function(arm,size=0x8) addr:0x0205bafc
+_ZN13BasicGridMenu22SetCurrentElementIndexEi kind:function(arm,size=0x80) addr:0x0205bb04
+_ZNK13BasicGridMenu22GetCurrentElementIndexEv kind:function(arm,size=0x48) addr:0x0205bb84
+_ZN13TouchGridMenu5ResetEv kind:function(arm,size=0x44) addr:0x0205bbcc
+_ZN13TouchGridMenu10ClearFlagsEv kind:function(arm,size=0x14) addr:0x0205bc10
+_ZN13TouchGridMenu9SetChoiceEi kind:function(arm,size=0x8) addr:0x0205bc24
+_ZN13TouchGridMenu6UpdateEi kind:function(arm,size=0xb0) addr:0x0205bc2c
+_ZN13TouchGridMenu35SetCurrentElementAndRemoveHighlightEi kind:function(arm,size=0x28) addr:0x0205bcdc
+_ZNK13TouchGridMenu17GetNewTouchChoiceEv kind:function(arm,size=0x1c) addr:0x0205bd04
+_ZNK13TouchGridMenu20IsSelectionConfirmedEi kind:function(arm,size=0x38) addr:0x0205bd20
+_ZN13TouchGridMenu16SetElementBoundsEiPsS0_S0_S0_ kind:function(arm,size=0x20) addr:0x0205bd58
+_ZN13TouchGridMenu12ProcessClickEii kind:function(arm,size=0x128) addr:0x0205bd78
+_ZN13TouchGridMenu9TestClickEv kind:function(arm,size=0x58) addr:0x0205bea0
+_ZN16KeyInputGridMenu5ResetEv kind:function(arm,size=0x44) addr:0x0205bef8
+_ZN16KeyInputGridMenu11CancelInputEv kind:function(arm,size=0x1c) addr:0x0205bf3c
+_ZN16KeyInputGridMenu6UpdateEi kind:function(arm,size=0x550) addr:0x0205bf58
+_ZN16KeyInputGridMenu11AdvancePageEi kind:function(arm,size=0x60) addr:0x0205c4a8
+_ZNK16KeyInputGridMenu26GetCurrentPageElementRangeEPiS0_ kind:function(arm,size=0x34) addr:0x0205c508
+_ZN17DualInputGridMenu5ResetEv kind:function(arm,size=0x28) addr:0x0205c53c
+_ZN17DualInputGridMenu7DestroyEv kind:function(arm,size=0xc) addr:0x0205c564
+_ZNK17DualInputGridMenu23GetSelectedElementIndexEv kind:function(arm,size=0x40) addr:0x0205c570
+_ZN17DualInputGridMenu6UpdateEi kind:function(arm,size=0x10c) addr:0x0205c5b0
+_ZN17DualInputGridMenu9TestClickEv kind:function(arm,size=0x28) addr:0x0205c6bc
+_ZNK17DualInputGridMenu12GetPageCountEv kind:function(arm,size=0x2c) addr:0x0205c6e4
+_ZNK17DualInputGridMenu14GetCurrentPageEv kind:function(arm,size=0x2c) addr:0x0205c710
+_ZN21DialogueOptionManager11Substruct_45ResetEv kind:function(arm,size=0x40) addr:0x0205c73c
+_ZN21DialogueOptionManager11Substruct_49SetFieldsEb kind:function(arm,size=0x14) addr:0x0205c77c
+_ZN21DialogueOptionManager5ResetEv kind:function(arm,size=0xb0) addr:0x0205c790
+_ZN21DialogueOptionManager7DestroyEv kind:function(arm,size=0xc4) addr:0x0205c840
+_ZN21DialogueOptionManager6UpdateEi kind:function(arm,size=0x68) addr:0x0205c904
+_ZN21DialogueOptionManager4DrawEb kind:function(arm,size=0x1f4) addr:0x0205c96c
+_ZNK21DialogueOptionManager13EmptyFunctionEv kind:function(arm,size=0x4) addr:0x0205cb60
+_ZNK21DialogueOptionManager12GetSelectionEv kind:function(arm,size=0x10) addr:0x0205cb64
+_ZN21DialogueOptionManager9AddOptionEPKc kind:function(arm,size=0xdc) addr:0x0205cb74
+_ZN21DialogueOptionManager21ConfigureTouchRegionsEbi kind:function(arm,size=0xd8) addr:0x0205cc50
+_ZN21DialogueOptionManager4ShowEv kind:function(arm,size=0x44) addr:0x0205cd28
+_ZN13BoxGraphics3D11IsBoxActiveEv kind:function(arm,size=0x28) addr:0x0205cd6c
+_ZN21DialogueOptionManager11ShowInstantEv kind:function(arm,size=0x54) addr:0x0205cd94
+_ZN21DialogueOptionManager8IsActiveEv kind:function(arm,size=0x40) addr:0x0205cde8
+_ZN13BoxGraphics3D11IsBoxHiddenEv kind:function(arm,size=0x28) addr:0x0205ce28
+_ZN21DialogueOptionManager4HideEv kind:function(arm,size=0x44) addr:0x0205ce50
+_ZN21DialogueOptionManager11HideInstantEv kind:function(arm,size=0x38) addr:0x0205ce94
+_ZNK21DialogueOptionManager22GetTouchInputSelectionEv kind:function(arm,size=0x2c) addr:0x0205cecc
 func_0205cef8 kind:function(arm,size=0xc) addr:0x0205cef8
 func_0205cf04 kind:function(arm,size=0xc) addr:0x0205cf04
 func_0205cf10 kind:function(arm,size=0xc) addr:0x0205cf10
@@ -2393,171 +2393,170 @@ func_02064e88 kind:function(arm,size=0x404) addr:0x02064e88
 func_0206528c kind:function(arm,size=0x28) addr:0x0206528c
 func_020652b4 kind:function(arm,size=0x14) addr:0x020652b4
 func_020652c8 kind:function(arm,size=0x8) addr:0x020652c8
-func_020652d0 kind:function(arm,size=0x114) addr:0x020652d0
-func_020653e4 kind:function(arm,size=0x34) addr:0x020653e4
-func_02065418 kind:function(arm,size=0xa0) addr:0x02065418
-func_020654b8 kind:function(arm,size=0x218) addr:0x020654b8
-func_020656d0 kind:function(arm,size=0x14) addr:0x020656d0
-func_020656e4 kind:function(arm,size=0x74) addr:0x020656e4
-func_02065758 kind:function(arm,size=0x70) addr:0x02065758
-func_020657c8 kind:function(arm,size=0xe4) addr:0x020657c8
-func_020658ac kind:function(arm,size=0x74) addr:0x020658ac
-func_02065920 kind:function(arm,size=0x70) addr:0x02065920
-func_02065990 kind:function(arm,size=0x10dc) addr:0x02065990
-func_02066a6c kind:function(arm,size=0x254) addr:0x02066a6c
-func_02066cc0 kind:function(arm,size=0x20) addr:0x02066cc0
-func_02066ce0 kind:function(arm,size=0x10) addr:0x02066ce0
-func_02066cf0 kind:function(arm,size=0x90c) addr:0x02066cf0
-func_020675fc kind:function(arm,size=0xe4) addr:0x020675fc
-func_020676e0 kind:function(arm,size=0x1dc) addr:0x020676e0
-func_020678bc kind:function(arm,size=0x118) addr:0x020678bc
-func_020679d4 kind:function(arm,size=0xc8) addr:0x020679d4
-func_02067a9c kind:function(arm,size=0x3c) addr:0x02067a9c
-func_02067ad8 kind:function(arm,size=0x50) addr:0x02067ad8
-func_02067b28 kind:function(arm,size=0x330) addr:0x02067b28
-func_02067e58 kind:function(arm,size=0x40) addr:0x02067e58
-func_02067e98 kind:function(arm,size=0xc4) addr:0x02067e98
-func_02067f5c kind:function(arm,size=0x40) addr:0x02067f5c
-func_02067f9c kind:function(arm,size=0x50) addr:0x02067f9c
-func_02067fec kind:function(arm,size=0xe0) addr:0x02067fec
-func_020680cc kind:function(arm,size=0xd0) addr:0x020680cc
-func_0206819c kind:function(arm,size=0x64) addr:0x0206819c
-func_02068200 kind:function(arm,size=0x38) addr:0x02068200
-func_02068238 kind:function(arm,size=0xe4) addr:0x02068238
-func_0206831c kind:function(arm,size=0xfc) addr:0x0206831c
-func_02068418 kind:function(arm,size=0x114) addr:0x02068418
-func_0206852c kind:function(arm,size=0x2c) addr:0x0206852c
-func_02068558 kind:function(arm,size=0x28) addr:0x02068558
-func_02068580 kind:function(arm,size=0x24) addr:0x02068580
-func_020685a4 kind:function(arm,size=0x28) addr:0x020685a4
-func_020685cc kind:function(arm,size=0x24) addr:0x020685cc
-func_020685f0 kind:function(arm,size=0x60) addr:0x020685f0
-func_02068650 kind:function(arm,size=0x2c) addr:0x02068650
-func_0206867c kind:function(arm,size=0x64) addr:0x0206867c
-func_020686e0 kind:function(arm,size=0x88) addr:0x020686e0
-func_02068768 kind:function(arm,size=0x14) addr:0x02068768
-func_0206877c kind:function(arm,size=0x14) addr:0x0206877c
-func_02068790 kind:function(arm,size=0x14) addr:0x02068790
-func_020687a4 kind:function(arm,size=0x14) addr:0x020687a4
-func_020687b8 kind:function(arm,size=0x14) addr:0x020687b8
-func_020687cc kind:function(arm,size=0x2c) addr:0x020687cc
-func_020687f8 kind:function(arm,size=0x2c) addr:0x020687f8
-func_02068824 kind:function(arm,size=0x1c) addr:0x02068824
-func_02068840 kind:function(arm,size=0x1c) addr:0x02068840
-func_0206885c kind:function(arm,size=0x1c) addr:0x0206885c
-func_02068878 kind:function(arm,size=0x1c) addr:0x02068878
-func_02068894 kind:function(arm,size=0x1c) addr:0x02068894
-func_020688b0 kind:function(arm,size=0x1c) addr:0x020688b0
-func_020688cc kind:function(arm,size=0x18) addr:0x020688cc
-func_020688e4 kind:function(arm,size=0x18) addr:0x020688e4
-func_020688fc kind:function(arm,size=0x2c) addr:0x020688fc
-func_02068928 kind:function(arm,size=0x2c) addr:0x02068928
-func_02068954 kind:function(arm,size=0x2c) addr:0x02068954
-func_02068980 kind:function(arm,size=0xc) addr:0x02068980
-func_0206898c kind:function(arm,size=0x18) addr:0x0206898c
-func_020689a4 kind:function(arm,size=0x40) addr:0x020689a4
-func_020689e4 kind:function(arm,size=0x3c) addr:0x020689e4
-func_02068a20 kind:function(arm,size=0x3c) addr:0x02068a20
-func_02068a5c kind:function(arm,size=0x30) addr:0x02068a5c
-func_02068a8c kind:function(arm,size=0x30) addr:0x02068a8c
-func_02068abc kind:function(arm,size=0x30) addr:0x02068abc
-func_02068aec kind:function(arm,size=0x30) addr:0x02068aec
-func_02068b1c kind:function(arm,size=0x30) addr:0x02068b1c
-func_02068b4c kind:function(arm,size=0x30) addr:0x02068b4c
-func_02068b7c kind:function(arm,size=0x18) addr:0x02068b7c
-func_02068b94 kind:function(arm,size=0x18) addr:0x02068b94
-func_02068bac kind:function(arm,size=0x18) addr:0x02068bac
-func_02068bc4 kind:function(arm,size=0x18) addr:0x02068bc4
-func_02068bdc kind:function(arm,size=0x18) addr:0x02068bdc
-func_02068bf4 kind:function(arm,size=0x3c) addr:0x02068bf4
-func_02068c30 kind:function(arm,size=0x3c) addr:0x02068c30
-func_02068c6c kind:function(arm,size=0x30) addr:0x02068c6c
-func_02068c9c kind:function(arm,size=0x30) addr:0x02068c9c
-func_02068ccc kind:function(arm,size=0x30) addr:0x02068ccc
-func_02068cfc kind:function(arm,size=0x30) addr:0x02068cfc
-func_02068d2c kind:function(arm,size=0x30) addr:0x02068d2c
-func_02068d5c kind:function(arm,size=0x30) addr:0x02068d5c
-func_02068d8c kind:function(arm,size=0x30) addr:0x02068d8c
-func_02068dbc kind:function(arm,size=0x30) addr:0x02068dbc
-func_02068dec kind:function(arm,size=0x30) addr:0x02068dec
-func_02068e1c kind:function(arm,size=0x84) addr:0x02068e1c
-func_02068ea0 kind:function(arm,size=0xa0) addr:0x02068ea0
-func_02068f40 kind:function(arm,size=0x1e0) addr:0x02068f40
-func_02069120 kind:function(arm,size=0x38) addr:0x02069120
-func_02069158 kind:function(arm,size=0x34) addr:0x02069158
-func_0206918c kind:function(arm,size=0x34) addr:0x0206918c
-func_020691c0 kind:function(arm,size=0x38) addr:0x020691c0
-func_020691f8 kind:function(arm,size=0x3c) addr:0x020691f8
-func_02069234 kind:function(arm,size=0x3c0) addr:0x02069234
-func_020695f4 kind:function(arm,size=0xc8) addr:0x020695f4
-func_020696bc kind:function(arm,size=0x80) addr:0x020696bc
-func_0206973c kind:function(arm,size=0x54) addr:0x0206973c
-func_02069790 kind:function(arm,size=0x28) addr:0x02069790
-func_020697b8 kind:function(arm,size=0x54) addr:0x020697b8
-func_0206980c kind:function(arm,size=0x28) addr:0x0206980c
-func_02069834 kind:function(arm,size=0x50) addr:0x02069834
-func_02069884 kind:function(arm,size=0x28) addr:0x02069884
-func_020698ac kind:function(arm,size=0x50) addr:0x020698ac
-func_020698fc kind:function(arm,size=0x28) addr:0x020698fc
-func_02069924 kind:function(arm,size=0x28) addr:0x02069924
-func_0206994c kind:function(arm,size=0x28) addr:0x0206994c
-func_02069974 kind:function(arm,size=0x28) addr:0x02069974
-func_0206999c kind:function(arm,size=0x28) addr:0x0206999c
-func_020699c4 kind:function(arm,size=0x88) addr:0x020699c4
-func_02069a4c kind:function(arm,size=0x98) addr:0x02069a4c
-func_02069ae4 kind:function(arm,size=0x28) addr:0x02069ae4
-func_02069b0c kind:function(arm,size=0x28) addr:0x02069b0c
-func_02069b34 kind:function(arm,size=0x28) addr:0x02069b34
-func_02069b5c kind:function(arm,size=0x28) addr:0x02069b5c
-func_02069b84 kind:function(arm,size=0x28) addr:0x02069b84
-func_02069bac kind:function(arm,size=0x38) addr:0x02069bac
-func_02069be4 kind:function(arm,size=0x38) addr:0x02069be4
-func_02069c1c kind:function(arm,size=0xc4) addr:0x02069c1c
-func_02069ce0 kind:function(arm,size=0x28) addr:0x02069ce0
-func_02069d08 kind:function(arm,size=0x64) addr:0x02069d08
-func_02069d6c kind:function(arm,size=0x28) addr:0x02069d6c
-func_02069d94 kind:function(arm,size=0x28) addr:0x02069d94
-func_02069dbc kind:function(arm,size=0x28) addr:0x02069dbc
-func_02069de4 kind:function(arm,size=0x28) addr:0x02069de4
-func_02069e0c kind:function(arm,size=0x28) addr:0x02069e0c
-func_02069e34 kind:function(arm,size=0x28) addr:0x02069e34
-func_02069e5c kind:function(arm,size=0x28) addr:0x02069e5c
-func_02069e84 kind:function(arm,size=0x28) addr:0x02069e84
-func_02069eac kind:function(arm,size=0x28) addr:0x02069eac
-func_02069ed4 kind:function(arm,size=0x28) addr:0x02069ed4
-func_02069efc kind:function(arm,size=0x28) addr:0x02069efc
-func_02069f24 kind:function(arm,size=0x28) addr:0x02069f24
-func_02069f4c kind:function(arm,size=0x28) addr:0x02069f4c
-func_02069f74 kind:function(arm,size=0x28) addr:0x02069f74
-func_02069f9c kind:function(arm,size=0x28) addr:0x02069f9c
-func_02069fc4 kind:function(arm,size=0x28) addr:0x02069fc4
-func_02069fec kind:function(arm,size=0x3d4) addr:0x02069fec
-func_0206a3c0 kind:function(arm,size=0x5b4) addr:0x0206a3c0
-func_0206a974 kind:function(arm,size=0xb4) addr:0x0206a974
-func_0206aa28 kind:function(arm,size=0x1d0) addr:0x0206aa28
-func_0206abf8 kind:function(arm,size=0x74) addr:0x0206abf8
-func_0206ac6c kind:function(arm,size=0x28) addr:0x0206ac6c
-func_0206ac94 kind:function(arm,size=0xe0) addr:0x0206ac94
-func_0206ad74 kind:function(arm,size=0x390) addr:0x0206ad74
-func_0206b104 kind:function(arm,size=0x94) addr:0x0206b104
-func_0206b198 kind:function(arm,size=0x8c) addr:0x0206b198
-func_0206b224 kind:function(arm,size=0xa4) addr:0x0206b224
-func_0206b2c8 kind:function(arm,size=0xb4) addr:0x0206b2c8
-func_0206b37c kind:function(arm,size=0x1ac) addr:0x0206b37c
-func_0206b528 kind:function(arm,size=0xf0) addr:0x0206b528
-func_0206b618 kind:function(arm,size=0x4) addr:0x0206b618
-func_0206b61c kind:function(arm,size=0x9c) addr:0x0206b61c
-func_0206b6b8 kind:function(arm,size=0xf8) addr:0x0206b6b8
-func_0206b7b0 kind:function(arm,size=0x54) addr:0x0206b7b0
-func_0206b804 kind:function(arm,size=0x58) addr:0x0206b804
-func_0206b85c kind:function(arm,size=0x38) addr:0x0206b85c
-func_0206b894 kind:function(arm,size=0x38) addr:0x0206b894
-func_0206b8cc kind:function(arm,size=0x34) addr:0x0206b8cc
-func_0206b900 kind:function(arm,size=0x34) addr:0x0206b900
-func_0206b934 kind:function(arm,size=0xc) addr:0x0206b934
-func_0206b940 kind:function(arm,size=0x2c) addr:0x0206b940
-func_0206b96c kind:function(arm,size=0x8) addr:0x0206b96c
-func_0206b974 kind:function(arm,size=0x5b8) addr:0x0206b974
+_Z24ShowBinaryOptionDialogueP21DialogueOptionManageriPKcS2_ kind:function(arm,size=0x114) addr:0x020652d0 local
+_Z18WriteTextureCoordsii kind:function(arm,size=0x34) addr:0x020653e4 local
+_Z16Unknown_02065418i kind:function(arm,size=0xa0) addr:0x02065418
+_ZN11TextManager13RenderGlyph2DEP15BGTextUIControlP11RenderGlyphssh kind:function(arm,size=0x218) addr:0x020654b8
+_ZNK11TextManager11GetNextWordEv kind:function(arm,size=0x14) addr:0x020656d0
+_ZN11TextManager13UpdateNPCTurnEj kind:function(arm,size=0x74) addr:0x020656e4
+_ZN11TextManager17UpdateNPCReactionEj kind:function(arm,size=0x70) addr:0x02065758
+_ZN11TextManager16UpdateFadingTextEj kind:function(arm,size=0xe4) addr:0x020657c8
+_ZN11TextManager14UpdateBoxShakeEj kind:function(arm,size=0x74) addr:0x020658ac
+_ZN11TextManager16AdvanceAutoTimerEj kind:function(arm,size=0x70) addr:0x02065920
+_ZN11TextManager14InternalUpdateEj kind:function(arm,size=0x10dc) addr:0x02065990
+_ZN11TextManager15DrawSpeakerNameEb kind:function(arm,size=0x254) addr:0x02066a6c
+_ZN13BoxGraphics3D14GetBoxPositionEPsS0_ kind:function(arm,size=0x20) addr:0x02066cc0
+_ZN11RenderGlyph11SetPositionEiis kind:function(arm,size=0x10) addr:0x02066ce0
+_ZN11TextManager12InternalDrawEb kind:function(arm,size=0x90c) addr:0x02066cf0
+_ZN11TextManager19DrawNPCOverheadIconEv kind:function(arm,size=0xe4) addr:0x020675fc
+_ZN11TextManager28CheckAndHandleDialogueOptionEj kind:function(arm,size=0x1dc) addr:0x020676e0
+_ZN11TextManager17ProcessYesNoInputEi kind:function(arm,size=0x118) addr:0x020678bc
+_ZN11TextManager19ProcessUkeYameInputEi kind:function(arm,size=0xc8) addr:0x020679d4
+_ZNK11TextManager33IsNextCharacterInteractionControlEPKv kind:function(arm,size=0x3c) addr:0x02067a9c
+_ZNK11TextManager28IsNextCharacterControlOrJumpEPKv kind:function(arm,size=0x50) addr:0x02067ad8
+_ZN11TextManager37AllocateMessageGlyphHandlesSingleStepEv kind:function(arm,size=0x330) addr:0x02067b28
+_ZN11TextManager35InternalAllocateMessageGlyphHandlesEj kind:function(arm,size=0x40) addr:0x02067e58
+_ZN11TextManager23ProcessTextContinuationEPKc kind:function(arm,size=0xc4) addr:0x02067e98
+_Z17CapitalizeSectionPci kind:function(arm,size=0x40) addr:0x02067f5c local
+_Z22DoesTextStartWithVowelPK4NounPKci kind:function(arm,size=0x50) addr:0x02067f9c local
+_Z28DoesTextStartWithFrenchVowelPK4NounPKci kind:function(arm,size=0xe0) addr:0x02067fec local
+_Z26DoesGermanTextEndWithSLikePKc kind:function(arm,size=0xd0) addr:0x020680cc local
+_Z20CapitalizeFirstGlyphPKcPci kind:function(arm,size=0x64) addr:0x0206819c
+_Z21GetNextNumberInStringPKc kind:function(arm,size=0x38) addr:0x02068200 local
+_Z13ProcessVALTagPKcPPcP11TextManageri kind:function(arm,size=0xe4) addr:0x02068238 local
+_ZN11TextManager19SubstituteValueTagsEPKcPc kind:function(arm,size=0xfc) addr:0x0206831c
+_ZN11TextManager31SubstituteUnsupportedCharactersEPcS0_h kind:function(arm,size=0x114) addr:0x02068418
+_Z32TextConditional_SinglePlayerModeP9GameStateP11TextManageri kind:function(arm,size=0x2c) addr:0x0206852c local
+_Z24TextConditional_HostMaleP9GameStateP11TextManageri kind:function(arm,size=0x28) addr:0x02068558 local
+_Z29TextConditional_AddresseeMaleP9GameStateP11TextManageri kind:function(arm,size=0x24) addr:0x02068580 local
+_Z24TextConditional_HeroMaleP9GameStateP11TextManageri kind:function(arm,size=0x28) addr:0x020685a4 local
+_Z26TextConditional_LeaderMaleP9GameStateP11TextManageri kind:function(arm,size=0x24) addr:0x020685cc local
+_Z27TextConditional_FemalePartyP9GameStateP11TextManageri kind:function(arm,size=0x60) addr:0x020685f0 local
+_Z20TextConditional_SoloP9GameStateP11TextManageri kind:function(arm,size=0x2c) addr:0x02068650 local
+_Z24TextConditional_SoloHostP9GameStateP11TextManageri kind:function(arm,size=0x64) addr:0x0206867c local
+_Z21TextConditional_AloneP9GameStateP11TextManageri kind:function(arm,size=0x88) addr:0x020686e0 local
+_Z28TextConditional_Value1SingleP9GameStateP11TextManageri kind:function(arm,size=0x14) addr:0x02068768 local
+_Z28TextConditional_Value2SingleP9GameStateP11TextManageri kind:function(arm,size=0x14) addr:0x0206877c local
+_Z28TextConditional_Value3SingleP9GameStateP11TextManageri kind:function(arm,size=0x14) addr:0x02068790 local
+_Z28TextConditional_Value4SingleP9GameStateP11TextManageri kind:function(arm,size=0x14) addr:0x020687a4 local
+_Z28TextConditional_Value5SingleP9GameStateP11TextManageri kind:function(arm,size=0x14) addr:0x020687b8 local
+_Z34TextConditional_Item1PluraleTantumP9GameStateP11TextManageri kind:function(arm,size=0x2c) addr:0x020687cc local
+_Z37TextConditional_Monster1PluraleTantumP9GameStateP11TextManageri kind:function(arm,size=0x2c) addr:0x020687f8 local
+_Z27TextConditional_Item1GenderP9GameStateP11TextManageri kind:function(arm,size=0x1c) addr:0x02068824 local
+_Z30TextConditional_Monster1GenderP9GameStateP11TextManageri kind:function(arm,size=0x1c) addr:0x02068840 local
+_Z29TextConditional_Action1GenderP9GameStateP11TextManageri kind:function(arm,size=0x1c) addr:0x0206885c local
+_Z31TextConditional_Actor1Gender_MFP9GameStateP11TextManageri kind:function(arm,size=0x1c) addr:0x02068878 local
+_Z28TextConditional_Actor1GenderP9GameStateP11TextManageri kind:function(arm,size=0x1c) addr:0x02068894 local
+_Z29TextConditional_Target1GenderP9GameStateP11TextManageri kind:function(arm,size=0x1c) addr:0x020688b0 local
+_Z27TextConditional_TargetPartyP9GameStateP11TextManageri kind:function(arm,size=0x18) addr:0x020688cc local
+_Z26TextConditional_ActorPartyP9GameStateP11TextManageri kind:function(arm,size=0x18) addr:0x020688e4 local
+_Z29TextConditional_ActorIsTargetP9GameStateP11TextManageri kind:function(arm,size=0x2c) addr:0x020688fc local
+_Z29TextConditional_ActorIsPersonP9GameStateP11TextManageri kind:function(arm,size=0x2c) addr:0x02068928 local
+_Z30TextConditional_TargetIsPersonP9GameStateP11TextManageri kind:function(arm,size=0x2c) addr:0x02068954 local
+_Z28TextConditional_TargetSingleP9GameStateP11TextManageri kind:function(arm,size=0xc) addr:0x02068980 local
+_Z27TextConditional_TargetMixedP9GameStateP11TextManageri kind:function(arm,size=0x18) addr:0x0206898c local
+_Z41TextConditional_HeroStartsWithFrenchVowelP9GameStateP11TextManageri kind:function(arm,size=0x40) addr:0x020689a4 local
+_Z57TextConditional_CartridgeProtagonistStartsWithFrenchVowelP9GameStateP11TextManageri kind:function(arm,size=0x3c) addr:0x020689e4 local
+_Z48TextConditional_PartyLeaderStartsWithFrenchVowelP9GameStateP11TextManageri kind:function(arm,size=0x3c) addr:0x02068a20 local
+_Z42TextConditional_Item1StartsWithFrenchVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068a5c local
+_Z42TextConditional_Item2StartsWithFrenchVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068a8c local
+_Z44TextConditional_MonsterStartsWithFrenchVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068abc local
+_Z45TextConditional_VocationStartsWithFrenchVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068aec local
+_Z42TextConditional_ActorStartsWithFrenchVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068b1c local
+_Z43TextConditional_TargetStartsWithFrenchVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068b4c local
+_Z34TextConditional_Value1SingleFrenchP9GameStateP11TextManageri kind:function(arm,size=0x18) addr:0x02068b7c local
+_Z34TextConditional_Value2SingleFrenchP9GameStateP11TextManageri kind:function(arm,size=0x18) addr:0x02068b94 local
+_Z34TextConditional_Value3SingleFrenchP9GameStateP11TextManageri kind:function(arm,size=0x18) addr:0x02068bac local
+_Z34TextConditional_Value4SingleFrenchP9GameStateP11TextManageri kind:function(arm,size=0x18) addr:0x02068bc4 local
+_Z34TextConditional_Value5SingleFrenchP9GameStateP11TextManageri kind:function(arm,size=0x18) addr:0x02068bdc local
+_Z35TextConditional_HeroStartsWithVowelP9GameStateP11TextManageri kind:function(arm,size=0x3c) addr:0x02068bf4 local
+_Z42TextConditional_PartyLeaderStartsWithVowelP9GameStateP11TextManageri kind:function(arm,size=0x3c) addr:0x02068c30 local
+_Z36TextConditional_Item1StartsWithVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068c6c local
+_Z38TextConditional_MonsterStartsWithVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068c9c local
+_Z39TextConditional_VocationStartsWithVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068ccc local
+_Z36TextConditional_ActorStartsWithVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068cfc local
+_Z37TextConditional_TargetStartsWithVowelP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068d2c local
+_Z37TextConditional_ItemEndsInSLikeGermanP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068d5c local
+_Z40TextConditional_MonsterEndsInSLikeGermanP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068d8c local
+_Z38TextConditional_ActorEndsInSLikeGermanP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068dbc local
+_Z39TextConditional_TargetEndsInSLikeGermanP9GameStateP11TextManageri kind:function(arm,size=0x30) addr:0x02068dec local
+_Z21RemoveTextBetweenTagsPcPKcS1_S1_ kind:function(arm,size=0x84) addr:0x02068e1c local
+_Z17BuildConditionTagRKN18ConditionProcessor10TagWordSetEPc kind:function(arm,size=0xa0) addr:0x02068ea0 local
+_ZN11TextManager22SubstituteConditionalsEPcS0_h kind:function(arm,size=0x1e0) addr:0x02068f40
+_Z14ConvertHeroTagPKcPPcP11TextManageri kind:function(arm,size=0x38) addr:0x02069120 local
+_Z16ConvertLeaderTagPKcPPcP11TextManageri kind:function(arm,size=0x34) addr:0x02069158 local
+_Z19ConvertAddresseeTagPKcPPcP11TextManageri kind:function(arm,size=0x34) addr:0x0206918c local
+_Z17ConvertTmapSecTagPKcPPcP11TextManageri kind:function(arm,size=0x38) addr:0x020691c0 local
+_Z13ConvertStrTagPKcPPcP11TextManageri kind:function(arm,size=0x3c) addr:0x020691f8 local
+_ZN11TextManager26SubstituteNamesAndArticlesEPcS0_h kind:function(arm,size=0x3c0) addr:0x02069234
+_ZN11TextManager14SubstituteCapsEPcS0_h kind:function(arm,size=0xc8) addr:0x020695f4
+_Z16ReadNumbersInTagPKcPii kind:function(arm,size=0x80) addr:0x020696bc local
+_Z15ConvertPageTTagPPcS_ kind:function(arm,size=0x54) addr:0x0206973c local
+_Z14ConvertPageTagPPcS_ kind:function(arm,size=0x28) addr:0x02069790 local
+_Z14ConvertAutoTagPPcS_ kind:function(arm,size=0x54) addr:0x020697b8 local
+_Z13ConvertAddTagPPcS_ kind:function(arm,size=0x28) addr:0x0206980c local
+_Z14ConvertTimeTagPPcS_ kind:function(arm,size=0x50) addr:0x02069834 local
+_Z17ConvertPadWaitTagPPcS_ kind:function(arm,size=0x28) addr:0x02069884 local
+_Z14ConvertPadTTagPPcS_ kind:function(arm,size=0x50) addr:0x020698ac local
+_Z25ConvertPadWaitNoCursorTagPPcS_ kind:function(arm,size=0x28) addr:0x020698fc local
+_Z15ConvertWinOnTagPPcS_ kind:function(arm,size=0x28) addr:0x02069924 local
+_Z16ConvertWinOffTagPPcS_ kind:function(arm,size=0x28) addr:0x0206994c local
+_Z15ConvertCenOnTagPPcS_ kind:function(arm,size=0x28) addr:0x02069974 local
+_Z16ConvertCenOffTagPPcS_ kind:function(arm,size=0x28) addr:0x0206999c local
+_Z20ConvertAllRecoverTagPPcS_ kind:function(arm,size=0x88) addr:0x020699c4 local
+_Z12ConvertSTTagPPcS_ kind:function(arm,size=0x98) addr:0x02069a4c local
+_Z15ConvertYesNoTagPPcS_ kind:function(arm,size=0x28) addr:0x02069ae4 local
+_Z15ConvertNoYesTagPPcS_ kind:function(arm,size=0x28) addr:0x02069b0c local
+_Z20ConvertYesNoNotSeTagPPcS_ kind:function(arm,size=0x28) addr:0x02069b34 local
+_Z23ConvertYesNoNotSeIIETagPPcS_ kind:function(arm,size=0x28) addr:0x02069b5c local
+_Z17ConvertUkeYameTagPPcS_ kind:function(arm,size=0x28) addr:0x02069b84 local
+_Z12ConvertLBTagPPcS_ kind:function(arm,size=0x38) addr:0x02069bac local
+_Z12ConvertJPTagPPcS_ kind:function(arm,size=0x38) addr:0x02069be4 local
+_Z14ConvertTurnTagPPcS_ kind:function(arm,size=0xc4) addr:0x02069c1c local
+_Z17ConvertQuestSETagPPcS_ kind:function(arm,size=0x28) addr:0x02069ce0 local
+_Z15ConvertQuestTagPPcS_ kind:function(arm,size=0x64) addr:0x02069d08 local
+_Z18ConvertQuestHanTagPPcS_ kind:function(arm,size=0x28) addr:0x02069d6c local
+_Z21ConvertQuestFailedTagPPcS_ kind:function(arm,size=0x28) addr:0x02069d94 local
+_Z20ConvertSlashQuestTagPPcS_ kind:function(arm,size=0x28) addr:0x02069dbc local
+_Z15ConvertNTurnTagPPcS_ kind:function(arm,size=0x28) addr:0x02069de4 local
+_Z18ConvertEndRTurnTagPPcS_ kind:function(arm,size=0x28) addr:0x02069e0c local
+_Z15ConvertRTurnTagPPcS_ kind:function(arm,size=0x28) addr:0x02069e34 local
+_Z15ConvertTurnPTagPPcS_ kind:function(arm,size=0x28) addr:0x02069e5c local
+_Z21ConvertExclamationTagPPcS_ kind:function(arm,size=0x28) addr:0x02069e84 local
+_Z18ConvertQuestionTagPPcS_ kind:function(arm,size=0x28) addr:0x02069eac local
+_Z13ConvertYesTagPPcS_ kind:function(arm,size=0x28) addr:0x02069ed4 local
+_Z12ConvertNoTagPPcS_ kind:function(arm,size=0x28) addr:0x02069efc local
+_Z13ConvertUkeTagPPcS_ kind:function(arm,size=0x28) addr:0x02069f24 local
+_Z14ConvertYameTagPPcS_ kind:function(arm,size=0x28) addr:0x02069f4c local
+_Z13ConvertEndTagPPcS_ kind:function(arm,size=0x28) addr:0x02069f74 local
+_Z15ConvertCloseTagPPcS_ kind:function(arm,size=0x28) addr:0x02069f9c local
+_Z15ConvertShakeTagPPcS_ kind:function(arm,size=0x28) addr:0x02069fc4 local
+_ZN11TextManager21SubstituteControlTagsEPcS0_ kind:function(arm,size=0x3d4) addr:0x02069fec
+_ZN11TextManager19HandleImmediateTagsEPc kind:function(arm,size=0x5b4) addr:0x0206a3c0
+_ZN11TextManager13LoadFirstPageEPKci kind:function(arm,size=0xb4) addr:0x0206a974
+_ZN11TextManager8CopyPageEv kind:function(arm,size=0x1d0) addr:0x0206aa28
+_ZNK11TextManager27GetControlWordNumExtraWordsEPKc kind:function(arm,size=0x74) addr:0x0206abf8
+_ZNK11TextManager22IsNextCharacterControlEPKc kind:function(arm,size=0x28) addr:0x0206ac6c
+_ZNK11TextManager20FindControlCharacterEtPc kind:function(arm,size=0xe0) addr:0x0206ac94
+_ZN11TextManager14ComputeSpeakerEv kind:function(arm,size=0x390) addr:0x0206ad74
+_ZN11TextManager24ReleaseMainMessageGlyphsEv kind:function(arm,size=0x94) addr:0x0206b104
+_ZN11TextManager20ReleaseGlyphByHandleEt kind:function(arm,size=0x8c) addr:0x0206b198
+_ZN11TextManager12LoadNextPageEv kind:function(arm,size=0xa4) addr:0x0206b224
+_ZN11TextManager22SubmitQuestionResponseEtPc kind:function(arm,size=0xb4) addr:0x0206b2c8
+_ZNK11TextManager11MeasureLineEPKc kind:function(arm,size=0x1ac) addr:0x0206b37c
+_ZNK11TextManager31InternalGetLineCenteringOffsetsEPiS0_ kind:function(arm,size=0xf4) addr:0x0206b528
+_ZN11TextManager11AdvanceLineEv kind:function(arm,size=0x9c) addr:0x0206b61c
+_ZN11TextManager18CenterTextVerticalEv kind:function(arm,size=0xf8) addr:0x0206b6b8
+_ZN11TextManager22PositionOptionDialogueEv kind:function(arm,size=0x54) addr:0x0206b7b0
+_ZN11TextManager17GetBoxShakeOffsetEPiS0_ kind:function(arm,size=0x58) addr:0x0206b804
+_Z20NewlineCalculation_XPcPiii kind:function(arm,size=0x38) addr:0x0206b85c local
+_Z21NewlineCalculation_XYPcPiii kind:function(arm,size=0x38) addr:0x0206b894 local
+_Z20NewlineCalculation_WPcPiii kind:function(arm,size=0x34) addr:0x0206b8cc local
+_Z21NewlineCalculation_WHPcPiii kind:function(arm,size=0x34) addr:0x0206b900 local
+_Z29NewlineCalculation_CloseTitlePcPiii kind:function(arm,size=0xc) addr:0x0206b934 local
+_Z25NewlineCalculation_OpenXRPcPiii kind:function(arm,size=0x2c) addr:0x0206b940 local
+_Z26NewlineCalculation_CloseXRPcPiii kind:function(arm,size=0x8) addr:0x0206b96c local
+_ZN11TextManager17CalculateNewlinesEbPcS0_iibh kind:function(arm,size=0x5b8) addr:0x0206b974
 func_0206bf2c kind:function(arm,size=0xe4) addr:0x0206bf2c
 func_0206c010 kind:function(arm,size=0xe8) addr:0x0206c010
 func_0206c0f8 kind:function(arm,size=0x1c8) addr:0x0206c0f8
@@ -5706,9 +5705,9 @@ func_020d84ec kind:function(arm,size=0x8) addr:0x020d84ec
 func_020d84f4 kind:function(arm,size=0x4) addr:0x020d84f4
 func_020d84f8 kind:function(arm,size=0x2c) addr:0x020d84f8
 func_020d8524 kind:function(arm,size=0x2c) addr:0x020d8524
-func_020d8550 kind:function(arm,size=0x2c) addr:0x020d8550
-func_020d857c kind:function(arm,size=0x60) addr:0x020d857c
-func_020d85dc kind:function(arm,size=0x78) addr:0x020d85dc
+_Z17MakeCharLowerCasei kind:function(arm,size=0x2c) addr:0x020d8550
+_Z19DoesStringBeginWithPKcS0_ kind:function(arm,size=0x60) addr:0x020d857c
+_Z34CaseInsensitiveDoesStringBeginWithPKcS0_ kind:function(arm,size=0x78) addr:0x020d85dc
 func_020d8654 kind:function(arm,size=0x40) addr:0x020d8654
 func_020d8694 kind:function(arm,size=0x3c) addr:0x020d8694
 func_020d86d0 kind:function(arm,size=0x34) addr:0x020d86d0
@@ -6002,38 +6001,38 @@ func_020e1154 kind:function(arm,size=0x50) addr:0x020e1154
 func_020e11a4 kind:function(arm,size=0x40) addr:0x020e11a4
 func_020e11e4 kind:function(arm,size=0x58) addr:0x020e11e4
 func_020e123c kind:function(arm,size=0x4c) addr:0x020e123c
-func_020e1288 kind:function(arm,size=0x20) addr:0x020e1288
-func_020e12a8 kind:function(arm,size=0x18) addr:0x020e12a8
-func_020e12c0 kind:function(arm,size=0x94) addr:0x020e12c0
-func_020e1354 kind:function(arm,size=0x14) addr:0x020e1354
-func_020e1368 kind:function(arm,size=0xc) addr:0x020e1368
-func_020e1374 kind:function(arm,size=0x10) addr:0x020e1374
-func_020e1384 kind:function(arm,size=0x58) addr:0x020e1384
-func_020e13dc kind:function(arm,size=0x5c) addr:0x020e13dc
-func_020e1438 kind:function(arm,size=0x130) addr:0x020e1438
-func_020e1568 kind:function(arm,size=0x20) addr:0x020e1568
-func_020e1588 kind:function(arm,size=0x70) addr:0x020e1588
-func_020e15f8 kind:function(arm,size=0x7c) addr:0x020e15f8
-func_020e1674 kind:function(arm,size=0x68) addr:0x020e1674
-func_020e16dc kind:function(arm,size=0x18) addr:0x020e16dc
-func_020e16f4 kind:function(arm,size=0x8c) addr:0x020e16f4
-func_020e1780 kind:function(arm,size=0x1fc) addr:0x020e1780
-func_020e197c kind:function(arm,size=0xf8) addr:0x020e197c
-func_020e1a74 kind:function(arm,size=0xb0) addr:0x020e1a74
-func_020e1b24 kind:function(arm,size=0x8) addr:0x020e1b24
-func_020e1b2c kind:function(arm,size=0x18c) addr:0x020e1b2c
-func_020e1cb8 kind:function(arm,size=0x24) addr:0x020e1cb8
-func_020e1cdc kind:function(arm,size=0x148) addr:0x020e1cdc
-func_020e1e24 kind:function(arm,size=0x28) addr:0x020e1e24
-func_020e1e4c kind:function(arm,size=0x64) addr:0x020e1e4c
-func_020e1eb0 kind:function(arm,size=0x6c) addr:0x020e1eb0
-func_020e1f1c kind:function(arm,size=0xfc) addr:0x020e1f1c
-func_020e2018 kind:function(arm,size=0xf8) addr:0x020e2018
-func_020e2110 kind:function(arm,size=0x200) addr:0x020e2110
-func_020e2310 kind:function(arm,size=0xb0) addr:0x020e2310
-func_020e23c0 kind:function(arm,size=0x34) addr:0x020e23c0
-func_020e23f4 kind:function(arm,size=0x84) addr:0x020e23f4
-func_020e2478 kind:function(arm,size=0x18) addr:0x020e2478
+_ZNK9OBJTextUI11OBJGraphics16GetPixelDataSizeEv kind:function(arm,size=0x20) addr:0x020e1288
+_ZN9OBJTextUI12BoundingRect3SetEssss kind:function(arm,size=0x18) addr:0x020e12a8
+_ZNK9OBJTextUI14CharBufferDesc7GetBaseEv kind:function(arm,size=0x94) addr:0x020e12c0
+_ZN9OBJTextUI14CharBufferDesc5ResetEv kind:function(arm,size=0x14) addr:0x020e1354
+_ZN9OBJTextUI16CharacterBuffers23ConfigureMainCharBufferEjjh kind:function(arm,size=0xc) addr:0x020e1368
+_ZN9OBJTextUI16CharacterBuffers22ConfigureOldCharBufferEjjh kind:function(arm,size=0x10) addr:0x020e1374
+_ZN9OBJTextUI16CharacterBuffers15SaveOldCharDataEv kind:function(arm,size=0x58) addr:0x020e1384
+_ZN9OBJTextUI16CharacterBuffers18RestoreOldCharDataEv kind:function(arm,size=0x5c) addr:0x020e13dc
+_Z14SubdivideSpacePN9OBJTextUI6RegionEjjjjj kind:function(arm,size=0x130) addr:0x020e1438
+_ZN9OBJTextUI6Region5ResetEv kind:function(arm,size=0x20) addr:0x020e1568
+_ZN9OBJTextUI11OBJGraphics5ResetEv kind:function(arm,size=0x70) addr:0x020e1588
+_ZN9OBJTextUI10InitializeEii kind:function(arm,size=0x7c) addr:0x020e15f8
+_ZN9OBJTextUI18LoadColorToPaletteEii kind:function(arm,size=0x68) addr:0x020e1674
+_ZN9OBJTextUI8SetColorEit kind:function(arm,size=0x18) addr:0x020e16dc
+_ZN9OBJTextUI19ReloadDefaultColorsEv kind:function(arm,size=0x8c) addr:0x020e16f4
+_ZN9OBJTextUI11SubmitToOAMEv kind:function(arm,size=0x1fc) addr:0x020e1780
+_Z12WriteOAMDataP11OAMEntryEXTiiiibiiiiii kind:function(arm,size=0xf8) addr:0x020e197c local
+_ZN9OBJTextUI19ConfigureClipWindowEv kind:function(arm,size=0xb0) addr:0x020e1a74
+_ZN9OBJTextUI11GetGraphicsEv kind:function(arm,size=0x8) addr:0x020e1b24
+_ZN9OBJTextUI12CreateInVRAMEj kind:function(arm,size=0x18c) addr:0x020e1b2c
+_ZN9OBJTextUI12RequestCloseEv kind:function(arm,size=0x24) addr:0x020e1cb8
+_ZN9OBJTextUI14CreateYesNoBoxEj kind:function(arm,size=0x148) addr:0x020e1cdc
+_ZN9OBJTextUI17GetOptionPositionEPsS0_i kind:function(arm,size=0x28) addr:0x020e1e24
+_ZN9OBJTextUI17GetTouchSelectionEv kind:function(arm,size=0x64) addr:0x020e1e4c
+_ZN9OBJTextUI17GetPointSelectionEss kind:function(arm,size=0x6c) addr:0x020e1eb0
+_ZN9OBJTextUI11BeginRenderEv kind:function(arm,size=0xfc) addr:0x020e1f1c
+_ZN9OBJTextUI5ClearEv kind:function(arm,size=0xf8) addr:0x020e2018
+_ZN9OBJTextUI17DrawTextBoxBorderEv kind:function(arm,size=0x200) addr:0x020e2110
+_ZN9OBJTextUI8DrawTextEiiiPKchh kind:function(arm,size=0xb0) addr:0x020e2310
+_ZN9OBJTextUI13FillRectangleEhssss kind:function(arm,size=0x34) addr:0x020e23c0
+_ZN9OBJTextUI9EndRenderEv kind:function(arm,size=0x84) addr:0x020e23f4
+_ZN9OBJTextUI17FreeStagingMemoryEv kind:function(arm,size=0x18) addr:0x020e2478
 func_020e2490 kind:function(arm,size=0x13c) addr:0x020e2490
 func_020e25cc kind:function(arm,size=0x1c) addr:0x020e25cc
 func_020e25e8 kind:function(arm,size=0x1c) addr:0x020e25e8
@@ -6050,27 +6049,27 @@ func_020e2910 kind:function(arm,size=0x8) addr:0x020e2910
 func_020e2918 kind:function(arm,size=0x6c) addr:0x020e2918
 func_020e2984 kind:function(arm,size=0x24) addr:0x020e2984
 func_020e29a8 kind:function(arm,size=0x10) addr:0x020e29a8
-func_020e29b8 kind:function(arm,size=0x34) addr:0x020e29b8
-func_020e29ec kind:function(arm,size=0x34) addr:0x020e29ec
-func_020e2a20 kind:function(arm,size=0x34) addr:0x020e2a20
-func_020e2a54 kind:function(arm,size=0x34) addr:0x020e2a54
-func_020e2a88 kind:function(arm,size=0x28) addr:0x020e2a88
-func_020e2ab0 kind:function(arm,size=0x28) addr:0x020e2ab0
-func_020e2ad8 kind:function(arm,size=0x28) addr:0x020e2ad8
-func_020e2b00 kind:function(arm,size=0x28) addr:0x020e2b00
-func_020e2b28 kind:function(arm,size=0x28) addr:0x020e2b28
-func_020e2b50 kind:function(arm,size=0x28) addr:0x020e2b50
-func_020e2b78 kind:function(arm,size=0x1c) addr:0x020e2b78
-func_020e2b94 kind:function(arm,size=0x18) addr:0x020e2b94
-func_020e2bac kind:function(arm,size=0x18) addr:0x020e2bac
-func_020e2bc4 kind:function(arm,size=0x14) addr:0x020e2bc4
-func_020e2bd8 kind:function(arm,size=0x5c) addr:0x020e2bd8
-func_020e2c34 kind:function(arm,size=0x48) addr:0x020e2c34
-func_020e2c7c kind:function(arm,size=0x48) addr:0x020e2c7c
-func_020e2cc4 kind:function(arm,size=0x60) addr:0x020e2cc4
-func_020e2d24 kind:function(arm,size=0x8) addr:0x020e2d24
-func_020e2d2c kind:function(arm,size=0x20) addr:0x020e2d2c
-func_020e2d4c kind:function(arm,size=0x8) addr:0x020e2d4c
+_Z19SetSubWindow1Boundsiiii kind:function(arm,size=0x34) addr:0x020e29b8 local
+_Z19SetSubWindow0Boundsiiii kind:function(arm,size=0x34) addr:0x020e29ec local
+_Z20SetMainWindow1Boundsiiii kind:function(arm,size=0x34) addr:0x020e2a20 local
+_Z20SetMainWindow0Boundsiiii kind:function(arm,size=0x34) addr:0x020e2a54 local
+_Z15SetSubWindow1Inii kind:function(arm,size=0x28) addr:0x020e2a88 local
+_Z15SetSubWindow0Inii kind:function(arm,size=0x28) addr:0x020e2ab0 local
+_Z16SetMainWindow1Inii kind:function(arm,size=0x28) addr:0x020e2ad8 local
+_Z16SetMainWindow0Inii kind:function(arm,size=0x28) addr:0x020e2b00 local
+_Z15SetSubWindowOutii kind:function(arm,size=0x28) addr:0x020e2b28 local
+_Z16SetMainWindowOutii kind:function(arm,size=0x28) addr:0x020e2b50 local
+_Z20SetSubEnabledWindowsi kind:function(arm,size=0x1c) addr:0x020e2b78 local
+_Z21SetMainEnabledWindowsi kind:function(arm,size=0x18) addr:0x020e2b94 local
+_Z20GetSubEnabledWindowsv kind:function(arm,size=0x18) addr:0x020e2bac local
+_Z21GetMainEnabledWindowsv kind:function(arm,size=0x14) addr:0x020e2bc4 local
+_ZN10ClipWindow10InitializeEii kind:function(arm,size=0x5c) addr:0x020e2bd8
+_ZN10ClipWindow5ApplyEv kind:function(arm,size=0x48) addr:0x020e2c34
+_ZN10ClipWindow12UpdateLayersEv kind:function(arm,size=0x48) addr:0x020e2c7c
+_ZN10ClipWindow10SetEnabledEb kind:function(arm,size=0x60) addr:0x020e2cc4
+_ZN10ClipWindow17ConfigureInteriorEii kind:function(arm,size=0x8) addr:0x020e2d24
+_ZN10ClipWindow13SetBoundsXYWHEiiii kind:function(arm,size=0x20) addr:0x020e2d2c
+_ZN10ClipWindow9SetScreenEh kind:function(arm,size=0x8) addr:0x020e2d4c
 func_020e2d54 kind:function(arm,size=0x254) addr:0x020e2d54
 func_020e2fa8 kind:function(arm,size=0x8) addr:0x020e2fa8
 func_020e2fb0 kind:function(arm,size=0x10) addr:0x020e2fb0
@@ -6120,28 +6119,28 @@ func_020e3ed8 kind:function(arm,size=0x44) addr:0x020e3ed8
 func_020e3f1c kind:function(arm,size=0x608) addr:0x020e3f1c
 func_020e4524 kind:function(arm,size=0x38) addr:0x020e4524
 func_020e455c kind:function(arm,size=0xd0) addr:0x020e455c
-func_020e462c kind:function(arm,size=0x98) addr:0x020e462c
-func_020e46c4 kind:function(arm,size=0x14) addr:0x020e46c4
-func_020e46d8 kind:function(arm,size=0x24) addr:0x020e46d8
-func_020e46fc kind:function(arm,size=0x54) addr:0x020e46fc
-func_020e4750 kind:function(arm,size=0x48) addr:0x020e4750
-func_020e4798 kind:function(arm,size=0x24) addr:0x020e4798
-func_020e47bc kind:function(arm,size=0x54) addr:0x020e47bc
-func_020e4810 kind:function(arm,size=0x54) addr:0x020e4810
-func_020e4864 kind:function(arm,size=0xf4) addr:0x020e4864
-func_020e4958 kind:function(arm,size=0x1dc) addr:0x020e4958
-func_020e4b34 kind:function(arm,size=0xc0) addr:0x020e4b34
-func_020e4bf4 kind:function(arm,size=0x80) addr:0x020e4bf4
-func_020e4c74 kind:function(arm,size=0x74) addr:0x020e4c74
-func_020e4ce8 kind:function(arm,size=0x150) addr:0x020e4ce8
-func_020e4e38 kind:function(arm,size=0xe0) addr:0x020e4e38
-func_020e4f18 kind:function(arm,size=0x140) addr:0x020e4f18
+_Z21CombineArticleAndNounPcPKcS1_P4Noun kind:function(arm,size=0x98) addr:0x020e462c local
+_ZN4Noun5ResetEv kind:function(arm,size=0x14) addr:0x020e46c4
+_Z34CreateNounString_SingularNoArticlePcP4Noun kind:function(arm,size=0x24) addr:0x020e46d8 local
+_Z35CreateNounString_SingularIndefinitePcP4Noun kind:function(arm,size=0x54) addr:0x020e46fc local
+_Z33CreateNounString_SingularDefinitePcP4Noun kind:function(arm,size=0x48) addr:0x020e4750 local
+_Z32CreateNounString_PluralNoArticlePcP4Noun kind:function(arm,size=0x24) addr:0x020e4798 local
+_Z33CreateNounString_PluralIndefinitePcP4Noun kind:function(arm,size=0x54) addr:0x020e47bc local
+_Z31CreateNounString_PluralDefinitePcP4Noun kind:function(arm,size=0x54) addr:0x020e4810 local
+_Z23ProcessGermanDeclensionPKcPciiii kind:function(arm,size=0xf4) addr:0x020e4864
+_Z24AddArticleAndDeclineNounPPcP4Nouniiii kind:function(arm,size=0x1dc) addr:0x020e4958
+_ZN4Noun8PopulateEPcS0_hhhhhhhhh kind:function(arm,size=0xc0) addr:0x020e4b34
+_ZN4Noun23PopulateFromPartyMemberEi kind:function(arm,size=0x80) addr:0x020e4bf4
+_ZN4Noun23PopulateFromPartyMemberEP11PartyMember kind:function(arm,size=0x74) addr:0x020e4c74
+_ZN4Noun17PopulateFromEnemyEP11CombatEnemyi kind:function(arm,size=0x150) addr:0x020e4ce8
+_ZN4Noun18PopulateFromActionEPKv kind:function(arm,size=0xe0) addr:0x020e4e38
+_ZN4Noun6CopyToEPS_i kind:function(arm,size=0x140) addr:0x020e4f18
 _Z21InitializeGameStringsv kind:function(arm,size=0x3c) addr:0x020e5058
 _Z18DestroyGameStringsv kind:function(arm,size=0x58) addr:0x020e5094
 _Z23ReserveGameStringMemoryPvj kind:function(arm,size=0x28) addr:0x020e50ec
 _Z15LoadGameStringsv kind:function(arm,size=0xb8) addr:0x020e5114
 _Z13GetGameString11eGameString kind:function(arm,size=0x18) addr:0x020e51cc
-_Z18GetArticleTemplatei kind:function(arm,size=0x18) addr:0x020e51e4
+_Z18GetArticleTemplates kind:function(arm,size=0x18) addr:0x020e51e4
 func_020e51fc kind:function(arm,size=0x8) addr:0x020e51fc
 func_020e5204 kind:function(arm,size=0x38) addr:0x020e5204
 func_020e523c kind:function(arm,size=0x30) addr:0x020e523c
@@ -6176,7 +6175,7 @@ __sinit_020e5c2c kind:function(arm,size=0x2c) addr:0x020e5c2c
 __sinit_020e5c58 kind:function(arm,size=0x90) addr:0x020e5c58
 __sinit_020e5ce8 kind:function(arm,size=0x14) addr:0x020e5ce8
 __sinit_020e5cfc kind:function(arm,size=0x88) addr:0x020e5cfc
-__sinit_020e5d84 kind:function(arm,size=0x14) addr:0x020e5d84
+__sinit_Text.cpp kind:function(arm,size=0x14) addr:0x020e5d84 local
 __sinit_LightingManager.cpp kind:function(arm,size=0x94) addr:0x020e5d98 local
 __sinit_020e5e2c kind:function(arm,size=0x88) addr:0x020e5e2c
 __sinit_020e5eb4 kind:function(arm,size=0x2c) addr:0x020e5eb4
@@ -6272,7 +6271,7 @@ data_020e73b4 kind:data(any) addr:0x020e73b4
 data_020e73c0 kind:data(any) addr:0x020e73c0
 data_020e73cc kind:data(any) addr:0x020e73cc
 data_020e73e4 kind:data(any) addr:0x020e73e4
-data_020e73fc kind:data(any) addr:0x020e73fc
+@685 kind:data(any) addr:0x020e73fc local
 data_020e743c kind:data(any) addr:0x020e743c
 data_020e74bc kind:data(any) addr:0x020e74bc
 data_020e74c8 kind:data(any) addr:0x020e74c8
@@ -6302,13 +6301,36 @@ data_020e79d8 kind:data(any) addr:0x020e79d8
 data_020e79e8 kind:data(any) addr:0x020e79e8
 data_020e7a0c kind:data(any) addr:0x020e7a0c
 data_020e7a20 kind:data(any) addr:0x020e7a20
-data_020e7a50 kind:data(any) addr:0x020e7a50
-data_020e7a8c kind:data(any) addr:0x020e7a8c
-data_020e7a94 kind:data(any) addr:0x020e7a94
-data_020e7aa6 kind:data(any) addr:0x020e7aa6
-data_020e7ab0 kind:data(any) addr:0x020e7ab0
-data_020e7ade kind:data(any) addr:0x020e7ade
-data_020e7af8 kind:data(any) addr:0x020e7af8
+a$2144 kind:data(any) addr:0x020e7a50 local
+b$2144 kind:data(any) addr:0x020e7a51 local
+c$2144 kind:data(any) addr:0x020e7a52 local
+g$2144 kind:data(any) addr:0x020e7a53 local
+d$2144 kind:data(any) addr:0x020e7a54 local
+e$2144 kind:data(any) addr:0x020e7a55 local
+f$2144 kind:data(any) addr:0x020e7a56 local
+h$2144 kind:data(any) addr:0x020e7a57 local
+@2768 kind:data(byte[2]) addr:0x020e7a58 local
+L$2160 kind:data(any) addr:0x020e7a5c local
+J$2160 kind:data(any) addr:0x020e7a60 local
+B$2160 kind:data(any) addr:0x020e7a64 local
+F$2160 kind:data(any) addr:0x020e7a68 local
+C$2160 kind:data(any) addr:0x020e7a6c local
+K$2160 kind:data(any) addr:0x020e7a70 local
+H$2160 kind:data(any) addr:0x020e7a74 local
+G$2160 kind:data(any) addr:0x020e7a78 local
+A$2160 kind:data(any) addr:0x020e7a7c local
+D$2160 kind:data(any) addr:0x020e7a80 local
+E$2160 kind:data(any) addr:0x020e7a84 local
+I$2160 kind:data(any) addr:0x020e7a88 local
+outlineColors$4139 kind:data(byte[0x5]) addr:0x020e7a8c local
+s_fontSpacingTable kind:data(any) addr:0x020e7a94 local
+colors$2161 kind:data(byte[0x9]) addr:0x020e7a9c local
+outlineXOffsets$4137 kind:data(any) addr:0x020e7aa6 local
+outlineYOffsets$4138 kind:data(any) addr:0x020e7ab0 local
+xValues$2162 kind:data(any) addr:0x020e7aba local
+yValues$2163 kind:data(any) addr:0x020e7acc local
+tileCornerStyleLookup$3220 kind:data(byte[0x19]) addr:0x020e7ade local
+glyphPalette$3045 kind:data(any) addr:0x020e7af8 local
 data_020e7b18 kind:data(any) addr:0x020e7b18
 data_020e7b24 kind:data(any) addr:0x020e7b24
 data_020e7b30 kind:data(any) addr:0x020e7b30
@@ -6337,31 +6359,41 @@ data_020e7d34 kind:data(any) addr:0x020e7d34
 data_020e7d84 kind:data(any) addr:0x020e7d84
 data_020e7d90 kind:data(any) addr:0x020e7d90
 data_020e7da4 kind:data(any) addr:0x020e7da4
-data_020e7db0 kind:data(any) addr:0x020e7db0
-data_020e7db4 kind:data(any) addr:0x020e7db4
-data_020e7db8 kind:data(any) addr:0x020e7db8
-data_020e7dc4 kind:data(any) addr:0x020e7dc4
+@280 kind:data(any) addr:0x020e7db0 local
+@281 kind:data(any) addr:0x020e7db4 local
+@282 kind:data(byte[0xa]) addr:0x020e7db8 local
+@283 kind:data(any) addr:0x020e7dc4 local
 data_020e7dd4 kind:data(any) addr:0x020e7dd4
 data_020e7de8 kind:data(any) addr:0x020e7de8
-data_020e7e04 kind:data(any) addr:0x020e7e04
-data_020e7e06 kind:data(any) addr:0x020e7e06
-data_020e7e08 kind:data(any) addr:0x020e7e08
-data_020e7e10 kind:data(any) addr:0x020e7e10
-data_020e7e1c kind:data(any) addr:0x020e7e1c
-data_020e7e30 kind:data(any) addr:0x020e7e30
-data_020e7e35 kind:data(any) addr:0x020e7e35
-data_020e7e3c kind:data(any) addr:0x020e7e3c
-data_020e7e44 kind:data(any) addr:0x020e7e44
-data_020e7e4c kind:data(any) addr:0x020e7e4c
-data_020e7e54 kind:data(any) addr:0x020e7e54
-data_020e7e5c kind:data(any) addr:0x020e7e5c
-data_020e7e74 kind:data(any) addr:0x020e7e74
-data_020e7e8c kind:data(any) addr:0x020e7e8c
-data_020e7ec4 kind:data(any) addr:0x020e7ec4
-data_020e7f04 kind:data(any) addr:0x020e7f04
-data_020e7f84 kind:data(any) addr:0x020e7f84
-data_020e80cc kind:data(any) addr:0x020e80cc
-data_020e833c kind:data(any) addr:0x020e833c
+b$2086 kind:data(any) addr:0x020e7e04 local
+a$2085 kind:data(any) addr:0x020e7e05 local
+newlineWord$5828 kind:data(any) addr:0x020e7e06 local
+iconIndexLookup$2770 kind:data(any) addr:0x020e7e08 local
+c$2087 kind:data(any) addr:0x020e7e0a local
+d$2088 kind:data(any) addr:0x020e7e0d local
+s_shakeXValues kind:data(byte[0x4]) addr:0x020e7e10 local
+useless_020e7e14 kind:data(any) addr:0x020e7e14 local
+useless_020e7e18 kind:data(any) addr:0x020e7e18 local
+s_shakeYValues kind:data(byte[0x4]) addr:0x020e7e1c local
+useless_020e7e20 kind:data(any) addr:0x020e7e20 local
+useless_020e7e24 kind:data(any) addr:0x020e7e24 local
+@4961 kind:data(any) addr:0x020e7e28 local
+useless_020e7e2c$5021 kind:data(any) addr:0x020e7e2c local
+@3100 kind:data(any) addr:0x020e7e30 local
+@3098 kind:data(any) addr:0x020e7e35 local
+s_yOffsets2 kind:data(any) addr:0x020e7e3c local
+s_yOffsets1 kind:data(any) addr:0x020e7e44 local
+s_xOffsets1 kind:data(any) addr:0x020e7e4c local
+s_xOffsets2 kind:data(any) addr:0x020e7e54 local
+valTagLookup$3203 kind:data(any) addr:0x020e7e5c local
+@4899 kind:data(any) addr:0x020e7e74 local
+nameTagLookup$4171 kind:data(any) addr:0x020e7e8c local
+newlineCalcTagLookup$5843 kind:data(any) addr:0x020e7ec4 local
+@4211 kind:data(any) addr:0x020e7f04 local
+controlTagLookup$4830 kind:data(any) addr:0x020e7f84 local
+tagWordLookup$3976 kind:data(any) addr:0x020e80cc local
+conditionalLookup$4016 kind:data(any) addr:0x020e833c local
+data_020e87b0 kind:data(any) addr:0x020e87b0
 data_020e87b4 kind:data(any) addr:0x020e87b4
 data_020e87c0 kind:data(any) addr:0x020e87c0
 data_020e8804 kind:data(any) addr:0x020e8804
@@ -6526,16 +6558,16 @@ data_020ee8cc kind:data(any) addr:0x020ee8cc
 data_020ee8e8 kind:data(any) addr:0x020ee8e8
 data_020ee904 kind:data(any) addr:0x020ee904
 data_020ee920 kind:data(any) addr:0x020ee920
-data_020ee94c kind:data(any) addr:0x020ee94c
-data_020ee950 kind:data(any) addr:0x020ee950
-data_020ee958 kind:data(any) addr:0x020ee958
+cornerTileIDLookup$2459 kind:data(any) addr:0x020ee94c local
+objSubregionLookup$2518 kind:data(any) addr:0x020ee950 local
+pieceShapeChoices$2045 kind:data(any) addr:0x020ee958 local
 data_020ee9b8 kind:data(any) addr:0x020ee9b8
 data_020ee9cc kind:data(any) addr:0x020ee9cc
-data_020ee9d8 kind:data(any) addr:0x020ee9d8
-data_020ee9f0 kind:data(any) addr:0x020ee9f0
-data_020eea08 kind:data(any) addr:0x020eea08
-data_020eea50 kind:data(any) addr:0x020eea50
-data_020eeab0 kind:data(any) addr:0x020eeab0
+declensionSuffixLookup$1099 kind:data(any) addr:0x020ee9d8 local
+s_nounCreationProcs kind:data(any) addr:0x020ee9f0 local
+s_germanArticleLookup kind:data(any) addr:0x020eea08 local
+s_germanArticleRuleLookup kind:data(any) addr:0x020eea50 local
+declensionRuleLookup$1100 kind:data(any) addr:0x020eeab0 local
 .p__sinit_020e5920 kind:data(word) addr:0x020eeb18
 .p__sinit_020e59c8 kind:data(word) addr:0x020eeb1c
 .p__sinit_020e5a74 kind:data(word) addr:0x020eeb20
@@ -6547,7 +6579,7 @@ data_020eeab0 kind:data(any) addr:0x020eeab0
 .p__sinit_020e5c58 kind:data(word) addr:0x020eeb38
 .p__sinit_020e5ce8 kind:data(word) addr:0x020eeb3c
 .p__sinit_020e5cfc kind:data(word) addr:0x020eeb40
-.p__sinit_020e5d84 kind:data(word) addr:0x020eeb44
+.p__sinit_Text.cpp kind:data(word) addr:0x020eeb44 local
 .p__sinit_LightingManager.cpp kind:data(word) addr:0x020eeb48 local
 .p__sinit_020e5e2c kind:data(word) addr:0x020eeb4c
 .p__sinit_020e5eb4 kind:data(word) addr:0x020eeb50
@@ -6758,9 +6790,7 @@ data_020ef797 kind:data(any) addr:0x020ef797
 data_020ef79a kind:data(any) addr:0x020ef79a
 data_020ef7a0 kind:data(any) addr:0x020ef7a0
 data_020ef7a8 kind:data(any) addr:0x020ef7a8
-data_020ef7ac kind:data(any) addr:0x020ef7ac
-data_020ef7c0 kind:data(any) addr:0x020ef7c0
-data_020ef7c4 kind:data(any) addr:0x020ef7c4
+@stringBase0 kind:data(byte[0x26]) addr:0x020ef7ac local
 data_020ef7d4 kind:data(any) addr:0x020ef7d4
 data_020ef7d9 kind:data(any) addr:0x020ef7d9
 data_020ef7de kind:data(any) addr:0x020ef7de
@@ -6873,48 +6903,7 @@ data_020efe50 kind:data(any) addr:0x020efe50
 data_020efe5c kind:data(any) addr:0x020efe5c
 data_020efe6c kind:data(any) addr:0x020efe6c
 data_020efe71 kind:data(any) addr:0x020efe71
-data_020efe78 kind:data(any) addr:0x020efe78
-data_020efe7f kind:data(any) addr:0x020efe7f
-data_020efe86 kind:data(any) addr:0x020efe86
-data_020efe91 kind:data(any) addr:0x020efe91
-data_020efe98 kind:data(any) addr:0x020efe98
-data_020efe9f kind:data(any) addr:0x020efe9f
-data_020efeb3 kind:data(any) addr:0x020efeb3
-data_020efec0 kind:data(any) addr:0x020efec0
-data_020efee4 kind:data(any) addr:0x020efee4
-data_020efefb kind:data(any) addr:0x020efefb
-data_020eff11 kind:data(any) addr:0x020eff11
-data_020eff1b kind:data(any) addr:0x020eff1b
-data_020eff2f kind:data(any) addr:0x020eff2f
-data_020eff43 kind:data(any) addr:0x020eff43
-data_020eff4d kind:data(any) addr:0x020eff4d
-data_020eff57 kind:data(any) addr:0x020eff57
-data_020eff61 kind:data(any) addr:0x020eff61
-data_020eff6b kind:data(any) addr:0x020eff6b
-data_020eff74 kind:data(any) addr:0x020eff74
-data_020eff87 kind:data(any) addr:0x020eff87
-data_020eff93 kind:data(any) addr:0x020eff93
-data_020effbd kind:data(any) addr:0x020effbd
-data_020effcb kind:data(any) addr:0x020effcb
-data_020effd7 kind:data(any) addr:0x020effd7
-data_020effec kind:data(any) addr:0x020effec
-data_020efffc kind:data(any) addr:0x020efffc
-data_020f000b kind:data(any) addr:0x020f000b
-data_020f0023 kind:data(any) addr:0x020f0023
-data_020f003f kind:data(any) addr:0x020f003f
-data_020f0046 kind:data(any) addr:0x020f0046
-data_020f0049 kind:data(any) addr:0x020f0049
-data_020f0061 kind:data(any) addr:0x020f0061
-data_020f0079 kind:data(any) addr:0x020f0079
-data_020f007c kind:data(any) addr:0x020f007c
-data_020f007f kind:data(any) addr:0x020f007f
-data_020f0093 kind:data(any) addr:0x020f0093
-data_020f00a3 kind:data(any) addr:0x020f00a3
-data_020f00a9 kind:data(any) addr:0x020f00a9
-data_020f00b0 kind:data(any) addr:0x020f00b0
-data_020f00b6 kind:data(any) addr:0x020f00b6
-data_020f00bc kind:data(any) addr:0x020f00bc
-data_020f00c3 kind:data(any) addr:0x020f00c3
+@stringBase0 kind:data(byte[0x252]) addr:0x020efe78 local
 data_020f00cc kind:data(any) addr:0x020f00cc
 @stringBase0 kind:data(byte[0xd]) addr:0x020f0118 local
 data_020f0128 kind:data(any) addr:0x020f0128
@@ -6943,45 +6932,7 @@ setPriorityLookup$832 kind:data(any) addr:0x020f01d8 local
 loadBGCharLookup$844 kind:data(any) addr:0x020f01f8 local
 loadBGScreenLookup$850 kind:data(any) addr:0x020f0218 local
 @stringBase0 kind:data(byte[0xf]) addr:0x020f0238 local
-data_020f0248 kind:data(any) addr:0x020f0248
-data_020f024e kind:data(any) addr:0x020f024e
-data_020f0251 kind:data(any) addr:0x020f0251
-data_020f0254 kind:data(any) addr:0x020f0254
-data_020f0258 kind:data(any) addr:0x020f0258
-data_020f025b kind:data(any) addr:0x020f025b
-data_020f025e kind:data(any) addr:0x020f025e
-data_020f0262 kind:data(any) addr:0x020f0262
-data_020f0268 kind:data(any) addr:0x020f0268
-data_020f026f kind:data(any) addr:0x020f026f
-data_020f0276 kind:data(any) addr:0x020f0276
-data_020f027c kind:data(any) addr:0x020f027c
-data_020f0283 kind:data(any) addr:0x020f0283
-data_020f0288 kind:data(any) addr:0x020f0288
-data_020f028c kind:data(any) addr:0x020f028c
-data_020f0292 kind:data(any) addr:0x020f0292
-data_020f0298 kind:data(any) addr:0x020f0298
-data_020f029d kind:data(any) addr:0x020f029d
-data_020f02a0 kind:data(any) addr:0x020f02a0
-data_020f02a3 kind:data(any) addr:0x020f02a3
-data_020f02aa kind:data(any) addr:0x020f02aa
-data_020f02b1 kind:data(any) addr:0x020f02b1
-data_020f02b9 kind:data(any) addr:0x020f02b9
-data_020f02bd kind:data(any) addr:0x020f02bd
-data_020f02c1 kind:data(any) addr:0x020f02c1
-data_020f02c5 kind:data(any) addr:0x020f02c5
-data_020f02c9 kind:data(any) addr:0x020f02c9
-data_020f02cf kind:data(any) addr:0x020f02cf
-data_020f02d4 kind:data(any) addr:0x020f02d4
-data_020f02db kind:data(any) addr:0x020f02db
-data_020f02e2 kind:data(any) addr:0x020f02e2
-data_020f02e7 kind:data(any) addr:0x020f02e7
-data_020f02eb kind:data(any) addr:0x020f02eb
-data_020f02f1 kind:data(any) addr:0x020f02f1
-data_020f02f5 kind:data(any) addr:0x020f02f5
-data_020f02fc kind:data(any) addr:0x020f02fc
-data_020f0300 kind:data(any) addr:0x020f0300
-data_020f0303 kind:data(any) addr:0x020f0303
-data_020f0306 kind:data(any) addr:0x020f0306
+@stringBase0 kind:data(byte[0xc1]) addr:0x020f0248 local
 s_dayTransitionLength kind:data(any) addr:0x020f030c local
 s_eveningLength kind:data(any) addr:0x020f0310 local
 s_dayLength kind:data(any) addr:0x020f0314 local
@@ -7007,7 +6958,7 @@ data_020f04ad kind:data(any) addr:0x020f04ad
 data_020f04b4 kind:data(any) addr:0x020f04b4
 data_020f04b8 kind:data(any) addr:0x020f04b8
 @stringBase0 kind:data(any) addr:0x020f0504 local
-data_020f0518 kind:data(any) addr:0x020f0518
+@stringBase0 kind:data(byte[0x3]) addr:0x020f0518 local
 data_020f051c kind:data(any) addr:0x020f051c
 data_020f057c kind:data(any) addr:0x020f057c
 data_020f0594 kind:data(any) addr:0x020f0594
@@ -7043,114 +6994,83 @@ data_020f06a8 kind:data(any) addr:0x020f06a8
 data_020f06ae kind:data(any) addr:0x020f06ae
 data_020f06b4 kind:data(any) addr:0x020f06b4
 data_020f06ba kind:data(any) addr:0x020f06ba
-data_020f06c0 kind:data(any) addr:0x020f06c0
-data_020f06c3 kind:data(any) addr:0x020f06c3
-data_020f06c6 kind:data(any) addr:0x020f06c6
-data_020f06ca kind:data(any) addr:0x020f06ca
-data_020f06ce kind:data(any) addr:0x020f06ce
-data_020f06d2 kind:data(any) addr:0x020f06d2
-data_020f06d6 kind:data(any) addr:0x020f06d6
-data_020f06da kind:data(any) addr:0x020f06da
-data_020f06de kind:data(any) addr:0x020f06de
-data_020f06e2 kind:data(any) addr:0x020f06e2
-data_020f06e6 kind:data(any) addr:0x020f06e6
-data_020f06eb kind:data(any) addr:0x020f06eb
-data_020f06f0 kind:data(any) addr:0x020f06f0
-data_020f06f5 kind:data(any) addr:0x020f06f5
-data_020f06fa kind:data(any) addr:0x020f06fa
-data_020f06ff kind:data(any) addr:0x020f06ff
-data_020f0704 kind:data(any) addr:0x020f0704
-data_020f0709 kind:data(any) addr:0x020f0709
-data_020f070e kind:data(any) addr:0x020f070e
-data_020f0713 kind:data(any) addr:0x020f0713
-data_020f0718 kind:data(any) addr:0x020f0718
-data_020f071d kind:data(any) addr:0x020f071d
-data_020f0722 kind:data(any) addr:0x020f0722
-data_020f0727 kind:data(any) addr:0x020f0727
-data_020f072c kind:data(any) addr:0x020f072c
-data_020f0731 kind:data(any) addr:0x020f0731
-data_020f0736 kind:data(any) addr:0x020f0736
-data_020f073b kind:data(any) addr:0x020f073b
-data_020f0740 kind:data(any) addr:0x020f0740
-data_020f0746 kind:data(any) addr:0x020f0746
-data_020f074c kind:data(any) addr:0x020f074c
-data_020f0752 kind:data(any) addr:0x020f0752
-data_020f0758 kind:data(any) addr:0x020f0758
-data_020f075e kind:data(any) addr:0x020f075e
-data_020f0764 kind:data(any) addr:0x020f0764
-data_020f076a kind:data(any) addr:0x020f076a
-data_020f0770 kind:data(any) addr:0x020f0770
-data_020f0776 kind:data(any) addr:0x020f0776
-data_020f077d kind:data(any) addr:0x020f077d
-data_020f0784 kind:data(any) addr:0x020f0784
-data_020f078b kind:data(any) addr:0x020f078b
-data_020f0792 kind:data(any) addr:0x020f0792
-data_020f0799 kind:data(any) addr:0x020f0799
-data_020f07a0 kind:data(any) addr:0x020f07a0
-data_020f07a7 kind:data(any) addr:0x020f07a7
-data_020f07ae kind:data(any) addr:0x020f07ae
-data_020f07b5 kind:data(any) addr:0x020f07b5
-data_020f07bc kind:data(any) addr:0x020f07bc
-data_020f07c3 kind:data(any) addr:0x020f07c3
-data_020f07ca kind:data(any) addr:0x020f07ca
-data_020f07d1 kind:data(any) addr:0x020f07d1
-data_020f07d8 kind:data(any) addr:0x020f07d8
-data_020f07df kind:data(any) addr:0x020f07df
-data_020f07e6 kind:data(any) addr:0x020f07e6
-data_020f07ee kind:data(any) addr:0x020f07ee
-data_020f07f6 kind:data(any) addr:0x020f07f6
-data_020f07fe kind:data(any) addr:0x020f07fe
-data_020f0806 kind:data(any) addr:0x020f0806
-data_020f080e kind:data(any) addr:0x020f080e
-data_020f0816 kind:data(any) addr:0x020f0816
-data_020f081e kind:data(any) addr:0x020f081e
-data_020f0827 kind:data(any) addr:0x020f0827
-data_020f0830 kind:data(any) addr:0x020f0830
-data_020f0839 kind:data(any) addr:0x020f0839
-data_020f0842 kind:data(any) addr:0x020f0842
-data_020f084b kind:data(any) addr:0x020f084b
-data_020f0855 kind:data(any) addr:0x020f0855
-data_020f085f kind:data(any) addr:0x020f085f
-data_020f0869 kind:data(any) addr:0x020f0869
-data_020f0874 kind:data(any) addr:0x020f0874
-data_020f0880 kind:data(any) addr:0x020f0880
-data_020f088d kind:data(any) addr:0x020f088d
-data_020f089a kind:data(any) addr:0x020f089a
-data_020f08a8 kind:data(any) addr:0x020f08a8
-data_020f08b8 kind:data(any) addr:0x020f08b8
-data_020f08c8 kind:data(any) addr:0x020f08c8
-data_020f08dc kind:data(any) addr:0x020f08dc
-data_020f08df kind:data(any) addr:0x020f08df
-data_020f08e8 kind:data(any) addr:0x020f08e8
-data_020f08f1 kind:data(any) addr:0x020f08f1
-data_020f08f4 kind:data(any) addr:0x020f08f4
-data_020f08f8 kind:data(any) addr:0x020f08f8
-data_020f08fa kind:data(any) addr:0x020f08fa
-data_020f08ff kind:data(any) addr:0x020f08ff
-data_020f0904 kind:data(any) addr:0x020f0904
-data_020f0909 kind:data(any) addr:0x020f0909
-data_020f0910 kind:data(any) addr:0x020f0910
-data_020f0916 kind:data(any) addr:0x020f0916
-data_020f091b kind:data(any) addr:0x020f091b
-data_020f092a kind:data(any) addr:0x020f092a
-data_020f092f kind:data(any) addr:0x020f092f
-data_020f0934 kind:data(any) addr:0x020f0934
-data_020f093d kind:data(any) addr:0x020f093d
-data_020f0943 kind:data(any) addr:0x020f0943
-data_020f0949 kind:data(any) addr:0x020f0949
-data_020f0950 kind:data(any) addr:0x020f0950
-data_020f0956 kind:data(any) addr:0x020f0956
-data_020f095c kind:data(any) addr:0x020f095c
-data_020f0963 kind:data(any) addr:0x020f0963
-data_020f096a kind:data(any) addr:0x020f096a
-data_020f0972 kind:data(any) addr:0x020f0972
-data_020f0979 kind:data(any) addr:0x020f0979
-data_020f097c kind:data(any) addr:0x020f097c
-data_020f0981 kind:data(any) addr:0x020f0981
-data_020f0988 kind:data(any) addr:0x020f0988
-data_020f098c kind:data(any) addr:0x020f098c
-data_020f0990 kind:data(any) addr:0x020f0990
-data_020f0992 kind:data(any) addr:0x020f0992
+@9900 kind:data(any) addr:0x020f06c0 local
+@9901 kind:data(any) addr:0x020f06c3 local
+@9902 kind:data(any) addr:0x020f06c6 local
+@9903 kind:data(any) addr:0x020f06ca local
+@9904 kind:data(any) addr:0x020f06ce local
+@9905 kind:data(any) addr:0x020f06d2 local
+@9906 kind:data(any) addr:0x020f06d6 local
+@9907 kind:data(any) addr:0x020f06da local
+@9908 kind:data(any) addr:0x020f06de local
+@9909 kind:data(any) addr:0x020f06e2 local
+@9910 kind:data(any) addr:0x020f06e6 local
+@9911 kind:data(any) addr:0x020f06eb local
+@9912 kind:data(any) addr:0x020f06f0 local
+@9913 kind:data(any) addr:0x020f06f5 local
+@9914 kind:data(any) addr:0x020f06fa local
+@9915 kind:data(any) addr:0x020f06ff local
+@9916 kind:data(any) addr:0x020f0704 local
+@9917 kind:data(any) addr:0x020f0709 local
+@9918 kind:data(any) addr:0x020f070e local
+@9919 kind:data(any) addr:0x020f0713 local
+@9920 kind:data(any) addr:0x020f0718 local
+@9921 kind:data(any) addr:0x020f071d local
+@9922 kind:data(any) addr:0x020f0722 local
+@9923 kind:data(any) addr:0x020f0727 local
+@9924 kind:data(any) addr:0x020f072c local
+@9925 kind:data(any) addr:0x020f0731 local
+@9926 kind:data(any) addr:0x020f0736 local
+@9927 kind:data(any) addr:0x020f073b local
+@9928 kind:data(any) addr:0x020f0740 local
+@9929 kind:data(any) addr:0x020f0746 local
+@9930 kind:data(any) addr:0x020f074c local
+@9931 kind:data(any) addr:0x020f0752 local
+@9932 kind:data(any) addr:0x020f0758 local
+@9933 kind:data(any) addr:0x020f075e local
+@9934 kind:data(any) addr:0x020f0764 local
+@9935 kind:data(any) addr:0x020f076a local
+@9936 kind:data(any) addr:0x020f0770 local
+@9937 kind:data(any) addr:0x020f0776 local
+@9938 kind:data(any) addr:0x020f077d local
+@9939 kind:data(any) addr:0x020f0784 local
+@9940 kind:data(any) addr:0x020f078b local
+@9941 kind:data(any) addr:0x020f0792 local
+@9942 kind:data(any) addr:0x020f0799 local
+@9943 kind:data(any) addr:0x020f07a0 local
+@9944 kind:data(any) addr:0x020f07a7 local
+@9945 kind:data(any) addr:0x020f07ae local
+@9946 kind:data(any) addr:0x020f07b5 local
+@9947 kind:data(any) addr:0x020f07bc local
+@9948 kind:data(any) addr:0x020f07c3 local
+@9949 kind:data(any) addr:0x020f07ca local
+@9950 kind:data(any) addr:0x020f07d1 local
+@9951 kind:data(any) addr:0x020f07d8 local
+@9952 kind:data(any) addr:0x020f07df local
+@9953 kind:data(any) addr:0x020f07e6 local
+@9954 kind:data(any) addr:0x020f07ee local
+@9955 kind:data(any) addr:0x020f07f6 local
+@9956 kind:data(any) addr:0x020f07fe local
+@9957 kind:data(any) addr:0x020f0806 local
+@9958 kind:data(any) addr:0x020f080e local
+@9959 kind:data(any) addr:0x020f0816 local
+@9960 kind:data(any) addr:0x020f081e local
+@9961 kind:data(any) addr:0x020f0827 local
+@9962 kind:data(any) addr:0x020f0830 local
+@9963 kind:data(any) addr:0x020f0839 local
+@9964 kind:data(any) addr:0x020f0842 local
+@9965 kind:data(any) addr:0x020f084b local
+@9966 kind:data(any) addr:0x020f0855 local
+@9967 kind:data(any) addr:0x020f085f local
+@9968 kind:data(any) addr:0x020f0869 local
+@9969 kind:data(any) addr:0x020f0874 local
+@9970 kind:data(any) addr:0x020f0880 local
+@9971 kind:data(any) addr:0x020f088d local
+@9972 kind:data(any) addr:0x020f089a local
+@9973 kind:data(any) addr:0x020f08a8 local
+processingFunctionLookup$2912 kind:data(any) addr:0x020f08b8 local
+@9999 kind:data(byte[0x11]) addr:0x020f08c8 local
+@stringBase0 kind:data(any) addr:0x020f08dc local
 data_020f0994 kind:data(any) addr:0x020f0994
 data_020f0a3c kind:data(any) addr:0x020f0a3c
 data_020f0a64 kind:data(any) addr:0x020f0a64
@@ -7517,29 +7437,27 @@ data_020f2b68 kind:data(any) addr:0x020f2b68
 data_020f2b78 kind:data(any) addr:0x020f2b78
 data_020f2b90 kind:data(any) addr:0x020f2b90
 data_020f2ba2 kind:data(any) addr:0x020f2ba2
-data_020f2bb0 kind:data(any) addr:0x020f2bb0
-data_020f2bdc kind:data(any) addr:0x020f2bdc
-data_020f2be4 kind:data(any) addr:0x020f2be4
-data_020f2bec kind:data(any) addr:0x020f2bec
-data_020f2bf4 kind:data(any) addr:0x020f2bf4
-data_020f2c04 kind:data(any) addr:0x020f2c04
+s_characterLoadProcs kind:data(any) addr:0x020f2bb0 local
+s_getEnabledWindows kind:data(any) addr:0x020f2bdc local
+s_setWindowOut kind:data(any) addr:0x020f2be4 local
+s_setEnabledWindows kind:data(any) addr:0x020f2bec local
+s_setWindowBounds kind:data(any) addr:0x020f2bf4 local
+s_setWindowIn kind:data(any) addr:0x020f2c04 local
 data_020f2c14 kind:data(any) addr:0x020f2c14
 data_020f2c5c kind:data(any) addr:0x020f2c5c
 data_020f2ca4 kind:data(any) addr:0x020f2ca4
 data_020f2cbc kind:data(any) addr:0x020f2cbc
 data_020f2cd4 kind:data(any) addr:0x020f2cd4
 data_020f2ce4 kind:data(any) addr:0x020f2ce4
-data_020f2cf8 kind:data(any) addr:0x020f2cf8
-data_020f2cfe kind:data(any) addr:0x020f2cfe
-data_020f2d04 kind:data(any) addr:0x020f2d04
-data_020f2d0a kind:data(any) addr:0x020f2d0a
-data_020f2d12 kind:data(any) addr:0x020f2d12
-data_020f2d1a kind:data(any) addr:0x020f2d1a
-data_020f2d22 kind:data(any) addr:0x020f2d22
-data_020f2d2c kind:data(any) addr:0x020f2d2c
-data_020f2dc8 kind:data(any) addr:0x020f2dc8
-data_020f2dcb kind:data(any) addr:0x020f2dcb
-data_020f2dcf kind:data(any) addr:0x020f2dcf
+@1099 kind:data(any) addr:0x020f2cf8 local
+@1099 kind:data(any) addr:0x020f2cfe local
+@1099 kind:data(any) addr:0x020f2d04 local
+@1099 kind:data(any) addr:0x020f2d0a local
+@1099 kind:data(any) addr:0x020f2d12 local
+@1099 kind:data(any) addr:0x020f2d1a local
+@1099 kind:data(byte[0x8]) addr:0x020f2d22 local
+declensionRuleNameLookup$1102 kind:data(any) addr:0x020f2d2c local
+@stringBase0 kind:data(byte[0x9]) addr:0x020f2dc8 local
 @stringBase0 kind:data(byte[0x4a]) addr:0x020f2dd4 local
 data_020f2e20 kind:data(any) addr:0x020f2e20
 data_020f2e25 kind:data(any) addr:0x020f2e25
@@ -7624,14 +7542,21 @@ data_021075d8 kind:bss addr:0x021075d8
 data_021075f4 kind:bss addr:0x021075f4
 data_021077dc kind:bss addr:0x021077dc
 data_021077e8 kind:bss addr:0x021077e8
-data_021077fc kind:bss addr:0x021077fc
-data_02107800 kind:bss addr:0x02107800
-data_02107820 kind:bss addr:0x02107820
-data_0210782c kind:bss addr:0x0210782c
-data_02107830 kind:bss addr:0x02107830
-data_02107834 kind:bss addr:0x02107834
-data_02107838 kind:bss addr:0x02107838
-data_0210783c kind:bss addr:0x0210783c
+_ZN11RenderGlyph13s_paletteBaseE kind:bss addr:0x021077fc
+s_stagingSpace kind:bss addr:0x02107800 local
+s_windowBorderTiles kind:bss addr:0x02107804 local
+s_glyphIndexAllocationBuffer kind:bss addr:0x02107808 local
+s_secondaryScratchBuffer kind:bss addr:0x0210780c local
+s_monospaceFont8 kind:bss addr:0x02107810 local
+s_fullMessageBuffer kind:bss addr:0x02107814 local
+s_primaryScratchBuffer kind:bss addr:0x02107818 local
+s_managerInstance kind:bss addr:0x0210781c local
+s_unknownSoundObject kind:bss addr:0x02107820 local
+s_unknownExtraBuffer kind:bss addr:0x02107824 local
+s_currentPageMessageBuffer kind:bss addr:0x02107828 local
+s_fontIndexFilePtrs kind:bss addr:0x0210782c local
+s_fontDataFilePtrs kind:bss addr:0x02107834 local
+s_cursorAllocator kind:bss addr:0x0210783c local
 data_02107850 kind:bss addr:0x02107850
 data_02107870 kind:bss addr:0x02107870
 data_02107874 kind:bss addr:0x02107874

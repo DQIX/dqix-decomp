@@ -68,7 +68,7 @@ const char* GetGameString(eGameString id)
     return data_02153694[0].GetString((int)id);
 }
 
-const char* GetArticleTemplate(int id)
+const char* GetArticleTemplate(short id)
 {
     return data_02153694[1].GetString(id);
 }

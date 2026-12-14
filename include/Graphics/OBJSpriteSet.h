@@ -5,7 +5,8 @@
 #include "Vector.h"
 
 // sizeof == 0x54.
-// A 2D sprite rendered via the OBJ system
+// A 2D sprite rendered via the OBJ system. Usually used as a high level wrapper
+// for sdk file formats (NCGR, NCER, NCLR, NANR). 
 class OBJSpriteSet
 {
 public:
@@ -143,6 +144,12 @@ public:
 
     int GetMetatileObjMode(const Metatile* metatile) const;
     unsigned int GetMetatilePaletteInternal(const Metatile* metatile) const;
+
+    inline void SetMetatiles(Metatile* metatiles, unsigned short count)
+    {
+        metatiles_ = metatiles;
+        numMetatiles_ = count;
+    }
 };
 
 bool GetCharBlockFromNitroFile(Nitro2DCharacter** out, void* data, unsigned int length);

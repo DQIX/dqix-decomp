@@ -30,7 +30,7 @@ public:
         unsigned int GetEndVRAMOffset() const;
         unsigned int GetVRAMSize() const;
 
-    } charData_;
+    };
 
     struct PaletteData
     {
@@ -46,8 +46,11 @@ public:
         void StageBNCL(VRAMLoadProc proc, const void* data);
         void StageBNCL(int engine, const void* data);
 
-    } paletteData_;
+    };
 
+    // Note: here a sprite is just represented by screen data (indices into the
+    // character buffer) and palette ID. Staging / uploading a sprite just means
+    // updating the screen data
     struct Sprite
     {
         short width;
@@ -68,8 +71,11 @@ public:
         void SwitchPalette(unsigned short paletteIndex);
         void SwitchPaletteInRectangle(unsigned short paletteIndex, short x, short y, short w, short h);
 
-    } *sprites_;
-
+    };
+    
+    CharacterData charData_;
+    PaletteData paletteData_;
+    Sprite* sprites_;
     unsigned short* indexBuffer_;
     int unknown_18_;
     unsigned char engine_ : 4; // 0 = main, 1 = sub
@@ -90,6 +96,7 @@ public:
     void ConfigureTextMode(int sizeIndex);
     void AllocateIndexBuffer(SafeAllocator* alloc);
 
+    // extra arg is file size but never used
     int ProcessGraphicsFile(const void* fileData, SafeAllocator* alloc, unsigned int);
     void ProcessGraphicsFileMetadata(const void* fileData);
     void StageGraphicsFileBuffer(const void* fileData);

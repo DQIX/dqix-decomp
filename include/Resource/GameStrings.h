@@ -99,10 +99,23 @@ void ReserveGameStringMemory(void* data, unsigned int length);
 bool LoadGameStrings();
 
 const char* GetGameString(eGameString id);
-const char* GetArticleTemplate(int id);
+const char* GetArticleTemplate(short id);
 
 #else // jpn version, some 16-bit codes correspond to special characters instead of shift-jis
 
+#define JPCHAR_FULLSPACE '\x81\x40'
+#define JPSTRING_FULLSPACE "\x81\x40"
+
+#define JPCHAR_LV '\xea\x40'
 #define JPSTRING_LV "\xea\x40"
+
+#define JPCHAR_UPPER_A '\x82\x60'
+#define JPSTRING_UPPER_A "\x82\x60"
+
+#define JPCHAR_LOWER_A '\x82\x81'
+#define JPSTRING_LOWER_A "\x82\x81"
+
+#define JPCHAR_DIGIT_0 '\x82\x4f'
+#define JPSTRING_DIGIT_0 "\x82\x4f"
 
 #endif

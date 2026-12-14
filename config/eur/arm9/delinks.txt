@@ -11,7 +11,7 @@ src/GameState/GameStateInstance.cpp:
 
 src/GameState/GameStateObjects.cpp:
 	complete
-	.text start:0x0200fd80 end:0x0200feb4
+	.text start:0x0200fd80 end:0x0200ffa4
 
 src/GameState/GameTime.cpp:
     complete
@@ -41,10 +41,16 @@ src/Grotto/Main/TileFeatures.cpp:
     complete
     .text start:0x0201ea64 end:0x0201ebd4
 
+src/Graphics/BoxGraphics3D.cpp:
+    complete
+    .text start:0x0202f1b4 end:0x0202f710
+    .rodata start:0x020e740c end:0x020e744c
+    .data start:0x020ef7ac end:0x020ef7d4
+
 src/Filesystem/BackgroundLoader.cpp:
     complete
-    .bss start:0x02104304 end:0x02104b0c
     .text start:0x0202f710 end:0x02030644
+    .bss start:0x02104304 end:0x02104b0c
 
 src/Resource/Script.cpp:
     complete
@@ -81,6 +87,20 @@ src/Resource/Brightness.cpp:
     complete
     .text start:0x0203aef0 end:0x0203b638
 
+src/Graphics/RenderGlyph.cpp:
+    complete
+    .text start:0x0204167c end:0x02041a38
+    .bss start:0x021077fc end:0x02107800
+
+src/UI/Text.cpp:
+    complete
+    .text start:0x02041a38 end:0x020466f4
+    .init start:0x020e5d94 end:0x020e5da8
+    .rodata start:0x020e7a60 end:0x020e7b28
+    .ctor start:0x020eeb54 end:0x020eeb58
+    .data start:0x020efe78 end:0x020f00cc
+    .bss start:0x02107800 end:0x02107850
+
 src/Resource/PAC.cpp:
     complete
     .text start:0x0204674c end:0x0204694c
@@ -96,6 +116,11 @@ src/Graphics/BGLayer.cpp:
     .rodata start:0x020e7b70 end:0x020e7bc8
     .data start:0x020f01b0 end:0x020f0248
 
+src/UI/BGTextUIControl.cpp:
+    complete
+    .text start:0x0204c620 end:0x02050464
+    .data start:0x020f0248 end:0x020f030c
+
 src/Graphics/LightingManager.cpp:
     complete
     .text start:0x02050464 end:0x02052968
@@ -108,6 +133,26 @@ src/Graphics/OBJSpriteSet.cpp:
     complete
     .text start:0x0205a1a8 end:0x0205b1bc
     .data start:0x020f0504 end:0x020f0518
+
+src/Graphics/OBJBlitter.cpp:
+    complete
+    .text start:0x0205b1bc end:0x0205ba3c
+    .data start:0x020f0518 end:0x020f051c
+
+src/UI/GridMenu.cpp:
+    complete
+    .text start:0x0205ba3c end:0x0205c74c
+    .rodata start:0x020e7dc0 end:0x020e7de4
+
+src/UI/DialogueOptions.cpp:
+    complete
+    .text start:0x0205c74c end:0x0205cf08
+
+src/UI/Text2.cpp:
+    complete
+    .text start:0x020652e0 end:0x0206bf3c
+    .rodata start:0x020e7e14 end:0x020e87c0
+    .data start:0x020f06c0 end:0x020f0994
 
 src/Util/Random.cpp:
 	complete
@@ -430,6 +475,10 @@ src/NitroSDK/Filesystem/CardReadManager.cpp:
     complete
     .text start:0x020d085c end:0x020d0fd4
 
+src/Util/StringTests.cpp:
+    complete
+    .text start:0x020d8560 end:0x020d8664
+
 src/Filesystem/ExtendedNitroVM.cpp:
     complete
     .text start:0x020d8724 end:0x020d8fdc
@@ -456,13 +505,30 @@ src/Resource/ResourceMutex.cpp:
 
 src/Graphics/VRAMStaging.cpp:
     complete
-    .bss start:0x0214e5e4 end:0x02153628
     .text start:0x020dc08c end:0x020dc224
+    .bss start:0x0214e5e4 end:0x02153628
 
 src/Resource/StringList.cpp:
     complete
     .text start:0x020dfbe4 end:0x020e064c
     .data start:0x020f2b6c end:0x020f2b78
+
+src/UI/OBJTextUI.cpp:
+    complete
+    .text start:0x020e1298 end:0x020e24a0
+    .rodata start:0x020ee95c end:0x020ee9c8
+    .data start:0x020f2bb0 end:0x020f2bdc
+
+src/Graphics/ClipWindow.cpp:
+    complete
+    .text start:0x020e29c8 end:0x020e2d64
+    .data start:0x020f2bdc end:0x020f2c14
+
+src/Util/Grammar.cpp:
+    complete
+    .text start:0x020e463c end:0x020e5068
+    .rodata start:0x020ee9e8 end:0x020eeb28
+    .data start:0x020f2cf8 end:0x020f2dd4
 
 src/Resource/GameStrings.cpp:
     complete

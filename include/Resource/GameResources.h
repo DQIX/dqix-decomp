@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Memory/SafeAllocator.h"
+#include "../Memory/SafeAllocator.h"
+#include "../Graphics/SPRSprite.h"
 
 // sizeof == 0x44c8, or 0x4218 in JPN version.
 // An instance is allocated in func_ov030_021d8a40 (USA), which is where
@@ -22,7 +23,9 @@ struct GameResources
     bool subBrightnessDirty; // 0x27
     bool allowBrightnessApply; // 0x28
 
-    char unk_29[0x38 - 0x29];
+    char unk_29[0x2c - 0x29];
+    unsigned short* paletteData_2c;
+    char unk_30[0x8];
 
     SafeAllocator allocator_array_38[17];
     SafeAllocator lootableContainerAllocator_18c_;
@@ -64,10 +67,10 @@ struct GameResources
     SafeAllocator allocator_2b0c; // jpn: 0x28fc
     char unknown_2b20[0x70]; // jpn: 0x2910
 
-    struct Substruct_2b90
-    {
-        char unk_0[0x88];
-    } substruct_array_2b90[0x12]; // jpn: 0x2980
+    // jpn: 0x2980
+    // icons that appear over an NPC/monster/etc's head, for example:
+    // [12] = monster alert, [13] = exclamation, [14] = question, [15] = quest marker
+    SPRSprite overheadIcons_2b90_[18];
 
     char unknown_3520[0x88]; // jpn: 0x3310
     char unknown_35a8[0x120]; // jpn: 0x3398
@@ -158,10 +161,12 @@ struct GameResources
     // JPN: +0x4108
     void* unknown_ptr_4328;
 
+    char unknown_432c[0x28]; // jpn: 0x410c
+    unsigned char unknown_4354; // jpn: 0x4134
 #if defined(usa)
-    char unknown_432c[0xf0];
+    char unk_4355[0x441c - 0x4355];
 #elif defined(jpn)
-    char unknown_432c[0x60]; // jpn: 0x410c
+    char unk_jpn_4135[0x6c - 0x35];
 #endif
 
     void* unknown_ptr_441c; // jpn: 0x416c
