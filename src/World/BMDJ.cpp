@@ -3,20 +3,21 @@
 #include "Filesystem/BackgroundLoader.h"
 #include "Filesystem/FileIO.h"
 
+#ifdef jpn
+#define data_020ef418 data_020ef354
+#endif
+
 extern Script::OpcodeLookupEntry data_020ef418[];
 
-struct Struct_020fdc40
-{
-    Zone3D_BMDJStruct::StructSizeC* structC;
-    SafeAllocator* allocator;
-    Zone3D_BMDJStruct::ScriptData* instance;
-} extern data_020fdc40;
+static SafeAllocator* s_allocator;
+static Zone3D_BMDJStruct::StructSizeC* s_structC;
+static Zone3D_BMDJStruct::ScriptData* s_instance;
 
 int BMDJ_Opcode_6a(Script::Parameter* params, int numParams)
 {
     int count = params[0].ToInt();
-    Zone3D_BMDJStruct::ScriptData* instance = data_020fdc40.instance;
-    instance->ptr_0 = (Zone3D_BMDJStruct::StructSizeC*)data_020fdc40.allocator->Allocate(count * sizeof(Zone3D_BMDJStruct::StructSizeC));
+    Zone3D_BMDJStruct::ScriptData* instance = s_instance;
+    instance->ptr_0 = (Zone3D_BMDJStruct::StructSizeC*)s_allocator->Allocate(count * sizeof(Zone3D_BMDJStruct::StructSizeC));
     instance->capacity_8 = count;
     return 1;
 }
@@ -30,7 +31,7 @@ int BMDJ_Opcode_6c(Script::Parameter* params, int numParams)
     const char* name = (params++)->ToString();
     if (name == NULL)
         return 0;
-    entry.name = (char*)data_020fdc40.allocator->Allocate(strlen(name) + 1);
+    entry.name = (char*)s_allocator->Allocate(strlen(name) + 1);
     strcpy(entry.name, name);
     entry.unk_2 = 0;
     if (numParams >= 3)
@@ -41,28 +42,26 @@ int BMDJ_Opcode_6c(Script::Parameter* params, int numParams)
     entry.unk_3 = 0;
     
     if (numParams >= 4)
-    {
         entry.unk_3 = (params++)->ToInt();
-    }
 
     entry.pNext = NULL;
 
-    data_020fdc40.instance->InsertStructC(entry);
-    data_020fdc40.structC = data_020fdc40.instance->GetStructCByID(entry.maybeID);
+    s_instance->InsertStructC(entry);
+    s_structC = s_instance->GetStructCByID(entry.maybeID);
     return 1;
 }
 
 int BMDJ_Opcode_72(Script::Parameter* params, int numParams)
 {
-    if (data_020fdc40.structC == NULL)
+    if (s_structC == NULL)
         return 0;
 
-    Zone3D_BMDJStruct::StructSizeC* newEntry = (Zone3D_BMDJStruct::StructSizeC*)data_020fdc40.allocator->Allocate(sizeof(Zone3D_BMDJStruct::StructSizeC));
+    Zone3D_BMDJStruct::StructSizeC* newEntry = (Zone3D_BMDJStruct::StructSizeC*)s_allocator->Allocate(sizeof(Zone3D_BMDJStruct::StructSizeC));
     newEntry->maybeID = (params++)->ToInt();
     const char* name = (params++)->ToString();
     if (name == NULL)
         return 0;
-    newEntry->name = (char*)data_020fdc40.allocator->Allocate(strlen(name) + 1);
+    newEntry->name = (char*)s_allocator->Allocate(strlen(name) + 1);
     strcpy(newEntry->name, name);
     newEntry->unk_2 = 0;
     if (numParams >= 3)
@@ -75,7 +74,7 @@ int BMDJ_Opcode_72(Script::Parameter* params, int numParams)
         newEntry->unk_3 = (params++)->ToInt();
     newEntry->pNext = NULL;
 
-    Zone3D_BMDJStruct::StructSizeC* listEnd = data_020fdc40.structC;
+    Zone3D_BMDJStruct::StructSizeC* listEnd = s_structC;
     while (listEnd->pNext != NULL)
         listEnd = listEnd->pNext;
 
@@ -85,7 +84,7 @@ int BMDJ_Opcode_72(Script::Parameter* params, int numParams)
 
 int BMDJ_Opcode_6d(Script::Parameter* params, int numParams)
 {
-    data_020fdc40.instance->AllocateStruct20Array(params[0].ToInt(), data_020fdc40.allocator);
+    s_instance->AllocateStruct20Array(params[0].ToInt(), s_allocator);
     return 1;
 }
 
@@ -151,10 +150,8 @@ int BMDJ_Opcode_6f(Script::Parameter* params, int numParams)
     entry.unk_1c = (fix32_t)(4096.0f * scaleY);
     entry.unk_1e = (fix32_t)(4096.0f * scaleZ);
 
-    Zone3D_BMDJStruct::ScriptData* instance = data_020fdc40.instance;
-    instance++; // silly hack for matching assembly
     entry.flags_6 = flags;
-    (instance - 1)->InsertStruct20(entry);
+    s_instance->InsertStruct20(entry);
     return 1;
 }
 
@@ -162,7 +159,7 @@ int BMDJ_Opcode_70(Script::Parameter* params, int numParams)
 {
     const char* name = params[0].ToString();
     if (name != NULL)
-        data_020fdc40.instance->StoreString(name, data_020fdc40.allocator);
+        s_instance->StoreString(name, s_allocator);
     return 1;
 }
 
@@ -189,8 +186,8 @@ void Zone3D_BMDJStruct::ScriptData::Load(SafeAllocator *alloc, const void *scrip
     }
     if (script != NULL)
     {
-        data_020fdc40.allocator = alloc;
-        data_020fdc40.instance = this;
+        s_allocator = alloc;
+        s_instance = this;
 
         Script runner;
         runner.Initialize();
@@ -198,8 +195,8 @@ void Zone3D_BMDJStruct::ScriptData::Load(SafeAllocator *alloc, const void *scrip
         runner.Load(script, localLength);
         runner.Execute();
 
-        data_020fdc40.instance = NULL;
-        data_020fdc40.allocator = NULL;
+        s_instance = NULL;
+        s_allocator = NULL;
     }
 
     if (externalFile)
@@ -210,12 +207,7 @@ void Zone3D_BMDJStruct::ScriptData::InsertStructC(const StructSizeC& source)
 {
     if (capacity_8 <= counter_4)
         return;
-    StructSizeC& dest = ptr_0[counter_4++];
-    dest.maybeID = (unsigned short)source.maybeID;
-    dest.unk_2 = source.unk_2;
-    dest.unk_3 = source.unk_3;
-    dest.name = source.name;
-    dest.pNext = source.pNext;
+    ptr_0[counter_4++] = source;
 }
 
 Zone3D_BMDJStruct::StructSizeC* Zone3D_BMDJStruct::ScriptData::GetStructC(int idx)
@@ -225,11 +217,12 @@ Zone3D_BMDJStruct::StructSizeC* Zone3D_BMDJStruct::ScriptData::GetStructC(int id
     return &ptr_0[idx];
 }
 
-Zone3D_BMDJStruct::StructSizeC* Zone3D_BMDJStruct::ScriptData::GetStructCByID(int id)
+Zone3D_BMDJStruct::StructSizeC* Zone3D_BMDJStruct::ScriptData::GetStructCByID(short id)
 {
     for (int i = 0; i < counter_4; i++)
     {
-        if (id == ptr_0[i].maybeID)
+        short candidateID = ptr_0[i].maybeID;
+        if (id == candidateID)
             return &ptr_0[i];
     }
     return NULL;
@@ -239,7 +232,8 @@ int Zone3D_BMDJStruct::ScriptData::FindStructCByID(int id) const
 {
     for (int i = 0; i < counter_4; i++)
     {
-        if (id == ptr_0[i].maybeID)
+        short candidateID = ptr_0[i].maybeID;
+        if (id == candidateID)
             return i;
     }
     return -1;
@@ -255,18 +249,7 @@ void Zone3D_BMDJStruct::ScriptData::InsertStruct20(const StructSize20& source)
 {
     if (capacity_14 <= counter_10)
         return;
-    StructSize20& dest = ptr_c[counter_10++];
-    dest.maybeID = source.maybeID;
-    dest.unk_2 = source.unk_2;
-    dest.unk_4 = source.unk_4;
-    dest.flags_6 = source.flags_6;
-    COPY_ARRAY(dest.unk_8, source.unk_8);
-    dest.unk_14 = (unsigned short)source.unk_14;
-    dest.unk_16 = (unsigned short)source.unk_16;
-    dest.unk_18 = (unsigned short)source.unk_18;
-    dest.unk_1a = (unsigned short)source.unk_1a;
-    dest.unk_1c = (unsigned short)source.unk_1c;
-    dest.unk_1e = (unsigned short)source.unk_1e;
+    ptr_c[counter_10++] = source;
 }
 
 Zone3D_BMDJStruct::StructSize20* Zone3D_BMDJStruct::ScriptData::GetStruct20(int idx)

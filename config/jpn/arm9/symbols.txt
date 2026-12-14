@@ -598,26 +598,26 @@ _ZN12ZoneFeatures19CreateOpcode7bEntryERKNS_13Opcode7bEntryE kind:function(arm,s
 func_0201e688 kind:function(arm,size=0x158) addr:0x0201e688
 _Z25ChooseTileFeaturePositionPK24TileFeaturePlacementData kind:function(arm,size=0x7c) addr:0x0201e7e0
 _Z28ChooseTileFeatureOrientationPK24TileFeaturePlacementDataib kind:function(arm,size=0xf4) addr:0x0201e85c
-func_0201e950 kind:function(arm,size=0x34) addr:0x0201e950
-func_0201e984 kind:function(arm,size=0x8) addr:0x0201e984
-func_0201e98c kind:function(arm,size=0xd4) addr:0x0201e98c
-func_0201ea60 kind:function(arm,size=0xec) addr:0x0201ea60
-func_0201eb4c kind:function(arm,size=0x28) addr:0x0201eb4c
-func_0201eb74 kind:function(arm,size=0x8) addr:0x0201eb74
-func_0201eb7c kind:function(arm,size=0x200) addr:0x0201eb7c
-func_0201ed7c kind:function(arm,size=0x2c) addr:0x0201ed7c
-func_0201eda8 kind:function(arm,size=0x24) addr:0x0201eda8
-func_0201edcc kind:function(arm,size=0xb0) addr:0x0201edcc
-func_0201ee7c kind:function(arm,size=0x54) addr:0x0201ee7c
-func_0201eed0 kind:function(arm,size=0x2c) addr:0x0201eed0
-func_0201eefc kind:function(arm,size=0x40) addr:0x0201eefc
-func_0201ef3c kind:function(arm,size=0x40) addr:0x0201ef3c
-func_0201ef7c kind:function(arm,size=0x24) addr:0x0201ef7c
-func_0201efa0 kind:function(arm,size=0x90) addr:0x0201efa0
-func_0201f030 kind:function(arm,size=0x28) addr:0x0201f030
-func_0201f058 kind:function(arm,size=0x3c) addr:0x0201f058
-func_0201f094 kind:function(arm,size=0x60) addr:0x0201f094
-func_0201f0f4 kind:function(arm,size=0x28) addr:0x0201f0f4
+_Z14BMDJ_Opcode_6aPN6Script9ParameterEi kind:function(arm,size=0x34) addr:0x0201e950
+_Z14BMDJ_Opcode_6bPN6Script9ParameterEi kind:function(arm,size=0x8) addr:0x0201e984
+_Z14BMDJ_Opcode_6cPN6Script9ParameterEi kind:function(arm,size=0xd4) addr:0x0201e98c
+_Z14BMDJ_Opcode_72PN6Script9ParameterEi kind:function(arm,size=0xec) addr:0x0201ea60
+_Z14BMDJ_Opcode_6dPN6Script9ParameterEi kind:function(arm,size=0x28) addr:0x0201eb4c
+_Z14BMDJ_Opcode_6ePN6Script9ParameterEi kind:function(arm,size=0x8) addr:0x0201eb74
+_Z14BMDJ_Opcode_6fPN6Script9ParameterEi kind:function(arm,size=0x200) addr:0x0201eb7c
+_Z14BMDJ_Opcode_70PN6Script9ParameterEi kind:function(arm,size=0x2c) addr:0x0201ed7c
+_ZN17Zone3D_BMDJStruct10ScriptData5ResetEv kind:function(arm,size=0x24) addr:0x0201eda8
+_ZN17Zone3D_BMDJStruct10ScriptData4LoadEP13SafeAllocatorPKvj kind:function(arm,size=0xb0) addr:0x0201edcc
+_ZN17Zone3D_BMDJStruct10ScriptData13InsertStructCERKNS_11StructSizeCE kind:function(arm,size=0x54) addr:0x0201ee7c
+_ZN17Zone3D_BMDJStruct10ScriptData10GetStructCEi kind:function(arm,size=0x2c) addr:0x0201eed0
+_ZN17Zone3D_BMDJStruct10ScriptData14GetStructCByIDEs kind:function(arm,size=0x40) addr:0x0201eefc
+_ZNK17Zone3D_BMDJStruct10ScriptData15FindStructCByIDEi kind:function(arm,size=0x40) addr:0x0201ef3c
+_ZN17Zone3D_BMDJStruct10ScriptData21AllocateStruct20ArrayEiP13SafeAllocator kind:function(arm,size=0x24) addr:0x0201ef7c
+_ZN17Zone3D_BMDJStruct10ScriptData14InsertStruct20ERKNS_12StructSize20E kind:function(arm,size=0x90) addr:0x0201efa0
+_ZN17Zone3D_BMDJStruct10ScriptData11GetStruct20Ei kind:function(arm,size=0x28) addr:0x0201f030
+_ZN17Zone3D_BMDJStruct10ScriptData15GetStruct20ByIDEi kind:function(arm,size=0x3c) addr:0x0201f058
+_ZN17Zone3D_BMDJStruct10ScriptData11StoreStringEPKcP13SafeAllocator kind:function(arm,size=0x60) addr:0x0201f094
+_ZNK17Zone3D_BMDJStruct10ScriptData9GetStringEi kind:function(arm,size=0x28) addr:0x0201f0f4
 func_0201f11c kind:function(arm,size=0x24) addr:0x0201f11c
 func_0201f140 kind:function(arm,size=0x118) addr:0x0201f140
 func_0201f258 kind:function(arm,size=0x34) addr:0x0201f258
@@ -7243,7 +7243,9 @@ data_020fb110 kind:bss addr:0x020fb110
 data_020fb11c kind:bss addr:0x020fb11c
 data_020fd980 kind:bss addr:0x020fd980
 data_020fd98c kind:bss addr:0x020fd98c
-data_020fd9ac kind:bss addr:0x020fd9ac
+s_structC kind:bss addr:0x020fd9ac local
+s_allocator kind:bss addr:0x020fd9b0 local
+s_instance kind:bss addr:0x020fd9b4 local
 data_020fd9b8 kind:bss addr:0x020fd9b8
 data_020fd9c8 kind:bss addr:0x020fd9c8
 data_020fda18 kind:bss addr:0x020fda18

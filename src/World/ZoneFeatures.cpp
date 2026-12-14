@@ -397,7 +397,7 @@ int WarpScript_Opcode_6b(Script::Parameter* params, int numParams)
         entry.unk_2c.type5.unk_4 = 0;
     }
     Struct_020fdc20* instance = &data_020fdc20;
-    instance++; // do some nonsense to disable propagation optimizations
+    instance++; // do some nonsense to disable propagation optimizations, should go once data is static
     entry.pNext = NULL;
     (instance - 1)->warp->CreateOpcode6aEntry(entry);
     return 1;
@@ -421,7 +421,7 @@ void ZoneFeatures::Opcode6aEntry::Reset()
     pNext = NULL;
 }
 
-MaybeVector4fix &MaybeVector4fix::CopyFrom(const MaybeVector4fix &other)
+MaybeVector4fix& MaybeVector4fix::CopyFrom(const MaybeVector4fix& other)
 {
     vec3 = other.vec3;
     fix32_t sourceW = other.w; // prevents inlining
@@ -825,14 +825,7 @@ void ZoneFeatures::CreateOpcode64Entry(const Opcode64Entry& source)
 {
     if (arraySize64_ >= arrayCapacity64_)
         return;
-    Opcode64Entry& dest = entries64_[arraySize64_];
-
-    dest.unk_0 = source.unk_0;
-    dest.vector_4 = source.vector_4;
-    COPY_ARRAY(dest.string_10, source.string_10);
-    COPY_ARRAY(dest.string_20, source.string_20);
-    COPY_ARRAY(dest.string_30, source.string_30);
-    COPY_ARRAY(dest.unknown_40, source.unknown_40);
+    entries64_[arraySize64_] = source;
     arraySize64_++;
 }
 
@@ -841,15 +834,11 @@ void ZoneFeatures::CreateGrottoTileFeaturePlacementEntry(const TileFeaturePlacem
     if (grottoTileFeatureEntryCount_ >= grottoTileFeatureEntryCapacity_)
         return;
 
-    TileFeaturePlacementData& dest = grottoTileFeatureEntries_[grottoTileFeatureEntryCount_];
-    dest.tileID = source.tileID;
-    COPY_ARRAY(dest.directionBitmasks, source.directionBitmasks);
-    COPY_ARRAY(dest.tilename, source.tilename);
-
+    grottoTileFeatureEntries_[grottoTileFeatureEntryCount_] = source;
     grottoTileFeatureEntryCount_++;
 }
 
-TileFeaturePlacementData *ZoneFeatures::GetGrottoTileFeaturePlacementEntry(const char *name)
+TileFeaturePlacementData* ZoneFeatures::GetGrottoTileFeaturePlacementEntry(const char *name)
 {
     TileFeaturePlacementData* loopEntry = this->grottoTileFeatureEntries_;
     for (int i = 0; i < grottoTileFeatureEntryCount_; i++, loopEntry++)
@@ -860,7 +849,7 @@ TileFeaturePlacementData *ZoneFeatures::GetGrottoTileFeaturePlacementEntry(const
     return NULL;
 }
 
-void ZoneFeatures::AllocateOpcode66Entries(int count, SafeAllocator *alloc)
+void ZoneFeatures::AllocateOpcode66Entries(int count, SafeAllocator* alloc)
 {
     entries66_ = (Opcode66Entry*)alloc->Allocate(count * sizeof(Opcode66Entry));
     arraySize66_ = 0;
@@ -871,12 +860,7 @@ void ZoneFeatures::CreateOpcode66Entry(const Opcode66Entry& source)
 {
     if (arraySize66_ >= arrayCapacity66_)
         return;
-    Opcode66Entry& dest = entries66_[arraySize66_];
-
-    COPY_ARRAY(dest.unk_0, source.unk_0);
-    COPY_ARRAY(dest.unk_18, source.unk_18);
-    dest.unk_20 = source.unk_20;
-
+    entries66_[arraySize66_] = source;
     arraySize66_++;
 }
 
@@ -891,19 +875,7 @@ void ZoneFeatures::CreateOpcode68Entry(const Opcode68Entry& source)
 {
     if (arraySize68_ >= arrayCapacity68_)
         return;
-    Opcode68Entry& dest = entries68_[arraySize68_];
-
-    dest.unk_0 = source.unk_0;
-    COPY_ARRAY(dest.unk_4, source.unk_4);
-    dest.unk_1c = source.unk_1c;
-    COPY_ARRAY(dest.unk_20, source.unk_20);
-    dest.unk_50 = source.unk_50;
-    dest.unk_52 = source.unk_52;
-    dest.unk_54 = source.unk_54;
-    COPY_ARRAY(dest.unk_58, source.unk_58);
-    COPY_ARRAY(dest.unk_64, source.unk_64);
-    dest.unk_6c = source.unk_6c;
-
+    entries68_[arraySize68_] = source;
     arraySize68_++;
 }
 
@@ -919,16 +891,7 @@ ZoneFeatures::Opcode6aEntry* ZoneFeatures::CreateOpcode6aEntry(const Opcode6aEnt
     if (arraySize6a_ < arrayCapacity6a_)
     {
         Opcode6aEntry& dest = entries6a_[arraySize6a_];
-        entries6a_[arraySize6a_].unk_0 = source.unk_0;
-        dest.maybeType = source.maybeType;
-        dest.unk_8 = source.unk_8;
-        dest.unk_14 = source.unk_14;
-        dest.unk_20 = source.unk_20;
-        dest.unk_22 = source.unk_22;
-        dest.unk_24 = source.unk_24;
-        dest.unk_28 = source.unk_28;
-        dest.unk_2c = source.unk_2c;
-        dest.pNext = source.pNext;
+        entries6a_[arraySize6a_] = source;
 
         int cacheIdx = entries6a_[arraySize6a_].maybeType;
 
@@ -958,12 +921,5 @@ void ZoneFeatures::CreateOpcode7bEntry(const Opcode7bEntry& source)
     if (entries7b_ == NULL)
         return;
 
-    Opcode7bEntry& dest = entries7b_[arraySize7b_++];
-    dest.vector_0 = source.vector_0;
-    dest.vector_c = source.vector_c;
-    dest.unk_18 = source.unk_18;
-    dest.minX = source.minX;
-    dest.minZ = source.minZ;
-    dest.maxX = source.maxX;
-    dest.maxZ = source.maxZ;
+    entries7b_[arraySize7b_++] = source;
 }

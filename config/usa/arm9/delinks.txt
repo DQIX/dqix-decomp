@@ -47,17 +47,17 @@ src/World/MapListLoader.cpp:
     complete
     .text start:0x0201c1b8 end:0x0201c79c
 
-//src/World/ZoneFeatures.cpp:
-//    complete
-//    .text start:0x0201c79c end:0x0201ea54
+src/World/ZoneFeatures.cpp:
+    .text start:0x0201c79c end:0x0201ea54
 
 src/Grotto/Main/TileFeatures.cpp:
     complete
     .text start:0x0201ea54 end:0x0201ebc4
 
-//src/World/BMDJ.cpp:
-//    complete
-//    .text start:0x0201ebc4 end:0x0201f390
+src/World/BMDJ.cpp:
+    complete
+    .text start:0x0201ebc4 end:0x0201f390
+    .bss start:0x020fdc40 end:0x020fdc4c
 
 src/Graphics/BoxGraphics3D.cpp:
     complete

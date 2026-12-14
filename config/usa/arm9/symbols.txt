@@ -611,7 +611,7 @@ _ZN17Zone3D_BMDJStruct10ScriptData5ResetEv kind:function(arm,size=0x24) addr:0x0
 _ZN17Zone3D_BMDJStruct10ScriptData4LoadEP13SafeAllocatorPKvj kind:function(arm,size=0xb0) addr:0x0201f040
 _ZN17Zone3D_BMDJStruct10ScriptData13InsertStructCERKNS_11StructSizeCE kind:function(arm,size=0x54) addr:0x0201f0f0
 _ZN17Zone3D_BMDJStruct10ScriptData10GetStructCEi kind:function(arm,size=0x2c) addr:0x0201f144
-_ZN17Zone3D_BMDJStruct10ScriptData14GetStructCByIDEi kind:function(arm,size=0x40) addr:0x0201f170
+_ZN17Zone3D_BMDJStruct10ScriptData14GetStructCByIDEs kind:function(arm,size=0x40) addr:0x0201f170
 _ZNK17Zone3D_BMDJStruct10ScriptData15FindStructCByIDEi kind:function(arm,size=0x40) addr:0x0201f1b0
 _ZN17Zone3D_BMDJStruct10ScriptData21AllocateStruct20ArrayEiP13SafeAllocator kind:function(arm,size=0x24) addr:0x0201f1f0
 _ZN17Zone3D_BMDJStruct10ScriptData14InsertStruct20ERKNS_12StructSize20E kind:function(arm,size=0x90) addr:0x0201f214
@@ -7487,7 +7487,9 @@ data_020fb3e4 kind:bss addr:0x020fb3e4
 data_020fb3f0 kind:bss addr:0x020fb3f0
 data_020fdc14 kind:bss addr:0x020fdc14
 data_020fdc20 kind:bss addr:0x020fdc20
-data_020fdc40 kind:bss addr:0x020fdc40
+s_structC kind:bss addr:0x020fdc40 local
+s_allocator kind:bss addr:0x020fdc44 local
+s_instance kind:bss addr:0x020fdc48 local
 data_020fdc4c kind:bss addr:0x020fdc4c
 data_020fdc60 kind:bss addr:0x020fdc60
 data_020fdcb0 kind:bss addr:0x020fdcb0

@@ -8,7 +8,7 @@ struct Zone3D_BMDJStruct
 {
     struct StructSizeC
     {
-        short maybeID;
+        unsigned short maybeID;
         uint8_t unk_2;
         uint8_t unk_3;
         char* name;
@@ -48,7 +48,7 @@ struct Zone3D_BMDJStruct
         void Load(SafeAllocator* alloc, const void* script, unsigned int length);
         void InsertStructC(const StructSizeC& source);
         StructSizeC* GetStructC(int idx);
-        StructSizeC* GetStructCByID(int id);
+        StructSizeC* GetStructCByID(short id);
         int FindStructCByID(int id) const;
 
         void AllocateStruct20Array(int count, SafeAllocator* alloc);
