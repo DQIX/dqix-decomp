@@ -1213,9 +1213,9 @@ void TextManager::LoadCursorGraphics()
     }
 }
 
-void TextManager::UpdatePendingMessages(unsigned int minTicks)
+void TextManager::UpdateMessageGlyphHandles(unsigned int minTicks)
 {
-    InternalUpdatePendingMessages(minTicks);
+    InternalAllocateMessageGlyphHandles(minTicks);
 }
 
 struct TextBoxBounds
@@ -1698,7 +1698,7 @@ static void GetCursorDrawPosition(const BGTextUIControl* bgRenderer, short* outX
     *outY = height - 10;
 }
 
-void TextManager::DrawBlinkingCursor(bool use2D)
+void TextManager::DrawBlinkingNextPageCursor(bool use2D)
 {
     if (pauseType_ == 1 || pauseType_ == 3 || pauseType_ == 2)
     {
@@ -2353,7 +2353,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
         unsigned short indexBufferLength = speakerNameLength_;
         unsigned short* indexBuffer = speakerName_;
         for (unsigned short i = 0; i < indexBufferLength; i++)
-            ReleaseGlyphByIndex(10, indexBuffer[i]);
+            ReleaseGlyphByHandle(10, indexBuffer[i]);
 
         // bug? this writes 0x01 and not 0xff01
         memset(speakerName_, 0xff01, sizeof(speakerName_));
@@ -2430,8 +2430,8 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode)
             ClearGlyphTextureVRAM(textureArena_);
         }
 
-        SubstituteJpnVariables(jpFontSize_, msg, scratchBufferA_);
-        SubstituteJpnTags(scratchBufferA_, scratchBufferB_);
+        SubstituteVariableTags(jpFontSize_, msg, scratchBufferA_);
+        SubstituteGeneralTags(scratchBufferA_, scratchBufferB_);
         LoadFirstPage(scratchBufferB_);
         ConfigureMainTextBox(2, 116, 252, 74);
         textX_ = 2;
@@ -2503,7 +2503,7 @@ void TextManager::StopVoiceSoundEffect()
     voicePlaybackState_ = 0;
 }
 
-void TextManager::UpdateCursorBlink()
+void TextManager::UpdateNextPageCursorBlink()
 {
     if (pauseType_ == 1 || pauseType_ == 3 || pauseType_ == 2)
     {
@@ -3151,7 +3151,7 @@ void TextManager::SetNumberLength(int index, int length)
 
 void TextManager::ProcessMarkup(int fontSize, const char* input, char* output)
 {
-    SubstituteJpnVariables(fontSize, input, output);
+    SubstituteVariableTags(fontSize, input, output);
 }
 
 int TextManager::GetNumberLength(int n)

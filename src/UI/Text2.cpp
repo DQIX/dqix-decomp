@@ -123,7 +123,7 @@ static const short s_xOffsets2[] = { 0, 1, 1, 2 };
 extern char data_02109bf4[];
 extern char data_02108760[]; // sound effect system?
 
-void ShowBinaryOptionDialogue(DialogueOptionManager* dialogue, int defaultOption, const char* optionA, const char* optionB)
+static void ShowBinaryOptionDialogue(DialogueOptionManager* dialogue, int defaultOption, const char* optionA, const char* optionB)
 {
     dialogue->Reset();
     dialogue->gridMenu_.touchInputEnabled_ = dialogue->gridMenu_.keyInputEnabled_ = true;
@@ -157,7 +157,7 @@ static void WriteTextureCoords(fix32_t x, fix32_t y)
     GXFIFO_VERTEX_TEXCOORD = (unsigned short)xFixed4 | ((unsigned short)yFixed4 << 16);
 }
 
-// I can't tell what this does, but in practice it gets called (reaching the end)
+// I can't tell what this does, but in practice it gets called & reaches the end
 // for the yes/no dialogue on the starflight and the ship. It looks to be blending
 // BG0 with BG1 but BG1 is completely unused in both scenarios
 void Unknown_02065418(int arg)
@@ -175,7 +175,8 @@ void Unknown_02065418(int arg)
     ColorEffect_ConfigureAlphaBlend(ADDR_BLDCNT, 1 << 1, 1 << 0, 10, 6);
 }
 
-void TextManager::RenderGlyph2D(BGTextUIControl *renderer, RenderGlyph *glyph, short x, short preShiftY, unsigned char colorIndex)
+void TextManager::RenderGlyph2D(BGTextUIControl *renderer, RenderGlyph *glyph,
+    short x, short preShiftY, unsigned char colorIndex)
 {
     if (glyph->baseGlyph == NULL)
         return;
@@ -191,17 +192,21 @@ void TextManager::RenderGlyph2D(BGTextUIControl *renderer, RenderGlyph *glyph, s
     {
         for (unsigned char i = 0; i < 4; i++)
         {
+            // x: 0, 1, 1, 2
+            // y: 1, 0, 2, 1
             renderer->RenderText(x + s_xOffsets1[i], y + s_yOffsets1[i], str,
                 10, 1, &outX, &outY, fontID_);
         }
         renderer->RenderText(x + 1, y + 1, str, 10, colorIndex, &outX, &outY, fontID_);
-    } else if (effects & 2)
+    }
+    else if (effects & 2)
     {
         int shadowX = x + 1, shadowY = y + 1;
         int mainX = x, mainY = y;
         renderer->RenderText(shadowX, shadowY, str, 10, 1, &outX, &outY, fontID_);
         renderer->RenderText(mainX, mainY, str, 10, colorIndex, &outX, &outY, fontID_);
-    } else
+    }
+    else
     {
         renderer->RenderText(x, y, str, 10, colorIndex, &outX, &outY, fontID_);
     }
@@ -337,10 +342,10 @@ void TextManager::AdvanceAutoTimer(unsigned int ticks)
         return;
     }
 
-    // timer ran out
+    // if we get here, the timer ran out
     autoTimer_ = 0;
     nextPageCursorBlinkTimer_ = 0;
-    isNextPageCursorVisibleThisFrame_ = 0;
+    isNextPageCursorVisibleThisFrame_ = false;
     bgVRAMClearNeeded_ = true;
     maybeFirstGlyphToDraw_ = 0;
     lastFrameTextPosition_ = 0;
@@ -363,7 +368,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
         cursorSpriteList_->UpdateAll(numTicks);
     }
 
-    if (maybeMasterEnable_ == 0)
+    if (!maybeMasterEnable_)
         return;
 
     if (isClosing_)
@@ -418,7 +423,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
     }
     else
     {
-        if (unknownQuestData_ != 0 && ((unsigned char*)unknownQuestData_)[0xd4] == 2)
+        if (unknownQuestData_ != NULL && ((unsigned char*)unknownQuestData_)[0xd4] == 2)
             return;
 
         if (isJinglePlaying_)
@@ -431,7 +436,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             return;
         }
 
-        UpdateCursorBlink();
+        UpdateNextPageCursorBlink();
         if (TryAdvanceMessage())
         {
             isClosing_ = true;
@@ -471,9 +476,9 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
         numTicks = 16;
     if ((textEffects_ & 4) && pauseType_ != 0)
         numTicks = 24;
-    int var13 = highPrecisionTimer_ >> 4;
+    int prevCounterValue = highPrecisionTimer_ >> 4;
     highPrecisionTimer_ += numTicks * 16;
-    int numLoopIterations = (highPrecisionTimer_ >> 4) - var13;
+    int numLoopIterations = (highPrecisionTimer_ >> 4) - prevCounterValue;
     if (highPrecisionTimer_ >= 0xffffff)
         highPrecisionTimer_ = 0;
 
@@ -494,9 +499,8 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             if (word == ControlWord_End)
             {
                 if (textEffects_ & 4)
-                {
-                    textEffects_ |= 8;
-                }
+                    textEffects_ |= 8; // set fade-in in motion
+                
                 pauseType_ = 0;
                 StopVoiceSoundEffect();
                 return;
@@ -612,7 +616,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             }
             else if (word == ControlWord_Time)
             {
-                if (autoTimerPaused_ != 0)
+                if (autoTimerPaused_)
                     return;
                 StopVoiceSoundEffect();
                 waitDurationQueue_[waitDurationQueueConsumptionIndex_]--;
@@ -638,7 +642,8 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 waitDurationQueue_[waitDurationQueueConsumptionIndex_]--;
                 if (waitDurationQueue_[waitDurationQueueConsumptionIndex_] > 0)
                 {
-                    if (g_keyManager.TestKeysPressed(0xfe3) == 0 && !g_touchInput.pressed_)
+                    // can advance with any key except right, start or select
+                    if (!g_keyManager.TestKeysPressed(0xfe3) && !g_touchInput.pressed_)
                         return;
                 }
                 waitDurationQueue_[waitDurationQueueConsumptionIndex_] = 0;
@@ -746,12 +751,12 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 pauseType_ = 6;
                 StopVoiceSoundEffect();
                 func_0205eaa0(data_02108760, 5, 0);
-                bool var28 = true;
+                bool unknownBool = true;
                 GameState* gs = GameState::GetInstance();
                 GameResources* res = func_0200fb8c(gs);
                 if (gs->unknown_5cc8_ == 2)
-                    var28 = false;
-                if (res != NULL && var28)
+                    unknownBool = false;
+                if (res != NULL && unknownBool)
                     res->unknown_4354 = 10;
                 return;
             }
@@ -776,10 +781,10 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             }
             else if (word == ControlWord_QuestSE)
             {
-                unsigned short* var37 = (unsigned short*)unknownQuestData_;
-                if (var37 != NULL)
+                unsigned short* quest = (unsigned short*)unknownQuestData_;
+                if (quest != NULL)
                 {
-                    var37[0x6d] |= 0x40;
+                    quest[0x6d] |= 0x40;
                     func_0208bf28(unknownQuestData_, maybeQuestID_, 0);
                     textEffects_ |= 1;
                     void* quests = func_02094d6c();
@@ -950,9 +955,9 @@ void TextManager::InternalDraw(bool use2D)
     int shakeX, shakeY;
     GetBoxShakeOffset(&shakeX, &shakeY);
 
-    if ((maybeMasterEnable_ && isBoxVisible_) || isBoxPersistent_ != 0)
+    if ((maybeMasterEnable_ && isBoxVisible_) || isBoxPersistent_)
     {
-        if (isBoxPersistent_ != 0 && boxGraphics_.IsBoxHidden())
+        if (isBoxPersistent_ && boxGraphics_.IsBoxHidden())
         {
             boxGraphics_.BeginDisplay();
             boxGraphics_.Update(1);
@@ -976,7 +981,7 @@ void TextManager::InternalDraw(bool use2D)
         boxGraphics_.SetBoxPosition(boxX, boxY);
     }
 
-    if (maybeMasterEnable_ == 0)
+    if (!maybeMasterEnable_)
         return;
 
     DrawNPCOverheadIcon();
@@ -991,7 +996,7 @@ void TextManager::InternalDraw(bool use2D)
 
     DrawDialogueOptions(use2D);
 
-    int var48 = 0;
+    int currentLine = 0;
     int lineCenteringX[16] = {0};
     int lineCenteringY[16] = {0};
 
@@ -1037,7 +1042,7 @@ void TextManager::InternalDraw(bool use2D)
     RenderGlyph* rglyph;
     
     unsigned char lastGlyphIndex = 0xff;
-    unsigned char thisGlyphIndex; // var40
+    unsigned char thisGlyphIndex;
     unsigned int numWords = currentTextPosition_;
     int offsetX, offsetY;
     unsigned int wordIndex = startTextPosition_;
@@ -1059,8 +1064,8 @@ void TextManager::InternalDraw(bool use2D)
             if (nextWord == ControlWord_LineBreak)
             {
                 int vSpacing = textVSpacing_;
-                offsetX = lineCenteringX[var48 + 1];
-                var48++;
+                offsetX = lineCenteringX[currentLine + 1];
+                currentLine++;
                 offsetY += vSpacing;
                 lastGlyphIndex = 0xff;
             }
@@ -1144,7 +1149,7 @@ void TextManager::InternalDraw(bool use2D)
             offsetX += rglyph->baseGlyph->width + 1;
     }
 
-    DrawBlinkingCursor(use2D);
+    DrawBlinkingNextPageCursor(use2D);
     maybeFirstGlyphToDraw_ = numWords;
 
     if (!unknown_19ce_)
@@ -1206,7 +1211,7 @@ void TextManager::InternalDraw(bool use2D)
 
 void TextManager::DrawNPCOverheadIcon()
 {
-    if (maybeMasterEnable_ == 0)
+    if (!maybeMasterEnable_)
         return;
     void* npc = func_0203dce4(func_0203cf4c(), npcID_);
     if (npc == NULL || !npcReactionInProgress_)
@@ -1346,7 +1351,7 @@ void TextManager::ProcessUkeYameInput(int input)
     case 1: // decline (yame)
         func_0205eaa0(data_02108760, 1, 0);
         // fallthrough
-    case -2: // cancel (no/yame)
+    case -2: // cancel (yame)
         chosenQuestionResponse_ = 1;
         ReleaseMainMessageGlyphs();
         SubmitQuestionResponse(ControlWord_Yame, currentPageEndInFull_);
@@ -1379,9 +1384,10 @@ bool TextManager::IsNextCharacterControlOrJump(const void* input) const
     return false;
 }
 
-void TextManager::InternalProcessPendingMessage()
+void TextManager::AllocateMessageGlyphHandlesSingleStep()
 {
-    if (currentPageStartInFull_ == NULL || currentPageEndInFull_ == NULL || messageGlyphHandlesTotalWriteCount_ <= messageGlyphHandlesWritePosition_)
+    if (currentPageStartInFull_ == NULL || currentPageEndInFull_ == NULL || 
+        messageGlyphHandlesTotalWriteCount_ <= messageGlyphHandlesWritePosition_)
         return;
 
     while (messageGlyphHandlesWritePosition_ < messageGlyphHandlesTotalWriteCount_)
@@ -1473,7 +1479,7 @@ void TextManager::InternalProcessPendingMessage()
     }
 }
 
-void TextManager::InternalUpdatePendingMessages(unsigned int minTicks)
+void TextManager::InternalAllocateMessageGlyphHandles(unsigned int minTicks)
 {
     if (minTicks == 0)
         return;
@@ -1483,7 +1489,7 @@ void TextManager::InternalUpdatePendingMessages(unsigned int minTicks)
         loopCounter = dt;
     while (loopCounter > 0)
     {
-        InternalProcessPendingMessage();
+        AllocateMessageGlyphHandlesSingleStep();
         if (loopCounter != 0)
             loopCounter--;
     }
@@ -1505,7 +1511,7 @@ void TextManager::ProcessTextContinuation(const char* message)
     pauseType_ = 5;
 }
 
-void CapitalizeSection(char* str, int numChars)
+static void CapitalizeSection(char* str, int numChars)
 {
     if (str == NULL)
         return;
@@ -1522,7 +1528,7 @@ void CapitalizeSection(char* str, int numChars)
     }
 }
 
-CBool DoesTextStartWithVowel(const Noun* noun, const char* text, int fontType)
+static CBool DoesTextStartWithVowel(const Noun* noun, const char* text, int fontType)
 {
     if (noun != NULL && noun->startsWithVowel_)
         return true;
@@ -1537,7 +1543,7 @@ CBool DoesTextStartWithVowel(const Noun* noun, const char* text, int fontType)
         return false;
 }
 
-CBool DoesTextStartWithFrenchVowel(const Noun* noun, const char* text, int fontType)
+static CBool DoesTextStartWithFrenchVowel(const Noun* noun, const char* text, int fontType)
 {
     if (noun != NULL && !noun->specialVowelBehavior_)
         return noun->startsWithVowel_;
@@ -1553,9 +1559,7 @@ CBool DoesTextStartWithFrenchVowel(const Noun* noun, const char* text, int fontT
         {
             VarWidthGlyph* nextGlyph = GetNextFontGlyph(nextText, fontType);
             if (nextGlyph != NULL && nextGlyph->isVowel)
-            {
                 return !DoesTextStartWithVowel(noun, nextText + nextGlyph->tagLength, fontType);
-            }
         }
         else if (ch == 'y')
         {
@@ -1566,7 +1570,7 @@ CBool DoesTextStartWithFrenchVowel(const Noun* noun, const char* text, int fontT
 }
 
 // Checks if it ends with upper or lower case s, x, z or eszett
-CBool DoesGermanTextEndWithSLike(const char* text)
+static CBool DoesGermanTextEndWithSLike(const char* text)
 {
     if (func_0200fb08(GameState::GetInstance()) == 3)
     {
@@ -1608,7 +1612,7 @@ void CapitalizeFirstGlyph(const char *input, char *output, int fontIndex)
     CapitalizeSection(output, glyph->tagLength);
 }
 
-int GetNextNumberInString(const char* str)
+static int GetNextNumberInString(const char* str)
 {
     while (*str != 0)
     {
@@ -1619,7 +1623,7 @@ int GetNextNumberInString(const char* str)
     return 0;
 }
 
-void ProcessVALTag(const char* input, char** ppOutput, TextManager* manager, int index)
+static void ProcessVALTag(const char* input, char** ppOutput, TextManager* manager, int index)
 {
     int lookupIndex = GetNextNumberInString(input);
     
@@ -1651,7 +1655,7 @@ void ProcessVALTag(const char* input, char** ppOutput, TextManager* manager, int
 
 typedef void(*PFNProcessVALTag)(const char*, char**, TextManager*, int);
 
-struct TextProcessingCallback
+struct ValueTagProcessor
 {
     const char* tag;
     PFNProcessVALTag callback;
@@ -1673,7 +1677,7 @@ void TextManager::SubstituteValueTags(const char *input, char *argOutput)
             const char* tagEnd = GetTextTagEnd((char*)input); // don't remove this cast
             if (tagEnd != NULL)
             {
-                static const TextProcessingCallback valTagLookup[] =
+                static const ValueTagProcessor valTagLookup[] =
                 {
                     { "val_", &ProcessVALTag },
                     { "VAL_", &ProcessVALTag },
@@ -1681,7 +1685,7 @@ void TextManager::SubstituteValueTags(const char *input, char *argOutput)
                 };
 
                 bool processedTag = false;
-                const TextProcessingCallback* candidate;
+                const ValueTagProcessor* candidate;
                 const char* tagInterior = input + 1;
                 for (candidate = valTagLookup; candidate->tag != NULL; candidate++)
                 {
@@ -1771,7 +1775,7 @@ void TextManager::SubstituteUnsupportedCharacters(char* input, char* output, uns
     *output = *input;
 }
 
-int TextConditional_SinglePlayerMode(GameState* state, TextManager*, int)
+static int TextConditional_SinglePlayerMode(GameState* state, TextManager*, int)
 {
     const unsigned char* partyData = func_02010828(state);
     unsigned char totalSize = func_02011538(state);
@@ -1780,7 +1784,7 @@ int TextConditional_SinglePlayerMode(GameState* state, TextManager*, int)
     return 1;
 }
 
-int TextConditional_HostMale(GameState* state, TextManager*, int)
+static int TextConditional_HostMale(GameState* state, TextManager*, int)
 {
     PartyMember* hero = state->GetPartyMemberByIndex(0);
     if (hero != NULL)
@@ -1790,7 +1794,7 @@ int TextConditional_HostMale(GameState* state, TextManager*, int)
     return 0;
 }
 
-int TextConditional_AddresseeMale(GameState* state, TextManager*, int)
+static int TextConditional_AddresseeMale(GameState* state, TextManager*, int)
 {
     PartyMember* protag = state->GetCartridgeProtagonist();
     if (protag != NULL)
@@ -1800,7 +1804,7 @@ int TextConditional_AddresseeMale(GameState* state, TextManager*, int)
     return 0;
 }
 
-int TextConditional_HeroMale(GameState* state, TextManager*, int)
+static int TextConditional_HeroMale(GameState* state, TextManager*, int)
 {
     PartyMember* hero = state->GetPartyMemberByIndex(0);
     if (hero != NULL)
@@ -1810,7 +1814,7 @@ int TextConditional_HeroMale(GameState* state, TextManager*, int)
     return 0;
 }
 
-int TextConditional_LeaderMale(GameState* state, TextManager*, int)
+static int TextConditional_LeaderMale(GameState* state, TextManager*, int)
 {
     PartyMember* leader = state->GetPartyLeader();
     if (leader != NULL)
@@ -1820,7 +1824,7 @@ int TextConditional_LeaderMale(GameState* state, TextManager*, int)
     return 0;
 }
 
-int TextConditional_FemaleParty(GameState* state, TextManager*, int)
+static int TextConditional_FemaleParty(GameState* state, TextManager*, int)
 {
     const unsigned char* partyData = func_02010828(state);
     for (int i = 0; i < partyData[0xf7c]; i++)
@@ -1836,7 +1840,7 @@ int TextConditional_FemaleParty(GameState* state, TextManager*, int)
     return 0;
 }
 
-int TextConditional_Solo(GameState* state, TextManager* mgr, int)
+static int TextConditional_Solo(GameState* state, TextManager* mgr, int)
 {
     char partySize = mgr->partySize_;
     if (partySize < 0)
@@ -1846,7 +1850,7 @@ int TextConditional_Solo(GameState* state, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_SoloHost(GameState* state, TextManager*, int)
+static int TextConditional_SoloHost(GameState* state, TextManager*, int)
 {
     char hostPartySize = 0;
     for (int i = 1; i < 4; i++)
@@ -1861,7 +1865,7 @@ int TextConditional_SoloHost(GameState* state, TextManager*, int)
     return 0;
 }
 
-int TextConditional_Alone(GameState* state, TextManager* mgr, int)
+static int TextConditional_Alone(GameState* state, TextManager* mgr, int)
 {
     unsigned char* partyData = func_02010828(state);
     char numAlive = mgr->numAlivePlayers_;
@@ -1886,13 +1890,13 @@ int TextConditional_Alone(GameState* state, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_Value1Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[0] == 1) ? 0 : 1; }
-int TextConditional_Value2Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[1] == 1) ? 0 : 1; }
-int TextConditional_Value3Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[2] == 1) ? 0 : 1; }
-int TextConditional_Value4Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[3] == 1) ? 0 : 1; }
-int TextConditional_Value5Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[4] == 1) ? 0 : 1; }
+static int TextConditional_Value1Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[0] == 1) ? 0 : 1; }
+static int TextConditional_Value2Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[1] == 1) ? 0 : 1; }
+static int TextConditional_Value3Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[2] == 1) ? 0 : 1; }
+static int TextConditional_Value4Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[3] == 1) ? 0 : 1; }
+static int TextConditional_Value5Single(GameState*, TextManager* mgr, int) { return (mgr->customNumbers_[4] == 1) ? 0 : 1; }
 
-int TextConditional_Item1PluraleTantum(GameState*, TextManager* mgr, int)
+static int TextConditional_Item1PluraleTantum(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->items_[0];
     if (noun != NULL)
@@ -1904,7 +1908,7 @@ int TextConditional_Item1PluraleTantum(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_Monster1PluraleTantum(GameState*, TextManager* mgr, int)
+static int TextConditional_Monster1PluraleTantum(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->monsters_[0];
     if (noun != NULL)
@@ -1916,7 +1920,7 @@ int TextConditional_Monster1PluraleTantum(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_Item1Gender(GameState*, TextManager* mgr, int)
+static int TextConditional_Item1Gender(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->items_[0];
     if (noun != NULL)
@@ -1924,7 +1928,7 @@ int TextConditional_Item1Gender(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_Monster1Gender(GameState*, TextManager* mgr, int)
+static int TextConditional_Monster1Gender(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->monsters_[0];
     if (noun != NULL)
@@ -1932,7 +1936,7 @@ int TextConditional_Monster1Gender(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_Action1Gender(GameState*, TextManager* mgr, int)
+static int TextConditional_Action1Gender(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->actions_[0];
     if (noun != NULL)
@@ -1940,7 +1944,7 @@ int TextConditional_Action1Gender(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_Actor1Gender_MF(GameState*, TextManager* mgr, int)
+static int TextConditional_Actor1Gender_MF(GameState*, TextManager* mgr, int)
 {
     // This is expected to be a binary predicate but in principle could be
     // called on a neuter noun and still return 2. This might break something?
@@ -1950,7 +1954,7 @@ int TextConditional_Actor1Gender_MF(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_Actor1Gender(GameState*, TextManager* mgr, int)
+static int TextConditional_Actor1Gender(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->actors_[0];
     if (noun != NULL)
@@ -1958,7 +1962,7 @@ int TextConditional_Actor1Gender(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_Target1Gender(GameState*, TextManager* mgr, int)
+static int TextConditional_Target1Gender(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->targets_[0];
     if (noun != NULL)
@@ -1966,21 +1970,21 @@ int TextConditional_Target1Gender(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_TargetParty(GameState*, TextManager* mgr, int)
+static int TextConditional_TargetParty(GameState*, TextManager* mgr, int)
 {
     if (mgr->maybeIsTargetParty_)
         return 0;
     return 1;
 }
 
-int TextConditional_ActorParty(GameState*, TextManager* mgr, int)
+static int TextConditional_ActorParty(GameState*, TextManager* mgr, int)
 {
     if (mgr->maybeIsActorParty_)
         return 0;
     return 1;
 }
 
-int TextConditional_ActorIsTarget(GameState*, TextManager* mgr, int)
+static int TextConditional_ActorIsTarget(GameState*, TextManager* mgr, int)
 {
     Noun* actor = mgr->actors_[0];
     Noun* target = mgr->targets_[0];
@@ -1993,7 +1997,7 @@ int TextConditional_ActorIsTarget(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_ActorIsPerson(GameState*, TextManager* mgr, int)
+static int TextConditional_ActorIsPerson(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->actors_[0];
     if (noun != NULL)
@@ -2005,7 +2009,7 @@ int TextConditional_ActorIsPerson(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_TargetIsPerson(GameState*, TextManager* mgr, int)
+static int TextConditional_TargetIsPerson(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->targets_[0];
     if (noun != NULL)
@@ -2017,21 +2021,21 @@ int TextConditional_TargetIsPerson(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_TargetSingle(GameState*, TextManager* mgr, int)
+static int TextConditional_TargetSingle(GameState*, TextManager* mgr, int)
 {
     if (mgr->maybeMultipleTargets_)
         return 1;
     return 0;
 }
 
-int TextConditional_TargetMixed(GameState*, TextManager* mgr, int)
+static int TextConditional_TargetMixed(GameState*, TextManager* mgr, int)
 {
     if (mgr->maybeTargetingMultipleGroups_)
         return 0;
     return 1;
 }
 
-int TextConditional_HeroStartsWithFrenchVowel(GameState* state, TextManager*, int fontIndex)
+static int TextConditional_HeroStartsWithFrenchVowel(GameState* state, TextManager*, int fontIndex)
 {
     PartyMember* hero = state->GetPartyMemberByIndex(0);
     if (hero != NULL)
@@ -2043,7 +2047,7 @@ int TextConditional_HeroStartsWithFrenchVowel(GameState* state, TextManager*, in
     return 0;
 }
 
-int TextConditional_CartridgeProtagonistStartsWithFrenchVowel(GameState* state, TextManager*, int fontIndex)
+static int TextConditional_CartridgeProtagonistStartsWithFrenchVowel(GameState* state, TextManager*, int fontIndex)
 {
     PartyMember* protag = state->GetCartridgeProtagonist();
     if (protag != NULL)
@@ -2055,7 +2059,7 @@ int TextConditional_CartridgeProtagonistStartsWithFrenchVowel(GameState* state, 
     return 0;
 }
 
-int TextConditional_PartyLeaderStartsWithFrenchVowel(GameState* state, TextManager*, int fontIndex)
+static int TextConditional_PartyLeaderStartsWithFrenchVowel(GameState* state, TextManager*, int fontIndex)
 {
     PartyMember* leader = state->GetPartyLeader();
     if (leader != NULL)
@@ -2067,7 +2071,7 @@ int TextConditional_PartyLeaderStartsWithFrenchVowel(GameState* state, TextManag
     return 0;
 }
 
-int TextConditional_Item1StartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_Item1StartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->items_[0];
     if (noun != NULL)
@@ -2079,7 +2083,7 @@ int TextConditional_Item1StartsWithFrenchVowel(GameState*, TextManager* mgr, int
     return 0;
 }
 
-int TextConditional_Item2StartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_Item2StartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->items_[1];
     if (noun != NULL)
@@ -2091,7 +2095,7 @@ int TextConditional_Item2StartsWithFrenchVowel(GameState*, TextManager* mgr, int
     return 0;
 }
 
-int TextConditional_MonsterStartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_MonsterStartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->monsters_[0];
     if (noun != NULL)
@@ -2103,7 +2107,7 @@ int TextConditional_MonsterStartsWithFrenchVowel(GameState*, TextManager* mgr, i
     return 0;
 }
 
-int TextConditional_VocationStartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_VocationStartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->vocation_;
     if (noun != NULL)
@@ -2115,7 +2119,7 @@ int TextConditional_VocationStartsWithFrenchVowel(GameState*, TextManager* mgr, 
     return 0;
 }
 
-int TextConditional_ActorStartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_ActorStartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->actors_[0];
     if (noun != NULL)
@@ -2127,7 +2131,7 @@ int TextConditional_ActorStartsWithFrenchVowel(GameState*, TextManager* mgr, int
     return 0;
 }
 
-int TextConditional_TargetStartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_TargetStartsWithFrenchVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->targets_[0];
     if (noun != NULL)
@@ -2139,42 +2143,42 @@ int TextConditional_TargetStartsWithFrenchVowel(GameState*, TextManager* mgr, in
     return 0;
 }
 
-int TextConditional_Value1SingleFrench(GameState*, TextManager* mgr, int)
+static int TextConditional_Value1SingleFrench(GameState*, TextManager* mgr, int)
 {
     if (mgr->customNumbers_[0] != 0 && mgr->customNumbers_[0] != 1)
         return 1;
     return 0;
 }
 
-int TextConditional_Value2SingleFrench(GameState*, TextManager* mgr, int)
+static int TextConditional_Value2SingleFrench(GameState*, TextManager* mgr, int)
 {
     if (mgr->customNumbers_[1] != 0 && mgr->customNumbers_[1] != 1)
         return 1;
     return 0;
 }
 
-int TextConditional_Value3SingleFrench(GameState*, TextManager* mgr, int)
+static int TextConditional_Value3SingleFrench(GameState*, TextManager* mgr, int)
 {
     if (mgr->customNumbers_[2] != 0 && mgr->customNumbers_[2] != 1)
         return 1;
     return 0;
 }
 
-int TextConditional_Value4SingleFrench(GameState*, TextManager* mgr, int)
+static int TextConditional_Value4SingleFrench(GameState*, TextManager* mgr, int)
 {
     if (mgr->customNumbers_[3] != 0 && mgr->customNumbers_[3] != 1)
         return 1;
     return 0;
 }
 
-int TextConditional_Value5SingleFrench(GameState*, TextManager* mgr, int)
+static int TextConditional_Value5SingleFrench(GameState*, TextManager* mgr, int)
 {
     if (mgr->customNumbers_[4] != 0 && mgr->customNumbers_[4] != 1)
         return 1;
     return 0;
 }
 
-int TextConditional_HeroStartsWithVowel(GameState* state, TextManager*, int fontIndex)
+static int TextConditional_HeroStartsWithVowel(GameState* state, TextManager*, int fontIndex)
 {
     // is this a bug? I don't think this tag is ever used so it doesn't come up
     PartyMember* hero = state->GetCartridgeProtagonist();
@@ -2187,7 +2191,7 @@ int TextConditional_HeroStartsWithVowel(GameState* state, TextManager*, int font
     return 0;
 }
 
-int TextConditional_PartyLeaderStartsWithVowel(GameState* state, TextManager*, int fontIndex)
+static int TextConditional_PartyLeaderStartsWithVowel(GameState* state, TextManager*, int fontIndex)
 {
     PartyMember* leader = state->GetPartyLeader();
     if (leader != NULL)
@@ -2199,7 +2203,7 @@ int TextConditional_PartyLeaderStartsWithVowel(GameState* state, TextManager*, i
     return 0;
 }
 
-int TextConditional_Item1StartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_Item1StartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->items_[0];
     if (noun != NULL)
@@ -2211,7 +2215,7 @@ int TextConditional_Item1StartsWithVowel(GameState*, TextManager* mgr, int fontI
     return 0;
 }
 
-int TextConditional_MonsterStartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_MonsterStartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->monsters_[0];
     if (noun != NULL)
@@ -2223,7 +2227,7 @@ int TextConditional_MonsterStartsWithVowel(GameState*, TextManager* mgr, int fon
     return 0;
 }
 
-int TextConditional_VocationStartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_VocationStartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->vocation_;
     if (noun != NULL)
@@ -2235,7 +2239,7 @@ int TextConditional_VocationStartsWithVowel(GameState*, TextManager* mgr, int fo
     return 0;
 }
 
-int TextConditional_ActorStartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_ActorStartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->actors_[0];
     if (noun != NULL)
@@ -2247,7 +2251,7 @@ int TextConditional_ActorStartsWithVowel(GameState*, TextManager* mgr, int fontI
     return 0;
 }
 
-int TextConditional_TargetStartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
+static int TextConditional_TargetStartsWithVowel(GameState*, TextManager* mgr, int fontIndex)
 {
     Noun* noun = mgr->targets_[0];
     if (noun != NULL)
@@ -2259,7 +2263,7 @@ int TextConditional_TargetStartsWithVowel(GameState*, TextManager* mgr, int font
     return 0;
 }
 
-int TextConditional_ItemEndsInSLikeGerman(GameState*, TextManager* mgr, int)
+static int TextConditional_ItemEndsInSLikeGerman(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->items_[0];
     if (noun != NULL)
@@ -2271,7 +2275,7 @@ int TextConditional_ItemEndsInSLikeGerman(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_MonsterEndsInSLikeGerman(GameState*, TextManager* mgr, int)
+static int TextConditional_MonsterEndsInSLikeGerman(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->monsters_[0];
     if (noun != NULL)
@@ -2283,7 +2287,7 @@ int TextConditional_MonsterEndsInSLikeGerman(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_ActorEndsInSLikeGerman(GameState*, TextManager* mgr, int)
+static int TextConditional_ActorEndsInSLikeGerman(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->actors_[0];
     if (noun != NULL)
@@ -2295,7 +2299,7 @@ int TextConditional_ActorEndsInSLikeGerman(GameState*, TextManager* mgr, int)
     return 0;
 }
 
-int TextConditional_TargetEndsInSLikeGerman(GameState*, TextManager* mgr, int)
+static int TextConditional_TargetEndsInSLikeGerman(GameState*, TextManager* mgr, int)
 {
     Noun* noun = mgr->targets_[0];
     if (noun != NULL)
@@ -2313,7 +2317,7 @@ int TextConditional_TargetEndsInSLikeGerman(GameState*, TextManager* mgr, int)
 // (no square brackets in the actual string)
 // Returns a pointer past the end of [match].
 // if open == close then only [open] will be cut out
-char* RemoveTextBetweenTags(char* input, const char* match, const char* open, const char* close)
+static char* RemoveTextBetweenTags(char* input, const char* match, const char* open, const char* close)
 {
     char* searchStart = strstr(input, match);
     if (searchStart != NULL)
@@ -2358,7 +2362,7 @@ struct ConditionProcessor
 };
 typedef char TagWord[12];
 
-void BuildConditionTag(const ConditionProcessor::TagWordSet& words, char* out)
+static void BuildConditionTag(const ConditionProcessor::TagWordSet& words, char* out)
 {
     static const TagWord tagWordLookup[] = 
     {
@@ -2405,171 +2409,227 @@ void TextManager::SubstituteConditionals(char *input, char *output, unsigned cha
         if (nextChar == '<' && CaseInsensitiveDoesStringBeginWith(input, "<IF_") && GetTextTagEnd(input) != NULL)
         {
             static const ConditionProcessor conditionalLookup[] = {
+                    // <IF_SP><ELSE_NOT_SP><ENDIF_SP>
                 { {{ 17, 44, -1, -1 }, { 3, 27, 44, -1 }, { -1, -1, -1, -1 },
                    { 4, 44, -1, -1 }}, &TextConditional_SinglePlayerMode },
 
+                    // <IF_HOST_MALE><ELSE_HOST_NOT_MALE><ENDIF_HOST_MALE>
                 { {{ 17, 13, 21, -1 }, { 3, 13, 27, 21 }, { -1, -1, -1, -1 },
                    { 4, 13, 21, -1 }}, &TextConditional_HostMale },
 
+                    // <IF_ADDRESSEE_MALE><ELSE_ADDRESSEE_NOT_MALE><ENDIF_ADDRESSEE_MALE>
                 { {{ 17, 48, 21, -1 }, { 3, 48, 27, 21 }, { -1, -1, -1, -1 },
                    { 4, 48, 21, -1 }}, &TextConditional_AddresseeMale },
 
+                    // <IF_HERO_MALE><ELSE_HERO_NOT_MALE><ENDIF_HERO_MALE>
                 { {{ 17, 12, 21, -1 }, { 3, 12, 27, 21 }, { -1, -1, -1, -1 },
                    { 4, 12, 21, -1 }}, &TextConditional_HeroMale },
 
+                    // <IF_MALE><ELSE_NOT_MALE><ENDIF_MALE>
                 { {{ 17, 21, -1, -1 }, { 3, 27, 21, -1 }, { -1, -1, -1, -1 },
                    { 4, 21, -1, -1 }}, &TextConditional_LeaderMale },
 
+                    // <IF_FEMALE_PARTY><ELSE_NOT_FEMALE_PARTY><ENDIF_FEMALE_PARTY>
                 { {{ 17, 6, 28, -1 }, { 3, 27, 6, 28 }, { -1, -1, -1, -1 },
                    { 4, 6, 28, -1 }}, &TextConditional_FemaleParty },
 
+                    // <IF_SOLO><ELSE_NOT_SOLO><ENDIF_SOLO>
                 { {{ 17, 43, -1, -1 }, { 3, 27, 43, -1 }, { -1, -1, -1, -1 },
                    { 4, 43, -1, -1 }}, &TextConditional_Solo },
 
+                    // <IF_SOLOHOST><ELSE_NOT_SOLOHOST><ENDIF_SOLOHOST>
                 { {{ 17, 50, -1, -1 }, { 3, 27, 50, -1 }, { -1, -1, -1, -1 },
                    { 4, 50, -1, -1 }}, &TextConditional_SoloHost },
 
+                    // <IF_ALONE><ELSE_NOT_ALONE><ENDIF_ALONE>
                 { {{ 17, 49, -1, -1 }, { 3, 27, 49, -1 }, { -1, -1, -1, -1 },
                    { 4, 49, -1, -1 }}, &TextConditional_Alone },
 
+                    // <IF_SING VAL_1><ELSE_NOT_SING><ENDIF_SING>
                 { {{ 17, 38, -1, -1 }, { 3, 27, 37, -1 }, { -1, -1, -1, -1 },
                    { 4, 37, -1, -1 }}, &TextConditional_Value1Single },
 
+                    // <IF_SING VAL_2><ELSE_NOT_SING><ENDIF_SING>
                 { {{ 17, 39, -1, -1 }, { 3, 27, 37, -1 }, { -1, -1, -1, -1 },
                    { 4, 37, -1, -1 }}, &TextConditional_Value2Single },
 
+                    // <IF_SING VAL_3><ELSE_NOT_SING><ENDIF_SING>
                 { {{ 17, 40, -1, -1 }, { 3, 27, 37, -1 }, { -1, -1, -1, -1 },
                    { 4, 37, -1, -1 }}, &TextConditional_Value3Single },
 
+                    // <IF_SING VAL_4><ELSE_NOT_SING><ENDIF_SING>
                 { {{ 17, 41, -1, -1 }, { 3, 27, 37, -1 }, { -1, -1, -1, -1 },
                    { 4, 37, -1, -1 }}, &TextConditional_Value4Single },
 
+                    // <IF_SING VAL_5><ELSE_NOT_SING><ENDIF_SING>
                 { {{ 17, 42, -1, -1 }, { 3, 27, 37, -1 }, { -1, -1, -1, -1 },
                    { 4, 37, -1, -1 }}, &TextConditional_Value5Single },
 
+                    // <IF_I_NAME_PLRNOUN><ELSE_NOT_PLRNOUN><ENDIF_PLRNOUN>
                 { {{ 17, 14, 25, 30 }, { 3, 27, 30, -1 }, { -1, -1, -1, -1 },
                    { 4, 30, -1, -1 }}, &TextConditional_Item1PluraleTantum },
 
+                    // <IF_I_NAME1_PLRNOUN><ELSE_NOT_PLRNOUN><ENDIF_PLRNOUN> (same as above)
                 { {{ 17, 14, 26, 30 }, { 3, 27, 30, -1 }, { -1, -1, -1, -1 },
                    { 4, 30, -1, -1 }}, &TextConditional_Item1PluraleTantum },
 
+                    // <IF_M_NAME_PLRNOUN><ELSE_NOT_PLRNOUN><ENDIF_PLRNOUN>
                 { {{ 17, 20, 25, 30 }, { 3, 27, 30, -1 }, { -1, -1, -1, -1 },
                    { 4, 30, -1, -1 }}, &TextConditional_Monster1PluraleTantum },
 
+                    // <IF_I_NAME_M><IF_I_NAME_F><IF_I_NAME_N><ENDIF_I_NAME_MFN>
                 { {{ 17, 14, 25, 20 }, { 17, 14, 25, 5 }, { 17, 14, 25, 24 },
                    { 4, 14, 25, 22 }}, &TextConditional_Item1Gender },
 
+                    // <IF_M_NAME_M><IF_M_NAME_F><IF_M_NAME_N><ENDIF_M_NAME_MFN>
                 { {{ 17, 20, 25, 20 }, { 17, 20, 25, 5 }, { 17, 20, 25, 24 },
                    { 4, 20, 25, 22 }}, &TextConditional_Monster1Gender },
 
+                    // <IF_ACTION_M><IF_ACTION_F><IF_ACTION_N><ENDIF_ACTION>
                 { {{ 17, 0, 20, -1 }, { 17, 0, 5, -1 }, { 17, 0, 24, -1 },
                    { 4, 0, -1, -1 }}, &TextConditional_Action1Gender },
 
+                    // <IF_ACTOR_MALE><ELSE_ACTOR_NOT_MALE><ENDIF_ACTOR_MALE>
                 { {{ 17, 1, 21, -1 }, { 3, 1, 27, 21 }, { -1, -1, -1, -1 },
                    { 4, 1, 21, -1 }}, &TextConditional_Actor1Gender_MF },
 
+                    // <IF_ACTOR_M><IF_ACTOR_F><IF_ACTOR_N><ENDIF_ACTOR_MFN>
                 { {{ 17, 1, 20, -1 }, { 17, 1, 5, -1 }, { 17, 1, 24, -1 },
                    { 4, 1, 22, -1 }}, &TextConditional_Actor1Gender },
 
+                    // <IF_TARGET_M><IF_TARGET_F><IF_TARGET_N><ENDIF_TARGET_MFN>
                 { {{ 17, 45, 20, -1 }, { 17, 45, 5, -1 }, { 17, 45, 24, -1 },
                    { 4, 45, 22, -1 }}, &TextConditional_Target1Gender },
 
+                    // <IF_TARGET_PARTY><ELSE_TARGET_NOT_PARTY><ENDIF_TARGET_PARTY>
                 { {{ 17, 45, 28, -1 }, { 3, 45, 27, 28 }, { -1, -1, -1, -1 },
                    { 4, 45, 28, -1 }}, &TextConditional_TargetParty },
 
+                    // <IF_ACTOR_PARTY><ELSE_ACTOR_NOT_PARTY><ENDIF_ACTOR_PARTY>
                 { {{ 17, 1, 28, -1 }, { 3, 1, 27, 28 }, { -1, -1, -1, -1 },
                    { 4, 1, 28, -1 }}, &TextConditional_ActorParty },
 
+                    // <IF_ACTOR_TARGET><ELSE_ACTOR_NOT_TARGET><ENDIF_ACTOR_TARGET>
                 { {{ 17, 1, 45, -1 }, { 3, 1, 27, 45 }, { -1, -1, -1, -1 },
                    { 4, 1, 45, -1 }}, &TextConditional_ActorIsTarget },
 
+                    // <IF_ACTOR_PR><ELSE_ACTOR_NOT_PR><ENDIF_ACTOR_PR>
                 { {{ 17, 1, 31, -1 }, { 3, 1, 27, 31 }, { -1, -1, -1, -1 },
                    { 4, 1, 31, -1 }}, &TextConditional_ActorIsPerson },
 
+                    // <IF_TARGET_PR><ELSE_TARGET_NOT_PR><ENDIF_TARGET_PR>
                 { {{ 17, 45, 31, -1 }, { 3, 45, 27, 31 }, { -1, -1, -1, -1 },
                    { 4, 45, 31, -1 }}, &TextConditional_TargetIsPerson },
 
+                    // <IF_TARGET_SING><ELSE_TARGET_PLR><ENDIF_TARGET>
                 { {{ 17, 45, 37, -1 }, { 3, 45, 29, -1 }, { -1, -1, -1, -1 },
                    { 4, 45, -1, -1 }}, &TextConditional_TargetSingle },
 
+                    // <IF_TARGET_MIXED><ELSE_TARGET_NOT_MIXED><ENDIF_TARGET_MIXED>
                 { {{ 17, 45, 23, -1 }, { 3, 45, 27, 23 }, { -1, -1, -1, -1 },
                    { 4, 45, 23, -1 }}, &TextConditional_TargetMixed },
 
+                    // <IF_VOWEL_FR_HERO><ELSE_CONSONANT_FR_HERO><ENDIF_VOWEL_FR_HERO>
                 { {{ 17, 47, 7, 12 }, { 3, 2, 7, 12 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 12 }}, &TextConditional_HeroStartsWithFrenchVowel },
 
+                    // <IF_VOWEL_FR_ADDRESSEE><ELSE_CONSONANT_FR_ADDRESSEE><ENDIF_VOWEL_FR_ADDRESSEE>
                 { {{ 17, 47, 7, 48 }, { 3, 2, 7, 48 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 48 }}, &TextConditional_CartridgeProtagonistStartsWithFrenchVowel },
 
+                    // <IF_VOWEL_FR_LEADER><ELSE_CONSONANT_FR_LEADER><ENDIF_VOWEL_FR_LEADER>
                 { {{ 17, 47, 7, 19 }, { 3, 2, 7, 19 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 19 }}, &TextConditional_PartyLeaderStartsWithFrenchVowel },
 
+                    // <IF_VOWEL_FR_I><ELSE_CONSONANT_FR_I><ENDIF_VOWEL_FR_I>
                 { {{ 17, 47, 7, 14 }, { 3, 2, 7, 14 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 14 }}, &TextConditional_Item1StartsWithFrenchVowel },
 
+                    // <IF_VOWEL_FR_I1><ELSE_CONSONANT_FR_I><ENDIF_VOWEL_FR_I> (same as above)
                 { {{ 17, 47, 7, 15 }, { 3, 2, 7, 14 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 14 }}, &TextConditional_Item1StartsWithFrenchVowel },
 
+                    // <IF_VOWEL_FR_I2><ELSE_CONSONANT_FR_I><ENDIF_VOWEL_FR_I>
                 { {{ 17, 47, 7, 16 }, { 3, 2, 7, 14 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 14 }}, &TextConditional_Item2StartsWithFrenchVowel },
 
+                    // <IF_VOWEL_FR_M><ELSE_CONSONANT_FR_M><ENDIF_VOWEL_FR_M>
                 { {{ 17, 47, 7, 20 }, { 3, 2, 7, 20 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 20 }}, &TextConditional_MonsterStartsWithFrenchVowel },
 
+                    // <IF_VOWEL_FR_VOCATION><ELSE_CONSONANT_FR_VOCATION><ENDIF_VOWEL_FR_VOCATION>
                 { {{ 17, 47, 7, 46 }, { 3, 2, 7, 46 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 46 }}, &TextConditional_VocationStartsWithFrenchVowel },
 
+                    // <IF_VOWEL_FR_ACTOR><ELSE_CONSONANT_FR_ACTOR><ENDIF_VOWEL_FR_ACTOR>
                 { {{ 17, 47, 7, 1 }, { 3, 2, 7, 1 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 1 }}, &TextConditional_ActorStartsWithFrenchVowel },
 
+                    // <IF_VOWEL_FR_TARGET><ELSE_CONSONANT_FR_TARGET><ENDIF_VOWEL_FR_TARGET>
                 { {{ 17, 47, 7, 45 }, { 3, 2, 7, 45 }, { -1, -1, -1, -1 },
                    { 4, 47, 7, 45 }}, &TextConditional_TargetStartsWithFrenchVowel },
 
+                    // <IF_SING_FR VAL_1><ELSE_NOT_SING_FR><ENDIF_SING_FR>
                 { {{ 17, 37, 8, -1 }, { 3, 27, 37, 7 }, { -1, -1, -1, -1 },
                    { 4, 37, 7, -1 }}, &TextConditional_Value1SingleFrench },
 
+                    // <IF_SING_FR VAL_2><ELSE_NOT_SING_FR><ENDIF_SING_FR>
                 { {{ 17, 37, 9, -1 }, { 3, 27, 37, 7 }, { -1, -1, -1, -1 },
                    { 4, 37, 7, -1 }}, &TextConditional_Value2SingleFrench },
 
+                    // <IF_SING_FR VAL_3><ELSE_NOT_SING_FR><ENDIF_SING_FR>
                 { {{ 17, 37, 10, -1 }, { 3, 27, 37, 7 }, { -1, -1, -1, -1 },
                    { 4, 37, 7, -1 }}, &TextConditional_Value3SingleFrench },
 
+                    // <IF_SING_FR VAL_4><ELSE_NOT_SING_FR><ENDIF_SING_FR>
                 { {{ 17, 37, 11, -1 }, { 3, 27, 37, 7 }, { -1, -1, -1, -1 },
                    { 4, 37, 7, -1 }}, &TextConditional_Value4SingleFrench },
 
+                    // <IF_SING_FR VAL_5><ELSE_NOT_SING_FR><ENDIF_SING_FR>
                 { {{ 17, 37, 51, -1 }, { 3, 27, 37, 7 }, { -1, -1, -1, -1 },
                    { 4, 37, 7, -1 }}, &TextConditional_Value5SingleFrench },
 
+                    // <IF_VOWEL_HERO><ELSE_CONSONANT_HERO><ENDIF_VOWEL_HERO>
                 { {{ 17, 47, 12, -1 }, { 3, 2, 12, -1 }, { -1, -1, -1, -1 },
                    { 4, 47, 12, -1 }}, &TextConditional_HeroStartsWithVowel },
 
+                    // <IF_VOWEL_LEADER><ELSE_CONSONANT_LEADER><ENDIF_VOWEL_LEADER>
                 { {{ 17, 47, 19, -1 }, { 3, 2, 19, -1 }, { -1, -1, -1, -1 },
                    { 4, 47, 19, -1 }}, &TextConditional_PartyLeaderStartsWithVowel },
 
+                    // <IF_VOWEL_I><ELSE_CONSONANT_I><ENDIF_VOWEL_I>
                 { {{ 17, 47, 14, -1 }, { 3, 2, 14, -1 }, { -1, -1, -1, -1 },
                    { 4, 47, 14, -1 }}, &TextConditional_Item1StartsWithVowel },
 
+                    // <IF_VOWEL_M><ELSE_CONSONANT_M><ENDIF_VOWEL_M>
                 { {{ 17, 47, 20, -1 }, { 3, 2, 20, -1 }, { -1, -1, -1, -1 },
                    { 4, 47, 20, -1 }}, &TextConditional_MonsterStartsWithVowel },
 
+                    // <IF_VOWEL_VOCATION><ELSE_CONSONANT_VOCATION><ENDIF_VOWEL_VOCATION>
                 { {{ 17, 47, 46, -1 }, { 3, 2, 46, -1 }, { -1, -1, -1, -1 },
                    { 4, 47, 46, -1 }}, &TextConditional_VocationStartsWithVowel },
 
+                    // <IF_VOWEL_ACTOR><ELSE_CONSONANT_ACTOR><ENDIF_VOWEL_ACTOR>
                 { {{ 17, 47, 1, -1 }, { 3, 2, 1, -1 }, { -1, -1, -1, -1 },
                    { 4, 47, 1, -1 }}, &TextConditional_ActorStartsWithVowel },
 
+                    // <IF_VOWEL_TARGET><ELSE_CONSONANT_TARGET><ENDIF_VOWEL_TARGET>
                 { {{ 17, 47, 45, -1 }, { 3, 2, 45, -1 }, { -1, -1, -1, -1 },
                    { 4, 47, 45, -1 }}, &TextConditional_TargetStartsWithVowel },
 
+                    // <IF_LAST_LETTER_S_I><ELSE_NOT_LAST_LETTER_S_I><ENDIF_LAST_LETTER_S_I>
                 { {{ 17, 18, 35, -1 }, { 3, 27, 18, 35 }, { -1, -1, -1, -1 },
                    { 4, 18, 35, -1 }}, &TextConditional_ItemEndsInSLikeGerman },
 
+                    // <IF_LAST_LETTER_S_M><ELSE_NOT_LAST_LETTER_S_M><ENDIF_LAST_LETTER_S_M>
                 { {{ 17, 18, 36, -1 }, { 3, 27, 18, 36 }, { -1, -1, -1, -1 },
                    { 4, 18, 36, -1 }}, &TextConditional_MonsterEndsInSLikeGerman },
 
+                    // <IF_LAST_LETTER_S_DE_ACTOR><ELSE_NOT_LAST_LETTER_S_DE_ACTOR><ENDIF_LAST_LETTER_S_DE_ACTOR>
                 { {{ 17, 18, 33, -1 }, { 3, 27, 18, 33 }, { -1, -1, -1, -1 },
                    { 4, 18, 33, -1 }}, &TextConditional_ActorEndsInSLikeGerman },
 
+                    // <IF_LAST_LETTER_S_DE_TARGET><ELSE_NOT_LAST_LETTER_S_DE_TARGET><ENDIF_LAST_LETTER_S_DE_TARGET>
                 { {{ 17, 18, 34, -1 }, { 3, 27, 18, 34 }, { -1, -1, -1, -1 },
                    { 4, 18, 34, -1 }}, &TextConditional_TargetEndsInSLikeGerman },
 
@@ -2633,10 +2693,10 @@ void TextManager::SubstituteConditionals(char *input, char *output, unsigned cha
         input++;
     }
 
-    *output = '\0';
+    *output = 0;
 }
 
-void ConvertHeroTag(const char* input, char** output, TextManager* mgr, int num)
+static void ConvertHeroTag(const char* input, char** output, TextManager* mgr, int)
 {
     PartyMember* hero = GameState::GetInstance()->GetPartyMemberByIndex(0);
     if (hero == NULL)
@@ -2647,7 +2707,7 @@ void ConvertHeroTag(const char* input, char** output, TextManager* mgr, int num)
     *output += sprintf(*output, stats->name);
 }
 
-void ConvertLeaderTag(const char* input, char** output, TextManager* mgr, int num)
+static void ConvertLeaderTag(const char* input, char** output, TextManager* mgr, int)
 {
     PartyMember* leader = GameState::GetInstance()->GetPartyLeader();
     if (leader == NULL)
@@ -2658,7 +2718,7 @@ void ConvertLeaderTag(const char* input, char** output, TextManager* mgr, int nu
     *output += sprintf(*output, stats->name);
 }
 
-void ConvertAddresseeTag(const char* input, char** output, TextManager* mgr, int num)
+static void ConvertAddresseeTag(const char* input, char** output, TextManager* mgr, int)
 {
     PartyMember* addressee = GameState::GetInstance()->GetCartridgeProtagonist();
     if (addressee == NULL)
@@ -2669,7 +2729,7 @@ void ConvertAddresseeTag(const char* input, char** output, TextManager* mgr, int
     *output += sprintf(*output, stats->name);
 }
 
-void ConvertTmapSecTag(const char* input, char** output, TextManager* mgr, int)
+static void ConvertTmapSecTag(const char* input, char** output, TextManager* mgr, int)
 {
     int index = GetNextNumberInString(input) - 1;
     char* source = mgr->tmapSecStrings_[index];
@@ -2678,7 +2738,7 @@ void ConvertTmapSecTag(const char* input, char** output, TextManager* mgr, int)
     *output += sprintf(*output, source);
 }
 
-void ConvertStrTag(const char* input, char** output, TextManager* mgr, int)
+static void ConvertStrTag(const char* input, char** output, TextManager* mgr, int)
 {
     int index = GetNextNumberInString(input) - 1;
     char* source = mgr->customStrings_[index];
@@ -2843,7 +2903,7 @@ void TextManager::SubstituteNamesAndArticles(char *input, char *argOutput, unsig
         }
         else if (ch == '[')
         {
-            if (memcmp(input, "[WPN", 4) == 0) // [WPN
+            if (memcmp(input, "[WPN", 4) == 0)
             {
                 input += 4;
                 PartyMember* member = (PartyMember*)GameState::GetInstance()->GetObject100(partyMemberIndex_);
@@ -2854,7 +2914,6 @@ void TextManager::SubstituteNamesAndArticles(char *input, char *argOutput, unsig
                         char unk_0[4];
                         const char* weaponName;
                         unsigned int thing_we_care_about : 4;
-                        unsigned int other_shit : 28;
                         char unk_c[0xc];
                         short other_thing_we_care_about;
                     } *pFoo = (Foo*)intptr_foo;
@@ -2900,7 +2959,7 @@ void TextManager::SubstituteNamesAndArticles(char *input, char *argOutput, unsig
     *output = 0;
 }
 
-void TextManager::SubstituteCaps(char *input, char *output, unsigned char fontType)
+void TextManager::SubstituteCaps(char *input, char *output, unsigned char fontID)
 {
     while (true)
     {
@@ -2913,7 +2972,7 @@ void TextManager::SubstituteCaps(char *input, char *output, unsigned char fontTy
             if (tagEnd != NULL && memcmp(input + 1, "CAP>", 4) == 0)
             {
                 input = (char*)tagEnd + 1;
-                VarWidthGlyph* glyph = GetNextFontGlyph(input, fontType);
+                VarWidthGlyph* glyph = GetNextFontGlyph(input, fontID);
                 if (glyph != NULL && glyph->unk_5_bit_7)
                 {
                     int tagLength = glyph->tagLength;
@@ -2935,7 +2994,7 @@ void TextManager::SubstituteCaps(char *input, char *output, unsigned char fontTy
     *output = 0;
 }
 
-int ReadNumbersInTag(const char* text, int* output, int readCount)
+static int ReadNumbersInTag(const char* text, int* output, int readCount)
 {
     for (int i = 0; i < readCount; i++)
     {
@@ -2960,7 +3019,7 @@ int ReadNumbersInTag(const char* text, int* output, int readCount)
     return 0;
 }
 
-int ConvertPageTTag(char** ppOutput, char* tagExtras)
+static int ConvertPageTTag(char** ppOutput, char* tagExtras)
 {
     int duration;
     ReadNumbersInTag(tagExtras, &duration, 1);
@@ -2971,7 +3030,7 @@ int ConvertPageTTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertPageTag(char** ppOutput, char* tageExtras)
+static int ConvertPageTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_Page;
@@ -2979,7 +3038,7 @@ int ConvertPageTag(char** ppOutput, char* tageExtras)
     return 2;
 }
 
-int ConvertAutoTag(char** ppOutput, char* tagExtras)
+static int ConvertAutoTag(char** ppOutput, char* tagExtras)
 {
     int value;
     ReadNumbersInTag(tagExtras, &value, 1);
@@ -2990,7 +3049,7 @@ int ConvertAutoTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertAddTag(char** ppOutput, char* tagExtras)
+static int ConvertAddTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_Add;
@@ -2998,7 +3057,7 @@ int ConvertAddTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertTimeTag(char** ppOutput, char* tagExtras)
+static int ConvertTimeTag(char** ppOutput, char* tagExtras)
 {
     int duration;
     ReadNumbersInTag(tagExtras, &duration, 1);
@@ -3009,7 +3068,7 @@ int ConvertTimeTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertPadWaitTag(char** ppOutput, char* tagExtras)
+static int ConvertPadWaitTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_PadWait;
@@ -3017,7 +3076,7 @@ int ConvertPadWaitTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertPadTTag(char** ppOutput, char* tagExtras)
+static int ConvertPadTTag(char** ppOutput, char* tagExtras)
 {
     int duration;
     ReadNumbersInTag(tagExtras, &duration, 1);
@@ -3028,7 +3087,7 @@ int ConvertPadTTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertPadWaitNoCursorTag(char** ppOutput, char* tagExtras)
+static int ConvertPadWaitNoCursorTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_PadWaitNoCursor;
@@ -3036,7 +3095,7 @@ int ConvertPadWaitNoCursorTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertWinOnTag(char** ppOutput, char* tagExtras)
+static int ConvertWinOnTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_WinOn;
@@ -3044,7 +3103,7 @@ int ConvertWinOnTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertWinOffTag(char** ppOutput, char* tagExtras)
+static int ConvertWinOffTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_WinOff;
@@ -3052,7 +3111,7 @@ int ConvertWinOffTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertCenOnTag(char** ppOutput, char* tagExtras)
+static int ConvertCenOnTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_CenOn;
@@ -3060,7 +3119,7 @@ int ConvertCenOnTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertCenOffTag(char** ppOutput, char* tagExtras)
+static int ConvertCenOffTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_CenOff;
@@ -3068,7 +3127,7 @@ int ConvertCenOffTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertAllRecoverTag(char** ppOutput, char* tagExtras)
+static int ConvertAllRecoverTag(char** ppOutput, char* tagExtras)
 {
     int params[3];
     ReadNumbersInTag(tagExtras, params, 3);
@@ -3085,7 +3144,7 @@ int ConvertAllRecoverTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertSTTag(char** ppOutput, char* tagExtras)
+static int ConvertSTTag(char** ppOutput, char* tagExtras)
 {
     int params[2];
     ReadNumbersInTag(tagExtras, params, 2);
@@ -3102,7 +3161,7 @@ int ConvertSTTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertYesNoTag(char** ppOutput, char* tagExtras)
+static int ConvertYesNoTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_YesNo;
@@ -3110,7 +3169,7 @@ int ConvertYesNoTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertNoYesTag(char** ppOutput, char* tagExtras)
+static int ConvertNoYesTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_NoYes;
@@ -3118,7 +3177,7 @@ int ConvertNoYesTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertYesNoNotSeTag(char** ppOutput, char* tagExtras)
+static int ConvertYesNoNotSeTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_YesNo_NotSe;
@@ -3126,7 +3185,7 @@ int ConvertYesNoNotSeTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertYesNoNotSeIIETag(char** ppOutput, char* tagExtras)
+static int ConvertYesNoNotSeIIETag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_YesNo_NotSe_IIE;
@@ -3134,7 +3193,7 @@ int ConvertYesNoNotSeIIETag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertUkeYameTag(char** ppOutput, char* tagExtras)
+static int ConvertUkeYameTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_UkeYame;
@@ -3142,7 +3201,7 @@ int ConvertUkeYameTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertLBTag(char** ppOutput, char* tagExtras)
+static int ConvertLBTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_LBBase;
@@ -3152,7 +3211,7 @@ int ConvertLBTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertJPTag(char** ppOutput, char* tagExtras)
+static int ConvertJPTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_JPBase;
@@ -3162,7 +3221,7 @@ int ConvertJPTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertTurnTag(char** ppOutput, char* tagExtras)
+static int ConvertTurnTag(char** ppOutput, char* tagExtras)
 {
     float angles[1];
 
@@ -3194,7 +3253,7 @@ int ConvertTurnTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertQuestSETag(char** ppOutput, char* tagExtras)
+static int ConvertQuestSETag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_QuestSE;
@@ -3202,7 +3261,7 @@ int ConvertQuestSETag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertQuestTag(char** ppOutput, char* tagExtras)
+static int ConvertQuestTag(char** ppOutput, char* tagExtras)
 {
     int internalQuestNumber;
     ReadNumbersInTag(tagExtras, &internalQuestNumber, 1);
@@ -3214,7 +3273,7 @@ int ConvertQuestTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertQuestHanTag(char** ppOutput, char* tagExtras)
+static int ConvertQuestHanTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_QuestHan;
@@ -3222,7 +3281,7 @@ int ConvertQuestHanTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertQuestFailedTag(char** ppOutput, char* tagExtras)
+static int ConvertQuestFailedTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_QuestFailed;
@@ -3230,7 +3289,7 @@ int ConvertQuestFailedTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertSlashQuestTag(char** ppOutput, char* tagExtras)
+static int ConvertSlashQuestTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_SlashQuest;
@@ -3238,7 +3297,7 @@ int ConvertSlashQuestTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertNTurnTag(char** ppOutput, char* tagExtras)
+static int ConvertNTurnTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_NTurn;
@@ -3246,7 +3305,7 @@ int ConvertNTurnTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertEndRTurnTag(char** ppOutput, char* tagExtras)
+static int ConvertEndRTurnTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_EndRTurn;
@@ -3254,7 +3313,7 @@ int ConvertEndRTurnTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertRTurnTag(char** ppOutput, char* tagExtras)
+static int ConvertRTurnTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_RTurn;
@@ -3262,7 +3321,7 @@ int ConvertRTurnTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertTurnPTag(char** ppOutput, char* tagExtras)
+static int ConvertTurnPTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_TurnP;
@@ -3270,7 +3329,7 @@ int ConvertTurnPTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertExclamationTag(char** ppOutput, char* tagExtras)
+static int ConvertExclamationTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_Exclamation;
@@ -3278,7 +3337,7 @@ int ConvertExclamationTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertQuestionTag(char** ppOutput, char* tagExtras)
+static int ConvertQuestionTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_Question;
@@ -3286,7 +3345,7 @@ int ConvertQuestionTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertYesTag(char** ppOutput, char* tagExtras)
+static int ConvertYesTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_Yes;
@@ -3294,7 +3353,7 @@ int ConvertYesTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertNoTag(char** ppOutput, char* tagExtras)
+static int ConvertNoTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_No;
@@ -3302,7 +3361,7 @@ int ConvertNoTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertUkeTag(char** ppOutput, char* tagExtras)
+static int ConvertUkeTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_Uke;
@@ -3310,7 +3369,7 @@ int ConvertUkeTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertYameTag(char** ppOutput, char* tagExtras)
+static int ConvertYameTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_Yame;
@@ -3318,7 +3377,7 @@ int ConvertYameTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertEndTag(char** ppOutput, char* tagExtras)
+static int ConvertEndTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_End;
@@ -3326,7 +3385,7 @@ int ConvertEndTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertCloseTag(char** ppOutput, char* tagExtras)
+static int ConvertCloseTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_Close;
@@ -3334,7 +3393,7 @@ int ConvertCloseTag(char** ppOutput, char* tagExtras)
     return 2;
 }
 
-int ConvertShakeTag(char** ppOutput, char* tagExtras)
+static int ConvertShakeTag(char** ppOutput, char* tagExtras)
 {
     char* dest = *ppOutput;
     unsigned short controlWord = ControlWord_Shake;
@@ -3355,7 +3414,7 @@ static const char s_shakeXValues[] = { -2, 0, 0, 0 };
 // because heap sort is being mean :(
 static const char useless_020e7e14[] = { 0, 0, 0x1f, 0 };
 
-void TextManager::SubstituteControlTags(char *argInput, char *argOutput)
+void TextManager::SubstituteControlTags(char* argInput, char* argOutput)
 {
     if (argInput == NULL || argOutput == NULL)
         return;
@@ -3511,7 +3570,7 @@ void TextManager::SubstituteControlTags(char *argInput, char *argOutput)
                 if (DoesStringBeginWith(input, "<SE_"))
                 {
                     int tagLength = 4;
-                    int meParam = func_02005a94(input + 4);
+                    int seLookupIndex = func_02005a94(input + 4);
                     while (input[tagLength] != '>')
                     {
                         if (input[tagLength] == 0)
@@ -3521,11 +3580,11 @@ void TextManager::SubstituteControlTags(char *argInput, char *argOutput)
                     unsigned short controlWord = ControlWord_SEBase;
                     unsigned short i = 0;
                     
-                    short local_44[2] = { 14, -1 };
+                    short seLookup[2] = { 14, -1 };
                     
-                    for (; local_44[i] >= 0; i++)
+                    for (; seLookup[i] >= 0; i++)
                     {
-                        if (meParam == local_44[i])
+                        if (seLookupIndex == seLookup[i])
                         {
                             controlWord += i;
                             break;
@@ -3873,7 +3932,7 @@ void TextManager::CopyPage()
         }
         if (totalMessageLength_ < (source - fullMessage_))
         {
-            maybeMasterEnable_ = 0;
+            maybeMasterEnable_ = false;
             break;
         }
         if (IsNextCharacterControl(source))
@@ -4084,7 +4143,7 @@ void TextManager::ComputeSpeaker()
     if (newSpeaker)
     {
         for (int i = 0; i < speakerNameLength_; i++)
-            ReleaseGlyphByIndex(speakerName_[i]);
+            ReleaseGlyphByHandle(speakerName_[i]);
         // bug/oversight: memset writes bytes so will just fill with 0x01
         memset(speakerName_, 0xff01, sizeof(speakerName_));
         memset(speakerAsciiName_, 0, sizeof(speakerAsciiName_));
@@ -4121,7 +4180,7 @@ void TextManager::ReleaseMainMessageGlyphs()
         if (IsNextCharacterControlAlt(pIndex))
             i += GetControlWordNumExtraWords(pIndex);
         else
-            ReleaseGlyphByIndex(*pIndex);
+            ReleaseGlyphByHandle(*pIndex);
     }
     messageGlyphHandlesWritePosition_ = 0;
     messageGlyphHandlesTotalWriteCount_ = 0;
@@ -4129,7 +4188,7 @@ void TextManager::ReleaseMainMessageGlyphs()
     currentTextPosition_ = 0;
 }
 
-void TextManager::ReleaseGlyphByIndex(unsigned short ch)
+void TextManager::ReleaseGlyphByHandle(unsigned short ch)
 {
     if (ch >= 0x80)
         return;
@@ -4256,13 +4315,13 @@ int TextManager::MeasureLine(const char* text) const
 void TextManager::InternalGetLineCenteringOffsets(int* outXs, int* outYs) const
 {
     int middle = boxCenterX_;
-    int outIndex;
+    int currentLine;
     const char* textPtr = currentPageMessage_ + maybeCurrentPageMessageMainStartOffset_;
     
     outXs[0] = middle - (MeasureLine(textPtr) >> 1);
     outYs[0] = 0;
 
-    outIndex = 1;
+    currentLine = 1;
     while (true)
     {
         char nextChar = *textPtr;
@@ -4276,9 +4335,9 @@ void TextManager::InternalGetLineCenteringOffsets(int* outXs, int* outYs) const
             if (IsNextCharacterControlOrJump(textPtr))
             {
                 textPtr += 2;
-                outXs[outIndex] = middle - (MeasureLine(textPtr) >> 1);
-                outYs[outIndex] = 0;
-                outIndex++;
+                outXs[currentLine] = middle - (MeasureLine(textPtr) >> 1);
+                outYs[currentLine] = 0;
+                currentLine++;
             }
             else
                 textPtr = textPtr + 2 + GetControlWordNumExtraWords(textPtr) * 2;
@@ -4310,7 +4369,7 @@ void TextManager::AdvanceLine()
             wordSkip += numExtraWords;
         }
         else
-            ReleaseGlyphByIndex(*wordPtr);
+            ReleaseGlyphByHandle(*wordPtr);
         wordPtr++;
         wordSkip++;
     }
@@ -4399,7 +4458,7 @@ struct NewlineCalculationTagProcessor
     int (*proc)(char* input, int* pX, int fontIndex, int leftMargin);
 };
 
-int NewlineCalculation_X(char* input, int* pX, int fontIndex, int leftMargin)
+static int NewlineCalculation_X(char* input, int* pX, int fontIndex, int leftMargin)
 {
     int value;
     ReadNumbersInTag(input, &value, 1);
@@ -4407,7 +4466,7 @@ int NewlineCalculation_X(char* input, int* pX, int fontIndex, int leftMargin)
     return 0;
 }
 
-int NewlineCalculation_XY(char* input, int* pX, int fontIndex, int leftMargin)
+static int NewlineCalculation_XY(char* input, int* pX, int fontIndex, int leftMargin)
 {
     int value;
     ReadNumbersInTag(input, &value, 1);
@@ -4415,7 +4474,7 @@ int NewlineCalculation_XY(char* input, int* pX, int fontIndex, int leftMargin)
     return 0;
 }
 
-int NewlineCalculation_W(char* input, int* pX, int fontIndex, int leftMargin)
+static int NewlineCalculation_W(char* input, int* pX, int fontIndex, int leftMargin)
 {
     int value;
     ReadNumbersInTag(input, &value, 1);
@@ -4423,7 +4482,7 @@ int NewlineCalculation_W(char* input, int* pX, int fontIndex, int leftMargin)
     return 0;
 }
 
-int NewlineCalculation_WH(char* input, int* pX, int fontIndex, int leftMargin)
+static int NewlineCalculation_WH(char* input, int* pX, int fontIndex, int leftMargin)
 {
     int value;
     ReadNumbersInTag(input, &value, 1);
@@ -4431,13 +4490,13 @@ int NewlineCalculation_WH(char* input, int* pX, int fontIndex, int leftMargin)
     return 0;
 }
 
-int NewlineCalculation_CloseTitle(char* input, int* pX, int fontIndex, int leftMargin)
+static int NewlineCalculation_CloseTitle(char* input, int* pX, int fontIndex, int leftMargin)
 {
     *pX = 0;
     return 0;
 }
 
-int NewlineCalculation_OpenXR(char* input, int* pX, int fontIndex, int leftMargin)
+static int NewlineCalculation_OpenXR(char* input, int* pX, int fontIndex, int leftMargin)
 {
     int value;
     ReadNumbersInTag(input, &value, 1);
@@ -4445,12 +4504,12 @@ int NewlineCalculation_OpenXR(char* input, int* pX, int fontIndex, int leftMargi
     return 1;
 }
 
-int NewlineCalculation_CloseXR(char* input, int* pX, int fontIndex, int leftMargin)
+static int NewlineCalculation_CloseXR(char* input, int* pX, int fontIndex, int leftMargin)
 {
     return 2;
 }
 
-void TextManager::CalculateNewlines(bool arg2, char *input, char *output,
+void TextManager::CalculateNewlines(bool countLineBreaks, char *input, char *output,
     int boxWidth, int leftMargin, bool useNewlineControl, unsigned char fontType)
 {
     char* inputLastWordStart = NULL;
@@ -4669,7 +4728,7 @@ void TextManager::CalculateNewlines(bool arg2, char *input, char *output,
                 memcpy(output, inputLastWordStart, copyLength);
                 output += copyLength;
                 shouldWriteHyphen = false;
-                if (arg2)
+                if (countLineBreaks)
                 {
                     messageGlyphHandlesTotalWriteCount_++;
                 }

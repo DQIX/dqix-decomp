@@ -1063,9 +1063,9 @@ void TextManager::LoadCursorGraphics()
     }
 }
 
-void TextManager::UpdatePendingMessages(unsigned int minTicks)
+void TextManager::UpdateMessageGlyphHandles(unsigned int minTicks)
 {
-    InternalUpdatePendingMessages(minTicks);
+    InternalAllocateMessageGlyphHandles(minTicks);
 }
 
 struct TextBoxBounds
@@ -1585,7 +1585,7 @@ static void GetCursorDrawPosition(const BGTextUIControl* bgRenderer, short* outX
     *outY = height - 10;
 }
 
-void TextManager::DrawBlinkingCursor(bool use2D)
+void TextManager::DrawBlinkingNextPageCursor(bool use2D)
 {
     if (pauseType_ == 1 || pauseType_ == 3 || pauseType_ == 2)
     {
@@ -2038,7 +2038,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
     {
         unsigned short indexBufferLength = speakerNameLength_;
         for (unsigned short i = 0; i < indexBufferLength; i++)
-            ReleaseGlyphByIndex(speakerName_[i]);
+            ReleaseGlyphByHandle(speakerName_[i]);
 
         // bug? this writes 0x01 and not 0xff01
         memset(speakerName_, 0xff01, sizeof(speakerName_));
@@ -2200,7 +2200,7 @@ void TextManager::StopVoiceSoundEffect()
     voicePlaybackState_ = 0;
 }
 
-void TextManager::UpdateCursorBlink()
+void TextManager::UpdateNextPageCursorBlink()
 {
     if (pauseType_ == 1 || pauseType_ == 3 || pauseType_ == 2)
     {

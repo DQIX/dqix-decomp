@@ -123,7 +123,7 @@ static const unsigned char useless_020e87dd[] = { 15 };
 
 static const short s_xOffsets2[] = { 0, 1, 1, 2 };
 
-void ShowBinaryOptionDialogue(DialogueOptionManager* dialogue, int defaultOption, const char* optionA, const char* optionB)
+static void ShowBinaryOptionDialogue(DialogueOptionManager* dialogue, int defaultOption, const char* optionA, const char* optionB)
 {
     dialogue->Reset();
     dialogue->gridMenu_.touchInputEnabled_ = dialogue->gridMenu_.keyInputEnabled_ = true;
@@ -157,6 +157,9 @@ static void WriteTextureCoords(fix32_t x, fix32_t y)
     GXFIFO_VERTEX_TEXCOORD = (unsigned short)xFixed4 | ((unsigned short)yFixed4 << 16);
 }
 
+// I can't tell what this does, but in practice it gets called & reaches the end
+// for the yes/no dialogue on the starflight and the ship. It looks to be blending
+// BG0 with BG1 but BG1 is completely unused in both scenarios
 void Unknown_02065418(int arg)
 {
     if (!func_020a366c(OVERLAY_ID(17)))
@@ -243,13 +246,15 @@ void TextManager::RenderGlyph2D(BGTextUIControl *renderer, RenderGlyph *glyph, s
                 fontSize, 1, &outX, &outY);
         }
         renderer->RenderText(x + 1, y + 1, str, fontSize, colorIndex, &outX, &outY);
-    } else if (effects & 2)
+    }
+    else if (effects & 2)
     {
         int shadowX = x + 1, shadowY = y + 1;
         int mainX = x, mainY = y;
         renderer->RenderText(shadowX, shadowY, str, fontSize, 1, &outX, &outY);
         renderer->RenderText(mainX, mainY, str, fontSize, colorIndex, &outX, &outY);
-    } else
+    }
+    else
     {
         renderer->RenderText(x, y, str, fontSize, colorIndex, &outX, &outY);
     }
@@ -385,10 +390,10 @@ void TextManager::AdvanceAutoTimer(unsigned int ticks)
         return;
     }
 
-    // timer ran out
+    // if we get here, the timer ran out
     autoTimer_ = 0;
     nextPageCursorBlinkTimer_ = 0;
-    isNextPageCursorVisibleThisFrame_ = 0;
+    isNextPageCursorVisibleThisFrame_ = false;
     bgVRAMClearNeeded_ = true;
     maybeFirstGlyphToDraw_ = 0;
     lastFrameTextPosition_ = 0;
@@ -406,16 +411,15 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
     if (cursorSpriteList_ != NULL && isCursorAnimationPlaying_ && pauseType_ == 6)
     {
         if (GetCurrentMainScreen() == 1) // main engine on top screen
-        {
             cursorSpriteList_->SetSpriteOBJIndex(0, 30);
-        }
+        
         cursorSpriteList_->UpdateAll(numTicks);
     }
 
-    if (maybeMasterEnable_ == 0)
+    if (!maybeMasterEnable_)
         return;
 
-    if (isClosing_ != 0)
+    if (isClosing_)
     {
         closeTimer_ -= numTicks;
         if (closeTimer_ < 0)
@@ -480,7 +484,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             return;
         }
 
-        UpdateCursorBlink();
+        UpdateNextPageCursorBlink();
         if (TryAdvanceMessage())
         {
             isClosing_ = true;
@@ -504,7 +508,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
         voiceSoundEffectTimer_ = 0;
         StopVoiceSoundEffect();
     }
-    else // usa: else if (messageGlyphHandlesMainStartOffset_ < currentTextPosition_)
+    else // usa further checks if (messageGlyphHandlesMainStartOffset_ < currentTextPosition_)
     {
         if (voiceSoundEffectTimer_>= 4)
         {
@@ -539,9 +543,8 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             if (glyph == ControlWord_End)
             {
                 if (textEffects_ & 4)
-                {
-                    textEffects_ |= 8;
-                }
+                    textEffects_ |= 8; // set fade-in in motion
+                
                 pauseType_ = 0;
                 StopVoiceSoundEffect();
                 return;
@@ -657,7 +660,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             }
             else if (glyph == ControlWord_Time)
             {
-                if (autoTimerPaused_ != 0)
+                if (autoTimerPaused_)
                     return;
                 StopVoiceSoundEffect();
                 waitDurationQueue_[waitDurationQueueConsumptionIndex_]--;
@@ -683,7 +686,8 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 waitDurationQueue_[waitDurationQueueConsumptionIndex_]--;
                 if (waitDurationQueue_[waitDurationQueueConsumptionIndex_] > 0)
                 {
-                    if (g_keyManager.TestKeysPressed(0xfe3) == 0 && !g_touchInput.pressed_)
+                    // can advance with any key except right, start or select
+                    if (!g_keyManager.TestKeysPressed(0xfe3) && !g_touchInput.pressed_)
                         return;
                 }
                 waitDurationQueue_[waitDurationQueueConsumptionIndex_] = 0;
@@ -789,12 +793,12 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
                 pauseType_ = 6;
                 StopVoiceSoundEffect();
                 func_0205fd8c(data_021086a4, 5, 0);
-                bool var28 = true;
+                bool unknownBool = true;
                 GameState* gs = GameState::GetInstance();
                 GameResources* res = func_0200f9e8(gs);
                 if (gs->unknown_5cc8_ == 2)
-                    var28 = false;
-                if (res != NULL && var28)
+                    unknownBool = false;
+                if (res != NULL && unknownBool)
                     res->unknown_4354 = 10;
                 return;
             }
@@ -817,9 +821,9 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             }
             else if (glyph == ControlWord_QuestSE)
             {
-                unsigned short* var37 = (unsigned short*)unknownQuestData_;
+                unsigned short* quest = (unsigned short*)unknownQuestData_;
                 // jpn version doesn't check whether this is null
-                var37[0x6d] |= 0x40;
+                quest[0x6d] |= 0x40;
                 func_0208c800(unknownQuestData_, maybeQuestID_, 0);
                 textEffects_ |= 1;
                 void* quests = func_020969bc();
@@ -914,7 +918,7 @@ void TextManager::InternalUpdate(unsigned int argNumTicks)
             }
             else if (glyph == ControlWord_FullSpace || glyph == ControlWord_HalfSpace)
             {
-                numLoopIterations++;
+                numLoopIterations++; // don't make the space part of the typewriter effect
             }
         }
         pauseType_ = 5;
@@ -950,8 +954,7 @@ int TextManager::DrawFurigana(int x, int y, const unsigned short* mainText,
     }
 
     int drawX = x + (((mainLength - 2) * textHSpacing_ + 12 - furiganaWidth) >> 1);
-    // you can't make any of these implicit, you have to actively go out of your
-    // way to pick these types and declare them in this order. very cool
+    // this typing is very strange and necessary...
     int drawY = y - 7;
     int objDrawY;
     short bufferedDrawY;
@@ -1103,7 +1106,7 @@ void TextManager::DrawSpeakerName(bool use2D)
 
 void TextManager::InternalDraw(bool use2D)
 {
-    if (isUsingBGRenderer_ != 0)
+    if (isUsingBGRenderer_)
         return;
 
     int shakeX, shakeY;
@@ -1135,7 +1138,7 @@ void TextManager::InternalDraw(bool use2D)
         boxGraphics_.SetBoxPosition(boxX, boxY);
     }
 
-    if (maybeMasterEnable_ == 0)
+    if (!maybeMasterEnable_)
         return;
 
     DrawNPCOverheadIcon();
@@ -1151,7 +1154,7 @@ void TextManager::InternalDraw(bool use2D)
     DrawDialogueOptions(use2D);
 
     unsigned short nextWord;
-    int lineIndex = 0;
+    int currentLine = 0;
     int lineCenteringX[16] = {0};
     int lineCenteringY[16] = {0};
 
@@ -1223,8 +1226,8 @@ void TextManager::InternalDraw(bool use2D)
                 break;
             else if (nextWord == ControlWord_LineBreak)
             {
-                lineIndex++;
-                offsetX = lineCenteringX[lineIndex];
+                currentLine++;
+                offsetX = lineCenteringX[currentLine];
                 offsetY += textVSpacing_;
                 atLineStart = true;
             }
@@ -1260,19 +1263,19 @@ void TextManager::InternalDraw(bool use2D)
             else if (nextWord == ControlWord_X)
             {
                 wordIndex++;
-                offsetX = lineCenteringX[lineIndex] + messageGlyphHandles_[wordIndex];
+                offsetX = lineCenteringX[currentLine] + messageGlyphHandles_[wordIndex];
             }
             else if (nextWord == ControlWord_Y)
             {
                 wordIndex++;
-                offsetY = lineCenteringY[lineIndex] + messageGlyphHandles_[wordIndex];
+                offsetY = lineCenteringY[currentLine] + messageGlyphHandles_[wordIndex];
             }
             else if (nextWord == ControlWord_XY)
             {
                 wordIndex++;
-                offsetX = lineCenteringX[lineIndex] + messageGlyphHandles_[wordIndex];
+                offsetX = lineCenteringX[currentLine] + messageGlyphHandles_[wordIndex];
                 wordIndex++;
-                offsetY = lineCenteringY[lineIndex] + messageGlyphHandles_[wordIndex];
+                offsetY = lineCenteringY[currentLine] + messageGlyphHandles_[wordIndex];
             }
             else if (nextWord == ControlWord_W)
             {
@@ -1345,7 +1348,7 @@ void TextManager::InternalDraw(bool use2D)
         offsetX += textHSpacing_;
     }
 
-    DrawBlinkingCursor(use2D);
+    DrawBlinkingNextPageCursor(use2D);
     maybeFirstGlyphToDraw_ = numWords;
 
     if (!unknown_19ce_)
@@ -1407,7 +1410,7 @@ void TextManager::InternalDraw(bool use2D)
 
 void TextManager::DrawNPCOverheadIcon()
 {
-    if (maybeMasterEnable_ == 0)
+    if (!maybeMasterEnable_)
         return;
     void* npc = func_0203e1e0(func_0203d484(), npcID_);
     if (npc == NULL || !npcReactionInProgress_)
@@ -1548,7 +1551,7 @@ void TextManager::ProcessUkeYameInput(int input)
     case 1: // decline (yame)
         func_0205fd8c(data_021086a4, 1, 0);
         // fallthrough
-    case -2: // cancel (no/yame)
+    case -2: // cancel (yame)
         chosenQuestionResponse_ = 1;
         ReleaseMainMessageGlyphs();
         SubmitQuestionResponse(ControlWord_Yame, currentPageEndInFull_);
@@ -1631,7 +1634,7 @@ bool TextManager::IsWordControlOrJump(unsigned short word) const
     return false;
 }
 
-void TextManager::InternalProcessPendingMessage()
+void TextManager::AllocateMessageGlyphHandlesSingleStep()
 {
     if (currentPageStartInFull_ == NULL | currentPageEndInFull_ == NULL)
         return;
@@ -1732,7 +1735,7 @@ void TextManager::InternalProcessPendingMessage()
     }
 }
 
-void TextManager::InternalUpdatePendingMessages(unsigned int minTicks)
+void TextManager::InternalAllocateMessageGlyphHandles(unsigned int minTicks)
 {
     if (minTicks == 0)
         return;
@@ -1742,7 +1745,7 @@ void TextManager::InternalUpdatePendingMessages(unsigned int minTicks)
         loopCounter = dt;
     while (loopCounter != 0 || isInFuriganaMode_)
     {
-        InternalProcessPendingMessage();
+        AllocateMessageGlyphHandlesSingleStep();
         if (loopCounter != 0)
             loopCounter--;
     }
@@ -1752,8 +1755,8 @@ void TextManager::ProcessTextContinuation(const char* message)
 {
     ReleaseMainMessageGlyphs();
     memset(fullMessage_, 0, 0x800);
-    SubstituteJpnVariables(jpFontSize_, message, scratchBufferA_);
-    SubstituteJpnTags(scratchBufferA_, scratchBufferB_);
+    SubstituteVariableTags(jpFontSize_, message, scratchBufferA_);
+    SubstituteGeneralTags(scratchBufferA_, scratchBufferB_);
     LoadFirstPage(scratchBufferB_);
     pauseType_ = 5;
 }
@@ -1767,7 +1770,7 @@ static const unsigned char useless_020e87de[] = { 0xe0 };
 static const int useless_020e8800[] = { 7 };
 static const int useless_020e8804[] = { 0xc0 };
 
-void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, char* output)
+void TextManager::SubstituteVariableTags(int argFontSize, const char* input, char* output)
 {
     if (input == NULL || output == NULL)
         return;
@@ -1821,7 +1824,6 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
                         char unk_0[4];
                         const char* weaponName;
                         unsigned int thing_we_care_about : 4;
-                        unsigned int other_shit : 28;
                         char unk_c[0xc];
                         short other_thing_we_care_about;
                     } *pFoo = (Foo*)intptr_foo;
@@ -1831,7 +1833,7 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
                     }
                 }
             }
-            else if (memcmp(input, "[ACTER", 6) == 0)
+            else if (memcmp(input, "[ACTER", 6) == 0) // [sic]
             {
                 input += 6;
                 output += sprintf(output, actorString_);
@@ -1861,7 +1863,7 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
                 input += 4;
                 output += sprintf(output, "%d", combatTextNumber_);
             }
-            else if (memcmp(input, "[文字列", 7) == 0) // string
+            else if (memcmp(input, "[文字列", 7) == 0) // 'string'
             {
                 input += 7;
                 int stringIndex = func_020059b0(input) - 1;
@@ -1870,7 +1872,7 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
                 else
                     errorOccurred = true;
             }
-            else if (memcmp(input, "[アイテム", 9) == 0) // item
+            else if (memcmp(input, "[アイテム", 9) == 0) // 'item'
             {
                 input += 9;
             }
@@ -1885,10 +1887,10 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
                 if (numberIndex >= 0 && numberIndex < 16)
                 {
                     int number = customNumbers_[numberIndex];
-                    unsigned char digitSpace = numberLengths_[numberIndex];
-                    if (digitSpace != 0)
+                    unsigned char digitCapacity = numberLengths_[numberIndex];
+                    if (digitCapacity != 0)
                     {
-                        unsigned char spareDigits = digitSpace - GetNumberLength(number);
+                        unsigned char spareDigits = digitCapacity - GetNumberLength(number);
                         int spaceSizePixels = spareDigits * fontSize;
                         switch (numberAlignments_[numberIndex])
                         {
@@ -1920,12 +1922,12 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
                 input++;
             if (*input == 0)
             {
-                output += sprintf(output, "エラー"); // error
+                output += sprintf(output, "エラー"); // 'error'
                 break;
             }
             input++;
             if (errorOccurred)
-                output += sprintf(output, "エラー"); // error
+                output += sprintf(output, "エラー"); // 'error'
             continue;
         }
 
@@ -1970,7 +1972,7 @@ void TextManager::SubstituteJpnVariables(int argFontSize, const char* input, cha
     *output = 0;
 }
 
-void TextManager::SubstituteJpnTags(char* input, char* output)
+void TextManager::SubstituteGeneralTags(char* input, char* output)
 {
     unsigned short indexedControl;
     if (input == NULL || output == NULL)
@@ -2423,14 +2425,14 @@ void TextManager::SubstituteJpnTags(char* input, char* output)
             if (DoesStringBeginWith(readCursor, "<YESNO_NOTSE>"))
             {
                 CopyControlWord(output, ControlWord_YesNo_NotSe);
-                readCursor += 11;
+                readCursor += 11; // shouldn't this be a 13?
                 output += 2;
                 continue;
             }
             if (DoesStringBeginWith(readCursor, "<YESNO_NOTSE_IIE>"))
             {
                 CopyControlWord(output, ControlWord_YesNo_NotSe_IIE);
-                readCursor += 15;
+                readCursor += 15; // and this a 17?
                 output += 2;
                 continue;
             }
@@ -2505,9 +2507,7 @@ void TextManager::SubstituteJpnTags(char* input, char* output)
                 func_020106ec(gs, maybePartyMembers, &counterB);
                 readCursor += 7;
                 if (counterA == counterB)
-                {
                     isSinglePlayer = true;
-                }
                 else
                 {
                     isSinglePlayer = false;
@@ -2667,10 +2667,10 @@ void TextManager::SubstituteJpnTags(char* input, char* output)
                 }
                 unsigned short control = ControlWord_SEBase;
                 unsigned short i = 0;
-                short lookupTable[2] = { 14, -1 };
-                for (; lookupTable[i] >= 0; i++)
+                short seLookup[2] = { 14, -1 };
+                for (; seLookup[i] >= 0; i++)
                 {
-                    if (seLookupIndex == lookupTable[i])
+                    if (seLookupIndex == seLookup[i])
                     {
                         control += i;
                         break;
@@ -3142,8 +3142,9 @@ char* TextManager::HandleImmediateTags(char* input)
 
             static const unsigned short colorValueLookup[10] =
             {
-                0x7fff, 0x01ff, 0x1f, 0x3ff, 0x3e0, 0x7c00,
-                0x7c1f, 0x7fe0, 0x3def, 0
+                RGB15(31, 31, 31), RGB15(31, 15, 0), RGB15(31, 0, 0),
+                RGB15(31, 31, 0), RGB15(0, 31, 0), RGB15(0, 0, 31),
+                RGB15(31, 0, 31), RGB15(0, 31, 31), RGB15(15, 15, 15), 0
             };
 
             bool outOfTagParameters = false;
@@ -3397,13 +3398,13 @@ void TextManager::ComputeSpeaker()
 
     if (!finishedProcessingSpeaker_ && nameLength != 0)
     {
-        unsigned short glyphAllocIndex;
+        unsigned short glyphHandle;
         for (unsigned char i = 0; i < speakerNameLength_; i++)
         {
-            glyphAllocIndex = speakerName_[i];
-            if (!IsWordControl(glyphAllocIndex))
+            glyphHandle = speakerName_[i];
+            if (!IsWordControl(glyphHandle))
             {
-                RenderGlyph* glyph = &renderGlyphs_[glyphAllocIndex];
+                RenderGlyph* glyph = &renderGlyphs_[glyphHandle];
                 if (glyph->bitAllocationIndex >= 0 && glyph->characterWord != name[i])
                 {
                     reachedEnd = true;
@@ -3416,7 +3417,7 @@ void TextManager::ComputeSpeaker()
     if (reachedEnd)
     {
         for (unsigned char i = 0; i < speakerNameLength_; i ++)
-            ReleaseGlyphByIndex(10, speakerName_[i]);
+            ReleaseGlyphByHandle(10, speakerName_[i]);
         memset(speakerName_, 0xff01, sizeof(speakerName_));
         speakerIdentified_ = false;
     }
@@ -3445,8 +3446,8 @@ void TextManager::ReleaseMainMessageGlyphs()
             i += GetControlWordNumExtraWords(*pIndex);
         else
         {
-            ReleaseGlyphByIndex(12, *pIndex);
-            ReleaseGlyphByIndex(6, *pIndex);
+            ReleaseGlyphByHandle(12, *pIndex);
+            ReleaseGlyphByHandle(6, *pIndex);
         }
     }
     messageGlyphHandlesWritePosition_ = 0;
@@ -3455,7 +3456,7 @@ void TextManager::ReleaseMainMessageGlyphs()
     currentTextPosition_ = 0;
 }
 
-void TextManager::ReleaseGlyphByIndex(unsigned char fontSize, unsigned short ch)
+void TextManager::ReleaseGlyphByHandle(unsigned char fontSize, unsigned short ch)
 {
     if (ch >= 0x80)
         return;
@@ -3485,7 +3486,7 @@ void TextManager::LoadNextPage()
     memset(currentPageMessage_, 0, 0x140);
     currentPageStartInFull_ = currentPageEndInFull_ + 1;
     currentPageEndInFull_ = currentPageStartInFull_;
-    CopyPage();
+    CopyPage(); // will update currentPageEndInFull_
 }
 
 void TextManager::SubmitQuestionResponse(unsigned short response, unsigned short* searchStart)
@@ -3522,10 +3523,10 @@ int TextManager::MeasureLine(const unsigned short* text) const
             int numExtraWords = GetControlWordNumExtraWords(word);
             switch (word)
             {
-            case ControlWord_Unknown_ff19: // dc
+            case ControlWord_Unknown_ff19:
                 totalWidth += jpFontSize_;
                 break;
-            case ControlWord_FullSpace: // e8
+            case ControlWord_FullSpace:
                 switch (jpFontSize_)
                 {
                 case 8:
@@ -3537,14 +3538,14 @@ int TextManager::MeasureLine(const unsigned short* text) const
                     break;
                 }
                 break;
-            case ControlWord_HalfSpace: // 110
+            case ControlWord_HalfSpace:
                 totalWidth += jpFontSize_ >> 1;
                 break;
-            case ControlWord_X: // 11c
+            case ControlWord_X:
                 if (totalWidth < text[1])
                     totalWidth = text[1];
                 break;
-            case ControlWord_W: // 12c
+            case ControlWord_W:
                 totalWidth += text[1];
                 break;
             case ControlWord_ActivateFurigana:
@@ -3557,7 +3558,7 @@ int TextManager::MeasureLine(const unsigned short* text) const
             text += numExtraWords;
             text++;
         }
-        else // 140
+        else
         {
             if (furigana)
                 text++;
@@ -3575,15 +3576,15 @@ int TextManager::MeasureLine(const unsigned short* text) const
 void TextManager::InternalGetLineCenteringOffsets(int* outXs, int* outYs) const
 {
     int middle = boxCenterX_;
-    int outIndex;
+    int currentLine;
     const unsigned short* textPtr = currentPageMessage_ + startTextPosition_;
     const unsigned short* textEnd = currentPageMessage_ + currentTextPosition_;
 
-    outIndex = 0;
+    currentLine = 0;
     outXs[0] = middle - (MeasureLine(textPtr) >> 1);
     outYs[0] = 0;
     textPtr++;
-    outIndex++;
+    currentLine++;
     
     while (textPtr != textEnd)
     {
@@ -3592,9 +3593,9 @@ void TextManager::InternalGetLineCenteringOffsets(int* outXs, int* outYs) const
         if (IsWordControlOrJump(*textPtr))
         {
             textPtr++;
-            outXs[outIndex] = middle - (MeasureLine(textPtr) >> 1);
-            outYs[outIndex] = 0;
-            outIndex++;
+            outXs[currentLine] = middle - (MeasureLine(textPtr) >> 1);
+            outYs[currentLine] = 0;
+            currentLine++;
         }
 
         textPtr++;
@@ -3618,9 +3619,9 @@ void TextManager::AdvanceLine()
         }
         else
         {
-            ReleaseGlyphByIndex(jpFontSize_, *wordPtr);
-            ReleaseGlyphByIndex(12, *wordPtr);
-            ReleaseGlyphByIndex(6, *wordPtr);
+            ReleaseGlyphByHandle(jpFontSize_, *wordPtr);
+            ReleaseGlyphByHandle(12, *wordPtr);
+            ReleaseGlyphByHandle(6, *wordPtr);
         }
         wordPtr++;
         wordSkip++;

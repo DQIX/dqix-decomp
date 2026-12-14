@@ -219,7 +219,6 @@ short GetFuriganaSpacing(const char* sjis);
 int GetTextCenteringOffset(const char* text, int availableWidth, int fontSize);
 #endif
 
-// usa: func_02042a50
 const void* GetMonospaceGlyphBitmap(int size, const char* sjis);
 
 // sizeof == 0x1e2c == 7724.
@@ -462,7 +461,7 @@ public:
     /* usa: 0x19b5, jpn: 0x17e5 */ char unknown_19b5_; // never read
     /* usa: 0x19b6, jpn: 0x17e6 */ bool isNPCTurning_;
     /* usa: 0x19b7, jpn: 0x17e7 */ bool npcReactionInProgress_;
-    /* usa: 0x19b8, jpn: 0x17e8 */ bool isCentered_;
+    /* usa: 0x19b8, jpn: 0x17e8 */ bool isCentered_; // horizontally! vertical centering is in textEffects_
     /* usa: 0x19b9, jpn: 0x17e9 */ bool isViewportInUse_;
     /* usa: 0x19ba, jpn: 0x17ea */ bool isDialogueOptionMenuActive_;
     /* usa: 0x19bb, jpn: 0x17eb */ bool unknownSkipTagFlag_; // never read
@@ -527,6 +526,7 @@ public:
     /* usa: 0x19e0, jpn: 0x1804 */ BoxGraphics3D boxGraphics_;
     /* usa: 0x1e28, jpn: 0x1c4c */ TextureArena* textureArena_;
 
+public:
     static TextManager* GetInstance();
 
     int AcquireGlyphVRAM(unsigned char* bitfield, unsigned int numBytes);
@@ -564,7 +564,9 @@ public:
     void InitializeRenderGlyphs();
     void LoadCursorGraphics();
 
-    void UpdatePendingMessages(unsigned int minTicks);
+    // acquiring glyphs is resource intensive so only a few are acquired
+    // per frame as needed
+    void UpdateMessageGlyphHandles(unsigned int minTicks);
 
     void RefreshGraphics(bool arg);
 
@@ -587,7 +589,7 @@ public:
     void Draw();
 
     void DrawDialogueOptions(bool use2D);
-    void DrawBlinkingCursor(bool use2D);
+    void DrawBlinkingNextPageCursor(bool use2D);
 
     void GetLineCenteringOffsets(int* outXs, int* outYs) const;
 
@@ -613,7 +615,7 @@ public:
 
     void PlayVoiceSoundEffect();
     void StopVoiceSoundEffect();
-    void UpdateCursorBlink();
+    void UpdateNextPageCursorBlink();
 
     void HandleUnknownInput_02045740();
 
@@ -710,197 +712,77 @@ public:
 
 ///////////////////////// Text2.cpp ////////////////////////////////
 
-    // usa: func_020654b8
     void RenderGlyph2D(BGTextUIControl* renderer, RenderGlyph* glyph, short x, short y, unsigned char colorIndex);
 
-    // usa: func_020656d0
     unsigned short GetNextWord() const;
 
-    // usa: func_020656e4
     // parameter is num ticks but is unused
     bool UpdateNPCTurn(unsigned int);
-    // usa: func_02065758
     // advances the timer for exclamation/question
     bool UpdateNPCReaction(unsigned int numTicks);
-    // usa: func_020657c8
     bool UpdateFadingText(unsigned int numTicks);
-    // usa: func_020658ac
     void UpdateBoxShake(unsigned int numTicks);
 
-    // usa: func_02065920
     void AdvanceAutoTimer(unsigned int ticks);
-    // usa: func_02065990
     void InternalUpdate(unsigned int numTicks);
+
 #ifdef jpn
-    // jpn: func_02067ea0
     int DrawFurigana(int x, int y, const unsigned short* mainText,
         const unsigned short* furiganaText, int alpha, bool use2D);
 #endif
 
-    // usa: func_02066a6c
     void DrawSpeakerName(bool use2D);
-
-    // usa: func_02066cf0
     void InternalDraw(bool use2D);
-
-    // usa: func_020675fc
     void DrawNPCOverheadIcon();
 
-    // usa: func_020676e0
     void CheckAndHandleDialogueOption(unsigned int numTicks);
 
-    // usa: func_020678bc
     // 0 = yes, 1 = no, -1 = undecided, -2 = cancelled (no)
     void ProcessYesNoInput(int input);
-    // usa: func_020679d4
-    // 0 = yes, 1 = no, -1 = undecided, 2 = cancelled (no)
+    // 0 = uke (accept), 1 = yame (decline), -1 = undecided, 2 = cancelled (no)
     void ProcessUkeYameInput(int input);
 #ifdef jpn
-    // jpn: 0x0206935c
     void ProcessUnknownSevenWayInput(int input);
 #endif
 
-    // usa: func_02067a9c
+#if defined(usa)
     bool IsNextCharacterInteractionControl(const void* input) const;
-    // usa: func_02067ad8
     bool IsNextCharacterControlOrJump(const void* input) const;
-
-#ifdef jpn
+#elif defined(jpn)
     bool IsWordInteractionControl(unsigned short word) const;
     bool IsWordControlOrJump(unsigned short word) const;
 #endif
 
-    // usa: func_02067b28
-    void InternalProcessPendingMessage();
-    // usa: func_02067e58
-    void InternalUpdatePendingMessages(unsigned int minTicks);
+    void AllocateMessageGlyphHandlesSingleStep();
+    void InternalAllocateMessageGlyphHandles(unsigned int minTicks);
 
-    // usa: func_02067e98
     // processes and loads the next message when the previous ended with <ADD>
     void ProcessTextContinuation(const char* message);
 
-    // usa: func_0206831c
+#if defined(usa)
     void SubstituteValueTags(const char* input, char* output);
     // substitute any character that is not: 1) within a <tag>; 2) a special character
     // such as ' ', '/' or '\n', or the literal R"\n"; or 3) a recognized tag
     // of the font; with the tag "< >"
     void SubstituteUnsupportedCharacters(char* input, char* output, unsigned char fontType);
-    // usa: func_02068f40
     // handle things like <IF_HOST_MALE>he<ELSE_HOST_NOT_MALE>she<ENDIF_HOST_MALE>
     // by evaluating the relevant condition.
-    // Accepted conditionals:
-    // func_0206852c	<IF_SP><ELSE_NOT_SP><ENDIF_SP>
-    // func_02068558	<IF_HOST_MALE><ELSE_HOST_NOT_MALE><ENDIF_HOST_MALE>
-    // func_02068580	<IF_ADDRESSEE_MALE><ELSE_ADDRESSEE_NOT_MALE><ENDIF_ADDRESSEE_MALE>
-    // func_020685a4	<IF_HERO_MALE><ELSE_HERO_NOT_MALE><ENDIF_HERO_MALE>
-    // func_020685cc	<IF_MALE><ELSE_NOT_MALE><ENDIF_MALE>
-    // func_020685f0	<IF_FEMALE_PARTY><ELSE_NOT_FEMALE_PARTY><ENDIF_FEMALE_PARTY>
-    // func_02068650	<IF_SOLO><ELSE_NOT_SOLO><ENDIF_SOLO>               // this check is simpler than the alone check. Probably this is '1 person in party'. Fires on wipe
-    // func_0206867c	<IF_SOLOHOST><ELSE_NOT_SOLOHOST><ENDIF_SOLOHOST>
-    // func_020686e0	<IF_ALONE><ELSE_NOT_ALONE><ENDIF_ALONE>            // ..and this is '1 living party member?'
-    // func_02068768	<IF_SING VAL_1><ELSE_NOT_SING><ENDIF_SING>
-    // func_0206877c	<IF_SING VAL_2><ELSE_NOT_SING><ENDIF_SING>
-    // func_02068790	<IF_SING VAL_3><ELSE_NOT_SING><ENDIF_SING>
-    // func_020687a4	<IF_SING VAL_4><ELSE_NOT_SING><ENDIF_SING>
-    // func_020687b8	<IF_SING VAL_5><ELSE_NOT_SING><ENDIF_SING>
-    // func_020687cc	<IF_I_NAME_PLRNOUN><ELSE_NOT_PLRNOUN><ENDIF_PLRNOUN>
-    // func_020687cc	<IF_I_NAME1_PLRNOUN><ELSE_NOT_PLRNOUN><ENDIF_PLRNOUN>
-    // func_020687f8	<IF_M_NAME_PLRNOUN><ELSE_NOT_PLRNOUN><ENDIF_PLRNOUN>
-    // func_02068824	<IF_I_NAME_M><IF_I_NAME_F><IF_I_NAME_N><ENDIF_I_NAME_MFN>
-    // func_02068840	<IF_M_NAME_M><IF_M_NAME_F><IF_M_NAME_N><ENDIF_M_NAME_MFN>
-    // func_0206885c	<IF_ACTION_M><IF_ACTION_F><IF_ACTION_N><ENDIF_ACTION>
-    // func_02068878	<IF_ACTOR_MALE><ELSE_ACTOR_NOT_MALE><ENDIF_ACTOR_MALE>
-    // func_02068894	<IF_ACTOR_M><IF_ACTOR_F><IF_ACTOR_N><ENDIF_ACTOR_MFN>
-    // func_020688b0	<IF_TARGET_M><IF_TARGET_F><IF_TARGET_N><ENDIF_TARGET_MFN>
-    // func_020688cc	<IF_TARGET_PARTY><ELSE_TARGET_NOT_PARTY><ENDIF_TARGET_PARTY>
-    // func_020688e4	<IF_ACTOR_PARTY><ELSE_ACTOR_NOT_PARTY><ENDIF_ACTOR_PARTY>
-    // func_020688fc	<IF_ACTOR_TARGET><ELSE_ACTOR_NOT_TARGET><ENDIF_ACTOR_TARGET>
-    // func_02068928	<IF_ACTOR_PR><ELSE_ACTOR_NOT_PR><ENDIF_ACTOR_PR>
-    // func_02068954	<IF_TARGET_PR><ELSE_TARGET_NOT_PR><ENDIF_TARGET_PR>
-    // func_02068980	<IF_TARGET_SING><ELSE_TARGET_PLR><ENDIF_TARGET>
-    // func_0206898c	<IF_TARGET_MIXED><ELSE_TARGET_NOT_MIXED><ENDIF_TARGET_MIXED>
-    // func_020689a4	<IF_VOWEL_FR_HERO><ELSE_CONSONANT_FR_HERO><ENDIF_VOWEL_FR_HERO>
-    // func_020689e4	<IF_VOWEL_FR_ADDRESSEE><ELSE_CONSONANT_FR_ADDRESSEE><ENDIF_VOWEL_FR_ADDRESSEE>
-    // func_02068a20	<IF_VOWEL_FR_LEADER><ELSE_CONSONANT_FR_LEADER><ENDIF_VOWEL_FR_LEADER>
-    // func_02068a5c	<IF_VOWEL_FR_I><ELSE_CONSONANT_FR_I><ENDIF_VOWEL_FR_I>
-    // func_02068a5c	<IF_VOWEL_FR_I1><ELSE_CONSONANT_FR_I><ENDIF_VOWEL_FR_I>
-    // func_02068a8c	<IF_VOWEL_FR_I2><ELSE_CONSONANT_FR_I><ENDIF_VOWEL_FR_I>
-    // func_02068abc	<IF_VOWEL_FR_M><ELSE_CONSONANT_FR_M><ENDIF_VOWEL_FR_M>
-    // func_02068aec	<IF_VOWEL_FR_VOCATION><ELSE_CONSONANT_FR_VOCATION><ENDIF_VOWEL_FR_VOCATION>
-    // func_02068b1c	<IF_VOWEL_FR_ACTOR><ELSE_CONSONANT_FR_ACTOR><ENDIF_VOWEL_FR_ACTOR>
-    // func_02068b4c	<IF_VOWEL_FR_TARGET><ELSE_CONSONANT_FR_TARGET><ENDIF_VOWEL_FR_TARGET>
-    // func_02068b7c	<IF_SING_FR VAL_1><ELSE_NOT_SING_FR><ENDIF_SING_FR>
-    // func_02068b94	<IF_SING_FR VAL_2><ELSE_NOT_SING_FR><ENDIF_SING_FR>
-    // func_02068bac	<IF_SING_FR VAL_3><ELSE_NOT_SING_FR><ENDIF_SING_FR>
-    // func_02068bc4	<IF_SING_FR VAL_4><ELSE_NOT_SING_FR><ENDIF_SING_FR>
-    // func_02068bdc	<IF_SING_FR VAL_5><ELSE_NOT_SING_FR><ENDIF_SING_FR>
-    // func_02068bf4	<IF_VOWEL_HERO><ELSE_CONSONANT_HERO><ENDIF_VOWEL_HERO>
-    // func_02068c30	<IF_VOWEL_LEADER><ELSE_CONSONANT_LEADER><ENDIF_VOWEL_LEADER>
-    // func_02068c6c	<IF_VOWEL_I><ELSE_CONSONANT_I><ENDIF_VOWEL_I>
-    // func_02068c9c	<IF_VOWEL_M><ELSE_CONSONANT_M><ENDIF_VOWEL_M>
-    // func_02068ccc	<IF_VOWEL_VOCATION><ELSE_CONSONANT_VOCATION><ENDIF_VOWEL_VOCATION>
-    // func_02068cfc	<IF_VOWEL_ACTOR><ELSE_CONSONANT_ACTOR><ENDIF_VOWEL_ACTOR>
-    // func_02068d2c	<IF_VOWEL_TARGET><ELSE_CONSONANT_TARGET><ENDIF_VOWEL_TARGET>
-    // func_02068d5c	<IF_LAST_LETTER_S_I><ELSE_NOT_LAST_LETTER_S_I><ENDIF_LAST_LETTER_S_I>
-    // func_02068d8c	<IF_LAST_LETTER_S_M><ELSE_NOT_LAST_LETTER_S_M><ENDIF_LAST_LETTER_S_M>
-    // func_02068dbc	<IF_LAST_LETTER_S_DE_ACTOR><ELSE_NOT_LAST_LETTER_S_DE_ACTOR><ENDIF_LAST_LETTER_S_DE_ACTOR>
-    // func_02068dec	<IF_LAST_LETTER_S_DE_TARGET><ELSE_NOT_LAST_LETTER_S_DE_TARGET><ENDIF_LAST_LETTER_S_DE_TARGET>
+    // See function definition for a full list.
     void SubstituteConditionals(char* input, char* output, unsigned char fontType);
 
-    // missing processing step 02069234 that handles tags like <LEADER>
-    // or <TMAP_SEC_1>, as well as some unknown stuff involving articles?
     void SubstituteNamesAndArticles(char* input, char* output, unsigned char fontType);
 
     // Replaces e.g. "<CAP>hello" with "Hello"
     void SubstituteCaps(char* input, char* output, unsigned char fontType);
 
-    // func_0206973c: "PAGE_T=" // declare page end, auto-advance after given time
-    // func_02069790: "PAGE>" // declare page end
-    // func_020697b8: "AUTO=" // also auto-advances, used with 'but the enemy are too stunned to move'
-    // func_0206980c: "ADD>" // maybe prevents box disappearing during cutscene? see e.g. Grand Lizzier
-    // func_02069834: "TIME=" // used to add a delay/block input for a time (used for quest completion)
-    // func_02069884: "PAD_WAIT>" // await input?
-    // func_020698ac: "PAD_T=" // ???
-    // func_020698fc: "PAD_WAIT_NOCUR>" // await input, don't show cursor/down arrow
-    // func_02069924: "WIN_ON>"
-    // func_0206994c: "WIN_OFF>"
-    // func_02069974: "CEN_ON>"
-    // func_0206999c: "CEN_OFF>"
-    // func_020699c4: "ALL_RECOVER="
-    // func_02069a4c: "ST="
-    // func_02069ae4: "YESNO>"
-    // func_02069b0c: "NOYES>"
-    // func_02069b34: "YESNO_NOTSE>"
-    // func_02069b5c: "YESNO_NOTSE_IIE>"
-    // func_02069b84: "UKEYAME>" // seems to be a variant of yes/no? used in quests
-    // func_02069bac: "LB_"
-    // func_02069be4: "JP_"
-    // func_02069c1c: "TURN="
-    // func_02069ce0: "QUEST_SE>" // accepting a quest?
-    // func_02069d08: "QUEST=" // makes quest appear on top screen?
-    // func_02069d6c: "QUEST_HAN>" // complete quest?
-    // func_02069d94: "QUEST_FAILED>"
-    // func_02069dbc: "/QUEST>"
-    // func_02069de4: "N_TURN>" // might mean 'don't turn'? (normally character turns toward player and stays that way)
-    // func_02069e0c: "END_R_TURN>"
-    // func_02069e34: "R_TURN>"
-    // func_02069e5c: "TURN_P>" // probably turn to player?
-    // func_02069e84: "EXC>" // exclamation/alert
-    // func_02069eac: "QES>" // question/confused
-    // func_02069ed4: "YES>"
-    // func_02069efc: "NO>"
-    // func_02069f24: "UKE>"
-    // func_02069f4c: "YAME>"
-    // func_02069f74: "END>"
-    // func_02069f9c: "CLOSE>"
-    // func_02069fc4: "SHAKE>" // shakes the text box (see e.g. heavy hatchet quest, aquila gets kafrizzled)
+    // tags that directly correspond to a control word
     void SubstituteControlTags(char* input, char* output);
-    
-#ifdef jpn
+
+#elif defined(jpn)
     bool IsWordControl(unsigned short word) const;
     int GetControlWordNumExtraWords(unsigned short word) const;
-    void SubstituteJpnVariables(int fontSize, const char* input, char* output);
-    void SubstituteJpnTags(char* input, char* output);
+    void SubstituteVariableTags(int fontSize, const char* input, char* output);
+    void SubstituteGeneralTags(char* input, char* output);
     void AdvanceTextCursorTo(char** cursor, const char* target, unsigned int targetLength) const;
 #endif
 
@@ -911,79 +793,64 @@ public:
     char* HandleImmediateTags(char* input);
 
 #if defined(usa)
-    // usa: func_0206a974
     void LoadFirstPage(const char* fullMessage, int boxWidth);
 #elif defined(jpn)
     void LoadFirstPage(const char* fullMessage);
 #endif
 
-    // usa: func_0206aa28
     void CopyPage();
+
 #ifdef usa
-    // usa: func_0206abf8
     int GetControlWordNumExtraWords(const char* input) const;
 #endif
-    // usa: func_0206ac6c
     bool IsNextCharacterControl(const char* input) const;
 #if defined(usa)
-    // usa: func_0206ac94
-    // might be supposed to take unsigned char* input
     char* FindControlCharacter(unsigned short control, char* input) const;
 #elif defined(jpn)
     unsigned short* FindControlCharacter(unsigned short control, unsigned short* input) const;
 #endif
 
-    // usa: func_0206ad74
     void ComputeSpeaker();
 
-    // usa: func_0206b104
     void ReleaseMainMessageGlyphs();
 #if defined(usa)
-    // usa: func_0206b198
     // decreases the refcount for a character (glyph allocation index or control)
-    void ReleaseGlyphByIndex(unsigned short ch);
+    void ReleaseGlyphByHandle(unsigned short ch);
 #elif defined(jpn)
-    void ReleaseGlyphByIndex(unsigned char fontSize, unsigned short ch);
+    void ReleaseGlyphByHandle(unsigned char fontSize, unsigned short ch);
 #endif
-    // usa: func_0206b224
+
     void LoadNextPage();
+
 #if defined(usa)
-    // usa: func_0206b2c8
     // Specify the response as a control word (e.g. 0xff14 for yes)
     void SubmitQuestionResponse(unsigned short response, char* searchStart);
-    // usa: func_0206b37c
     int MeasureLine(const char* text) const;
 #elif defined(jpn)
     void SubmitQuestionResponse(unsigned short response, unsigned short* searchStart);
     int MeasureLine(const unsigned short* text) const;
 #endif
 
-    
-    // usa: func_0206b528
     void InternalGetLineCenteringOffsets(int* outXs, int* outYs) const;
-    // usa: func_0206b61c
-    // bit speculative as I haven't seen this called anywhere
+    // seems to be an unused feature, text scrolls up a single line and 
+    // then the next one shows
     void AdvanceLine();
 
-    // usa: func_0206b6b8
     // text in middle of screen e.g. Celestria in finale
     void CenterTextVertical();
 
-    // usa: func_0206b7b0
     void PositionOptionDialogue();
 
-    // usa: func_0206b804
     void GetBoxShakeOffset(int* outX, int* outY);
 
-    // usa: func_0206b974
-    void CalculateNewlines(bool arg2, char* input, char* output, int boxWidth,
+#ifdef usa
+    void CalculateNewlines(bool countLineBreaks, char* input, char* output, int boxWidth,
         int margin, bool useNewlineControl, unsigned char fontType);
+#endif
 };
 
-void CapitalizeFirstGlyph(const char* input, char* output, int fontIndex);
-
 #if defined(usa)
-// these need to go somewhere else I think
+void CapitalizeFirstGlyph(const char* input, char* output, int fontIndex);
 void BlitGlyphTo4BitPixelBuffer(int x, int y, const VarWidthGlyph* glyph, unsigned char* dstBuffer,
     int bufferW, int bufferH, unsigned char color, unsigned char fontIndex);
 #elif defined(jpn)
