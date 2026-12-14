@@ -12,7 +12,7 @@
 // we still need to include this file because of Vector3i::operator= being
 // implicitly defined here, so use this to include all the other functions 
 // defined after it (a very incomplete list atm)
-// #define ZONE3D_EXPERIMENTAL
+//#define ZONE3D_EXPERIMENTAL
 
 #if defined(jpn)
 #define func_02011584 func_020112f4
@@ -196,7 +196,11 @@ void Zone3D::SwitchZone(int newID, int)
     mapListLoadHandle_ = loader->QueueLoadFile(data_020ef0f0, NULL);
 }
 
-// implicitly defined Vector3i::operator=(const Vector3i&)
+// fake function, optimized out by linker but stops operator= being inlined above
+void force_emission_of_vector3_copy_assignment_operator(Vector3fix* a)
+{
+    *a = *a;
+}
 
 #ifdef ZONE3D_EXPERIMENTAL
 
@@ -306,7 +310,7 @@ bool Zone3D::UnpackMapAMBL()
                     {
                         SafeAllocator* alloc = pAllocator_68_;
                         unsigned int decompressedSize;
-                        const void* decompressed = DecompressLZ77FileIntoScratchSpace(*alloc, innerFilePtr, decompressedSize);
+                        const void* decompressed = DecompressLZ77FileIntoScratchSpace(alloc, innerFilePtr, &decompressedSize);
                         // this call is responsible for setting the top-screen map
                         func_0205e104(mapListInfo_.maybeModelName, alloc, decompressed, decompressedSize);
                     }
@@ -340,7 +344,7 @@ bool Zone3D::ProcessBMBLFile(const void* filedata, unsigned int /*filesize*/)
 {
     SafeAllocator* allocator = pAllocator_68_;
     unsigned int decompressedLength;
-    void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+    void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
     Zone3D_StructPtr_8* ptr8 = pUnknownStruct_8_;
 
     bFeatures_.Reset();
@@ -354,7 +358,7 @@ bool Zone3D::ProcessBPOSFile(const void* filedata, unsigned int /*filesize*/)
 {
     SafeAllocator* allocator = pAllocator_68_;
     unsigned int decompressedLength;
-    void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+    void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
     Zone3D_StructPtr_8* ptr8 = pUnknownStruct_8_;
 
     bFeatures_.LoadFromScript(allocator, decompressed, decompressedLength);
@@ -366,7 +370,7 @@ bool Zone3D::ProcessBATSFile(const void* filedata, unsigned int /*filesize*/)
 {
     SafeAllocator* allocator = pAllocator_68_;
     unsigned int decompressedLength;
-    void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+    void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
     lighting_.Initialize();
     lighting_.LoadFromScript(decompressed, decompressedLength, allocator);
     return true;
@@ -375,7 +379,7 @@ bool Zone3D::ProcessBATSFile(const void* filedata, unsigned int /*filesize*/)
 bool Zone3D::ProcessNSBTXFile(const void* filedata, unsigned int filesize, const char* filename)
 {
     SafeAllocator* allocator = pAllocator_68_;
-    void* graphicsPtr = unknown_ptr_50_;
+    TextureArena* graphicsPtr = textureArena_50_;
 
     Model3DListNode* modelNode = (Model3DListNode*)allocator->Allocate(sizeof(Model3DListNode));
     if (modelNode != NULL)
@@ -391,26 +395,26 @@ bool Zone3D::ProcessNSBTXFile(const void* filedata, unsigned int filesize, const
             modelNode->pNext_ = firstModel_418_;
             firstModel_418_ = modelNode;
             unsigned int decompressedLength;
-            void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+            void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
             if (decompressed != NULL)
             {
-                func_0207df90(graphicsPtr);
+                graphicsPtr->Restore();
                 modelNode->model_.SetRawFile(decompressed, decompressedLength);
                 modelNode->model_.ClearRawFileCache();
                 modelNode->model_.ProcessRawFile(Model3D::TextureStagingMode_Immediate);
-                func_0207dfac(graphicsPtr);
-                NSBXXTex* texture = modelNode->model_.GetTEX0();
+                graphicsPtr->Save();
+                Nitro3DTextureSet* texture = modelNode->model_.GetTEX0();
                 if (texture != NULL)
                 {
-                    textureImageMemory_ += NSBXX_Tex_GetBlock1Length(texture);
-                    texturePaletteMemory_ += NSBXX_Tex_GetBlock4Length(texture);
+                    textureImageMemory_ += Nitro3D_GetTextureBlock1Length(texture);
+                    texturePaletteMemory_ += Nitro3D_GetTextureBlock4Length(texture);
                 }
                 bool success = false;
                 if (texture != 0)
                 {
                     // bit weird, but I guess block 1 starts right after the metadata ends
-                    unsigned int textureMetadataLength = texture->block1Offset_;
-                    NSBXXTex* copyOfpVar5 = (NSBXXTex*)allocator->Allocate(textureMetadataLength);
+                    unsigned int textureMetadataLength = texture->block1Offset;
+                    Nitro3DTextureSet* copyOfpVar5 = (Nitro3DTextureSet*)allocator->Allocate(textureMetadataLength);
                     if (copyOfpVar5 != NULL)
                     {
                         memcpy(copyOfpVar5, texture, textureMetadataLength);
@@ -552,7 +556,7 @@ bool Zone3D::ProcessBMDJFile(const void* filedata, unsigned int filesize, ZoneFe
     newStruct->unknown_0_ = misc->unk_0;
     newStruct->vec_48_ = misc->vector_4.vec;
     unsigned int decompressedLength;
-    void* decompressed = DecompressLZ77FileIntoScratchSpace(*allocator, filedata, decompressedLength);
+    void* decompressed = DecompressLZ77FileIntoScratchSpace(allocator, filedata, &decompressedLength);
     if (decompressed == NULL)
         return false;
 
@@ -566,17 +570,17 @@ bool Zone3D::ProcessAtmosphericEffects()
 {
     if (!atmosphericEffects_.IsArchiveLoaded())
         return false;
-    atmosphericEffects_.ProcessArchive(&atmosphericEffects_, pAllocator_68_, unknown_ptr_50_);
+    atmosphericEffects_.ProcessArchive(&atmosphericEffects_, pAllocator_68_, textureArena_50_);
     for (AtmosphericEffect* effect = atmosphericEffects_.GetFirstEffect();
         effect != NULL; effect = effect->pNext_)
     {
         if (effect->object_.pModel_ == NULL)
             continue;
-        NSBXXTex* tex0 = effect->object_.pModel_->GetTEX0();
+        Nitro3DTextureSet* tex0 = effect->object_.pModel_->GetTEX0();
         if (tex0 == NULL)
             continue;
-        textureImageMemory_ += NSBXX_Tex_GetBlock1Length(tex0);
-        texturePaletteMemory_ += NSBXX_Tex_GetBlock4Length(tex0);
+        textureImageMemory_ += Nitro3D_GetTextureBlock1Length(tex0);
+        texturePaletteMemory_ += Nitro3D_GetTextureBlock4Length(tex0);
     }
     return true;
 }

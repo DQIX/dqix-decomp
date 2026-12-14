@@ -243,10 +243,6 @@ src/Grotto/Main/FloorMap.cpp:
     complete
     .text start:0x02092644 end:0x02092a74
 
-src/System/SceneOverlays.cpp:
-    complete
-    .text start:0x020a18f4 end:0x020a1940
-
 src/Grotto/Main/TreasureMapDataStructs.cpp:
     complete
     .text start:0x020a3a34 end:0x020a3ee4

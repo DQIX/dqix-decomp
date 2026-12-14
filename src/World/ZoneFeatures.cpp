@@ -2,7 +2,7 @@
 #include "World/Zone3D.h"
 #include "Resource/Script.h"
 #include "GameState/GameState.h"
-#include "System/Memory.h"
+#include "NitroSDK/Memory.h"
 
 #if defined(jpn)
 #define data_020ef388 data_020ef2c4

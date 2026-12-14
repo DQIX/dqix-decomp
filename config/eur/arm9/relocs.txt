@@ -10,7 +10,6 @@ from:0x02000910 kind:arm_call to:0x0200edc8 module:main
 from:0x02000930 kind:load to:0x027e0000 module:dtcm
 from:0x02000948 kind:load to:0x01ff8000 module:itcm
 from:0x0200094c kind:load to:0x02000c9c module:main
-from:0x02000b74 kind:load to:0x027e0021 module:dtcm
 from:0x02000b7c kind:load to:0x027e0000 module:dtcm
 from:0x02000ba0 kind:load to:0x020f4600 module:main
 from:0x02000ba4 kind:load to:0x020f4618 module:main
@@ -22781,7 +22780,7 @@ from:0x020c6970 kind:arm_call to:0x020c970c module:main
 from:0x020c6994 kind:arm_call to:0x020c9720 module:main
 from:0x020c69bc kind:arm_call to:0x020c78a8 module:main
 from:0x020c69d0 kind:load to:0x027e0000 module:dtcm
-from:0x020c69d4 kind:load to:0x027e0060 module:dtcm
+from:0x020c69d4 kind:load to:0x027e0000 add:0x60 module:dtcm
 from:0x020c6a48 kind:arm_call to:0x020c6cfc module:main
 from:0x020c6a50 kind:load to:0x0211127c module:main
 from:0x020c6a54 kind:load to:0x020f2274 module:main
@@ -22796,7 +22795,7 @@ from:0x020c6ab0 kind:load to:0x020c69dc module:main
 from:0x020c6ac0 kind:load to:0x020c69dc module:main
 from:0x020c6ad0 kind:load to:0x020c69dc module:main
 from:0x020c6ae0 kind:load to:0x020c69dc module:main
-from:0x020c6af8 kind:load to:0x027e0060 module:dtcm
+from:0x020c6af8 kind:load to:0x027e0000 add:0x60 module:dtcm
 from:0x020c6b7c kind:load to:0x027e0000 module:dtcm
 from:0x020c6b80 kind:load to:0x0211127c module:main
 from:0x020c6c08 kind:load to:0x027e0000 module:dtcm
@@ -27231,11 +27230,6 @@ from:0x020e933c kind:load to:0x020bbc04 module:main
 from:0x020e9340 kind:load to:0x020bbc30 module:main
 from:0x020e9344 kind:load to:0x020bbc3c module:main
 from:0x020e93b0 kind:load to:0x022001ee module:overlay(32)
-from:0x020ea300 kind:load to:0x02270fdb module:overlays(31,32)
-from:0x020ea304 kind:load to:0x02210fdc module:overlay(32)
-from:0x020ec5b0 kind:load to:0x020ef022 module:main
-from:0x020ec5bc kind:load to:0x0221f024 module:overlay(32)
-from:0x020ec5c0 kind:load to:0x0227f025 module:overlays(31,32)
 from:0x020ed94c kind:load to:0x021701db module:overlay(4)
 from:0x020ee688 kind:load to:0x020da084 module:main
 from:0x020ee9e0 kind:load to:0x020f2ca4 module:main

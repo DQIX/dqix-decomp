@@ -185,7 +185,7 @@ void Zone3D_BMDJStruct::ScriptData::Load(SafeAllocator *alloc, const void *scrip
     {
         BackgroundLoader::AddLockGlobal();
         externalFile = true;
-        script = LoadFileIntoMemory(NULL, data_0211e33c, &localLength);
+        script = LoadFileIntoMemory(NULL, g_fileScratchSpace, &localLength);
     }
     if (script != NULL)
     {
