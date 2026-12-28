@@ -74,7 +74,6 @@ extern "C"
     int func_02046b60(void*, int);
 
     int func_020546a8(PartyMember*);
-    void func_0205c840(void*);
 
     void func_0205e944(void*, int);
     // play sound effect?

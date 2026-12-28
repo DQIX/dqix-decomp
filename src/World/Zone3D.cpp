@@ -20,7 +20,6 @@
 #define func_0208a9b4 func_0208b2a8
 #define func_02094d00 func_02096950
 #define func_02099950 func_0209b684
-#define func_020de848 func_020e01c4
 
 #define data_020ef0f0 data_020ef02c
 #endif
@@ -38,7 +37,6 @@ extern "C"
     Zone3D_StructPtr_8* func_02099950(void*, int id);
 
     void func_020c9be0(); // abort() or similar
-    void func_020de848(void*);
 
     void func_02013490(void*);
     void func_02013750(Zone3D*, bool);
@@ -142,7 +140,7 @@ void Zone3D::SwitchZone(int newID, int)
 
     atmosphericEffects_.Reset();
     lighting_.Reset();
-    func_020de848(&unknown_struct_2754_[0]);
+    itemData_2754_.Reset();
 
     pUnknownStruct_8_ = func_02099950(uVar3, newID);
     unknown_4_ = pUnknownStruct_8_->unknown_2_;

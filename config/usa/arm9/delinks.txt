@@ -521,8 +521,8 @@ src/Filesystem/GPCSignatures.cpp:
 
 src/Resource/ResourceMutex.cpp:
     complete
-    .bss start:0x0214e4a8 end:0x0214e4c8
     .text start:0x020d96b0 end:0x020d97a8
+    .bss start:0x0214e4a8 end:0x0214e4c8
 
 src/Graphics/VRAMStaging.cpp:
     complete
@@ -533,6 +533,9 @@ src/Resource/ItemAbilityStrings.cpp:
     complete
     .text start:0x020dcf7c end:0x020dd11c
     .data start:0x020f296c end:0x020f29dc
+
+src/Resource/ItemData.cpp:
+    .text start:0x020de31c end:0x020df774
 
 src/Resource/StringList.cpp:
     complete
