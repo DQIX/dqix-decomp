@@ -2905,8 +2905,8 @@ void TextManager::SubstituteNamesAndArticles(char *input, char *argOutput, unsig
                 PartyMember* member = (PartyMember*)GameState::GetInstance()->GetObject100(partyMemberIndex_);
                 if (member != NULL)
                 {
-                    EquippedWeaponData* weaponData = &member->partyMemberStats_->weaponData_;
-                    if (weaponData != NULL && weaponData->weaponID > 0 && weaponData->unknown_8_0 == 0)
+                    ItemData* weaponData = &member->partyMemberStats_->equippedItemData_[8];
+                    if (weaponData != NULL && weaponData->maybeItemID_18 > 0 && weaponData->itemType == 0)
                         output += sprintf(output, weaponData->name);
                 }
             }

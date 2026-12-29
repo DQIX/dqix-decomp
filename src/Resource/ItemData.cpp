@@ -27,6 +27,16 @@ bool CopyAndAppendSingleEntry(SafeAllocator* alloc, ItemDataNAT* outputContainer
     const ItemDataNAT* inputContainer, const ItemData* inputEntry);
 bool CopySingleEntry(ItemDataNAT*, ItemData*, const ItemDataNAT*, const ItemData*);
 
+static inline ItemData* AllocateItemData(SafeAllocator* alloc, int numEntries, int numExtraEntries)
+{
+#ifdef __MWERKS__
+    return (ItemData*)alloc->Allocate((numEntries + numExtraEntries) * sizeof(ItemData));
+#else
+    // ItemData and ItemDataExtended can be different sizes on other compilers
+    return (ItemData*)alloc->Allocate(numEntries * sizeof(ItemData) + numExtraEntries * sizeof(ItemDataExtended));
+#endif
+}
+
 static int IDPredicate(const ItemData* entry)
 {
     return entry->maybeItemID_18;
@@ -233,10 +243,8 @@ bool FilterItemsByID(SafeAllocator* alloc, ItemDataNAT* output, const ItemDataNA
                 numExtraMatchingEntries++;
         }
 
-        // doesn't this allocate the wrong number? We really need
-        // numMatchingEntries + numExtraMatchingEntries
-        outEntries = (ItemData*)alloc->Allocate(
-            (numMatchingEntries + copyOfNumIDs) * sizeof(ItemData));
+        // bug: we allocate the wrong number (but I think we allocate too many)
+        outEntries = AllocateItemData(alloc, numMatchingEntries, copyOfNumIDs);
         output->header_.numEntries_ = numMatchingEntries;
         output->header_.numExtraEntries_ = numExtraMatchingEntries;
         output->entries_ = outEntries;
@@ -366,8 +374,7 @@ bool FilterItemsByTypeSubtype(SafeAllocator* alloc, ItemDataNAT* output, const I
         }
 
         inEntries = input->entries_;
-        outEntries = (ItemData*)alloc->Allocate(
-            (numMatchingEntries + numExtraMatchingEntries) * sizeof(ItemData));
+        outEntries = AllocateItemData(alloc, numMatchingEntries, numExtraMatchingEntries);
         output->header_.numEntries_ = numMatchingEntries;
         output->header_.numExtraEntries_ = numExtraMatchingEntries;
         output->entries_ = outEntries;
@@ -406,7 +413,6 @@ bool CopyAndAppendSingleEntry(SafeAllocator* alloc, ItemDataNAT* outputContainer
     ItemData* outputEntry, ItemDataExtended** ppOutputExtraEntry,
     const ItemDataNAT* inputContainer, const ItemData* inputEntry)
 {
-
     memcpy(outputEntry, inputEntry, sizeof(ItemData));
     if (inputEntry->name != NULL)
         outputEntry->name = func_020da150(alloc, inputEntry->name);

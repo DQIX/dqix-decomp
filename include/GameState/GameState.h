@@ -44,13 +44,8 @@ public:
     uint64_t mainTimestamp_; // current timestamp - this one is used for chest timer
     uint64_t altTimestamp_; // not sure about usage
 
-    // note: from looking at func_020108f0, see there's an array of 4 objects
-    // of size 0x964 each starting at offset 0x474. May be data for each party member
-#if defined(usa)
-    char unk_3f8[0x2a04 - 0x3f8];
-#elif defined(jpn)
-    char unk_3f8[0x27a4 - 0x3f8];
-#endif
+    char unk_3f8[0x474 - 0x3f8];
+    PartyMemberStats partyMemberStats_[4];
     PartyState partyState_;
     
     char unk_569c[0x85];

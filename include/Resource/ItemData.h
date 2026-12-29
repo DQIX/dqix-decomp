@@ -18,11 +18,13 @@ extern "C"
     void func_020836e4(void*, const void*);
 }
 
+// sizeof == 0x20
 struct ItemDataExtended
 {
     char unk[0x20];
 };
 
+// sizeof == 0x20
 struct ItemData
 {
     ItemDataExtended* extra;

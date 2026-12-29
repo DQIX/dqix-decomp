@@ -9,7 +9,7 @@
 
 extern "C"
 {
-    EquippedWeaponData* func_02054000(PartyMember*);
+    ItemData* func_02054000(PartyMember*);
 }
 
 void EquipmentBag::Reset()
@@ -388,10 +388,10 @@ bool EquipmentBag::GetAvailableWeapons(int memberID, int type, short* outIDs, sh
     if (member == NULL)
         return true;
 
-    EquippedWeaponData* weaponData = func_02054000(member);
+    ItemData* weaponData = func_02054000(member);
     short currentWeaponID = -1;
-    if (weaponData != NULL && weaponData->unknown_8_4 <= 11)
-        currentWeaponID = weaponData->weaponID;
+    if (weaponData != NULL && weaponData->itemSubtype <= 11)
+        currentWeaponID = weaponData->maybeItemID_18;
 
     short numValid = 0;
 
