@@ -23,16 +23,16 @@ bool FilterItemsByTypeSubtype(SafeAllocator* alloc, ItemDataNAT* output, const I
     const unsigned char* types, short numTypes, const unsigned char* subtypes, short numSubtypes);
 
 bool CopyAndAppendSingleEntry(SafeAllocator* alloc, ItemDataNAT* outputContainer,
-    ItemDataNAT::Entry* outputEntry, ItemDataNAT::ExtraEntry** ppOutputExtraEntry,
-    const ItemDataNAT* inputContainer, const ItemDataNAT::Entry* inputEntry);
-bool CopySingleEntry(ItemDataNAT*, ItemDataNAT::Entry*, const ItemDataNAT*, const ItemDataNAT::Entry*);
+    ItemData* outputEntry, ItemDataExtended** ppOutputExtraEntry,
+    const ItemDataNAT* inputContainer, const ItemData* inputEntry);
+bool CopySingleEntry(ItemDataNAT*, ItemData*, const ItemDataNAT*, const ItemData*);
 
-static int IDPredicate(const ItemDataNAT::Entry* entry)
+static int IDPredicate(const ItemData* entry)
 {
     return entry->maybeItemID_18;
 }
 
-int ConvertOffsetsToPointers(ItemDataNAT* nat, ItemDataNAT::Entry* entry)
+int ConvertOffsetsToPointers(ItemDataNAT* nat, ItemData* entry)
 {
     entry->name = nat->FixStringPointer(entry->name, NULL);
     return true;
@@ -40,12 +40,12 @@ int ConvertOffsetsToPointers(ItemDataNAT* nat, ItemDataNAT::Entry* entry)
 
 bool ItemDataNAT::FixExtraPointers()
 {
-    ExtraEntry* extraEntries = (ExtraEntry*)(entries_ + header_.numEntries_);
-    Entry* loopEntry = entries_;
+    ItemDataExtended* extraEntries = (ItemDataExtended*)(entries_ + header_.numEntries_);
+    ItemData* loopEntry = entries_;
     int numEntries = header_.numEntries_;
     for (int i = 0; i < numEntries; i++)
     {
-        ExtraEntry* loopExtraEntry = NULL;
+        ItemDataExtended* loopExtraEntry = NULL;
         if ((int)loopEntry->extra != -1)
         {
             loopExtraEntry = extraEntries + (int)loopEntry->extra;
@@ -65,7 +65,7 @@ bool ItemDataNAT::ConfigureDebugItems()
     const short* pItemID = data_020ee794;
     for (int i = 0; i < 2; i++, pItemID++)
     {
-        Entry* entry = BinarySearch(*pItemID, &IDPredicate);
+        ItemData* entry = BinarySearch(*pItemID, &IDPredicate);
         if (entry != NULL)
             entry->unknown_16 = 0xfc;
     }
@@ -121,7 +121,7 @@ bool ItemDataList::LoadAllItemData(SafeAllocator* alloc, const void* argData, un
         if (tableSize == 0)
             natBase_.entries_ = NULL;
         else 
-            natBase_.entries_ = (ItemDataNAT::Entry*)alloc->Allocate(tableSize);
+            natBase_.entries_ = (ItemData*)alloc->Allocate(tableSize);
 
         if (stringSize == 0)
             natBase_.stringData_ = NULL;
@@ -150,10 +150,10 @@ bool ItemDataList::LoadItemDataByID(SafeAllocator* alloc,
 }
 
 bool ItemDataList::LoadItemDataByID(SafeAllocator* alloc, 
-    void* data, unsigned int length, const short* ids, short numIDs)
+    void* data, unsigned int length, const short* ids, unsigned short numIDs)
 {
     memset(&natBase_, 0, sizeof(ItemDataNAT));
-    if (alloc == NULL || data == NULL || length == 0 || ids == NULL || (unsigned short)numIDs == 0)
+    if (alloc == NULL || data == NULL || length == 0 || ids == NULL || numIDs == 0)
         return false;
     ItemDataNAT tempNat;
     tempNat.LoadFromOwnedMemory(data, length);
@@ -181,7 +181,7 @@ bool ItemDataList::LoadItemDataByType(SafeAllocator *alloc, void *data,
     return success;
 }
 
-ItemDataNAT::Entry* ItemDataList::Search(short targetID)
+ItemData* ItemDataList::Search(short targetID)
 {
     if (targetID < 0)
         return NULL;
@@ -198,7 +198,7 @@ bool FilterItemsByID(SafeAllocator* alloc, ItemDataNAT* output, const ItemDataNA
     if (output == NULL || input == NULL || ids == NULL || numIDs == 0)
         return false;
     
-    ItemDataNAT::Entry* outEntries = output->entries_;
+    ItemData* outEntries = output->entries_;
     if (input->entries_ == NULL)
         return false;
 
@@ -213,7 +213,7 @@ bool FilterItemsByID(SafeAllocator* alloc, ItemDataNAT* output, const ItemDataNA
             short currentID = *loopID;
             if (currentID < 0)
                 continue;
-            const ItemDataNAT::Entry* result = input->BinarySearch(currentID, &IDPredicate);
+            const ItemData* result = input->BinarySearch(currentID, &IDPredicate);
             if (result == NULL)
                 continue;
             bool isDuplicate = false;
@@ -235,8 +235,8 @@ bool FilterItemsByID(SafeAllocator* alloc, ItemDataNAT* output, const ItemDataNA
 
         // doesn't this allocate the wrong number? We really need
         // numMatchingEntries + numExtraMatchingEntries
-        outEntries = (ItemDataNAT::Entry*)alloc->Allocate(
-            (numMatchingEntries + copyOfNumIDs) * sizeof(ItemDataNAT::Entry));
+        outEntries = (ItemData*)alloc->Allocate(
+            (numMatchingEntries + copyOfNumIDs) * sizeof(ItemData));
         output->header_.numEntries_ = numMatchingEntries;
         output->header_.numExtraEntries_ = numExtraMatchingEntries;
         output->entries_ = outEntries;
@@ -250,7 +250,7 @@ bool FilterItemsByID(SafeAllocator* alloc, ItemDataNAT* output, const ItemDataNA
     int maybeCapacity = numIDs;
     output->header_.unknown_4_ = maybeCapacity;
     output->header_.unknown_6_ = output->header_.numExtraEntries_;
-    ItemDataNAT::ExtraEntry* pOutExtraEntries = (ItemDataNAT::ExtraEntry*)
+    ItemDataExtended* pOutExtraEntries = (ItemDataExtended*)
         (alloc != NULL ? outEntries + maybeCapacity : NULL);
     output->header_.numExtraEntries_ = 0;
     numCopied = 0;
@@ -259,7 +259,7 @@ bool FilterItemsByID(SafeAllocator* alloc, ItemDataNAT* output, const ItemDataNA
     for (lookupPosition = 0; lookupPosition < maybeCapacity; lookupPosition++, loopID++)
     {
         short currentID = *loopID;
-        const ItemDataNAT::Entry* result = NULL;
+        const ItemData* result = NULL;
         if (currentID >= 0)
             result = input->BinarySearch(currentID, &IDPredicate);
         if (result == NULL)
@@ -305,7 +305,7 @@ bool FilterItemsByID(SafeAllocator* alloc, ItemDataNAT* output, const ItemDataNA
         output->SortEntries(&IDPredicate);
 
     int maybeFinalCapacity = output->header_.unknown_4_;
-    ItemDataNAT::ExtraEntry* loopExtra = (ItemDataNAT::ExtraEntry*)
+    ItemDataExtended* loopExtra = (ItemDataExtended*)
         (output->entries_ + output->header_.numEntries_);
     for (int i = output->header_.numEntries_; i < maybeFinalCapacity; i++, loopExtra++)
         func_020de1d4(loopExtra);
@@ -319,8 +319,8 @@ bool FilterItemsByTypeSubtype(SafeAllocator* alloc, ItemDataNAT* output, const I
         ((types == NULL || numTypes == 0) && (subtypes == NULL || numSubtypes == NULL)))
         return false;
 
-    ItemDataNAT::Entry* outEntries = output->entries_;
-    const ItemDataNAT::Entry* inEntries = input->entries_;
+    ItemData* outEntries = output->entries_;
+    const ItemData* inEntries = input->entries_;
     if (inEntries == NULL)
         return false;
 
@@ -356,9 +356,9 @@ bool FilterItemsByTypeSubtype(SafeAllocator* alloc, ItemDataNAT* output, const I
         int numExtraMatchingEntries = 0;
         for (int i = 0; i < numInputEntries; i++, inEntries++)
         {
-            if (!(typeBitmask & (1 << inEntries->unknown_8_0)))
+            if (!(typeBitmask & (1 << inEntries->itemType)))
                 continue;
-            if (!((1 << (inEntries->unknown_8_4 & 0x1f)) & subtypeBitmask[0]))
+            if (!((1 << (inEntries->itemSubtype & 0x1f)) & subtypeBitmask[0]))
                 continue;
             numMatchingEntries++;
             if (inEntries->extra != NULL)   
@@ -366,8 +366,8 @@ bool FilterItemsByTypeSubtype(SafeAllocator* alloc, ItemDataNAT* output, const I
         }
 
         inEntries = input->entries_;
-        outEntries = (ItemDataNAT::Entry*)alloc->Allocate(
-            (numMatchingEntries + numExtraMatchingEntries) * sizeof(ItemDataNAT::Entry));
+        outEntries = (ItemData*)alloc->Allocate(
+            (numMatchingEntries + numExtraMatchingEntries) * sizeof(ItemData));
         output->header_.numEntries_ = numMatchingEntries;
         output->header_.numExtraEntries_ = numExtraMatchingEntries;
         output->entries_ = outEntries;
@@ -380,15 +380,15 @@ bool FilterItemsByTypeSubtype(SafeAllocator* alloc, ItemDataNAT* output, const I
     output->header_.unknown_4_ = numMatchingEntries;
     output->header_.unknown_6_ = output->header_.numExtraEntries_;
 
-    ItemDataNAT::ExtraEntry* pOutExtraEntries = (ItemDataNAT::ExtraEntry*)
+    ItemDataExtended* pOutExtraEntries = (ItemDataExtended*)
         (alloc != NULL ? outEntries + numMatchingEntries : NULL);
     output->header_.numExtraEntries_ = 0;
     int numEntriesWritten = 0;
     for (int i = 0; i < numInputEntries; i++, inEntries++)
     {
-        if (!(typeBitmask & (1 << inEntries->unknown_8_0)))
+        if (!(typeBitmask & (1 << inEntries->itemType)))
             continue;
-        if (!((1 << (inEntries->unknown_8_4 & 0x1f)) & subtypeBitmask[0]))
+        if (!((1 << (inEntries->itemSubtype & 0x1f)) & subtypeBitmask[0]))
             continue;
         
         CopyAndAppendSingleEntry(alloc, output, outEntries, &pOutExtraEntries, input, inEntries);
@@ -403,11 +403,11 @@ bool FilterItemsByTypeSubtype(SafeAllocator* alloc, ItemDataNAT* output, const I
 }
 
 bool CopyAndAppendSingleEntry(SafeAllocator* alloc, ItemDataNAT* outputContainer,
-    ItemDataNAT::Entry* outputEntry, ItemDataNAT::ExtraEntry** ppOutputExtraEntry,
-    const ItemDataNAT* inputContainer, const ItemDataNAT::Entry* inputEntry)
+    ItemData* outputEntry, ItemDataExtended** ppOutputExtraEntry,
+    const ItemDataNAT* inputContainer, const ItemData* inputEntry)
 {
 
-    memcpy(outputEntry, inputEntry, sizeof(ItemDataNAT::Entry));
+    memcpy(outputEntry, inputEntry, sizeof(ItemData));
     if (inputEntry->name != NULL)
         outputEntry->name = func_020da150(alloc, inputEntry->name);
     else
@@ -416,12 +416,12 @@ bool CopyAndAppendSingleEntry(SafeAllocator* alloc, ItemDataNAT* outputContainer
 
     if (inputEntry->extra != NULL)
     {
-        ItemDataNAT::ExtraEntry* outExtraEntry = *ppOutputExtraEntry;
+        ItemDataExtended* outExtraEntry = *ppOutputExtraEntry;
         if (outExtraEntry != NULL)
         {
             outputEntry->extra = outExtraEntry;
             *ppOutputExtraEntry = outExtraEntry + 1;
-            memcpy(outputEntry->extra, inputEntry->extra, sizeof(ItemDataNAT::Entry));
+            memcpy(outputEntry->extra, inputEntry->extra, sizeof(ItemData));
             outputContainer->header_.numExtraEntries_++;
         }
     }
@@ -429,12 +429,12 @@ bool CopyAndAppendSingleEntry(SafeAllocator* alloc, ItemDataNAT* outputContainer
     return true;
 }
 
-bool CopySingleEntry(ItemDataNAT* outputContainer, ItemDataNAT::Entry* outputEntry,
-    const ItemDataNAT* inputContainer, const ItemDataNAT::Entry* inputEntry)
+bool CopySingleEntry(ItemDataNAT* outputContainer, ItemData* outputEntry,
+    const ItemDataNAT* inputContainer, const ItemData* inputEntry)
 {
     char* oldOutName = outputEntry->name;
-    ItemDataNAT::ExtraEntry* oldOutExtra = outputEntry->extra;
-    memcpy(outputEntry, inputEntry, sizeof(ItemDataNAT::Entry));
+    ItemDataExtended* oldOutExtra = outputEntry->extra;
+    memcpy(outputEntry, inputEntry, sizeof(ItemData));
     outputEntry->name = oldOutName;
     outputEntry->extra = oldOutExtra;
 
@@ -449,7 +449,7 @@ bool CopySingleEntry(ItemDataNAT* outputContainer, ItemDataNAT::Entry* outputEnt
 
     if (outputEntry->extra != NULL && inputEntry->extra != NULL)
     {
-        memcpy(outputEntry->extra, inputEntry->extra, sizeof(ItemDataNAT::ExtraEntry));
+        memcpy(outputEntry->extra, inputEntry->extra, sizeof(ItemDataExtended));
         outputContainer->header_.numExtraEntries_++;
     }
 

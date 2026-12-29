@@ -19,7 +19,9 @@ public:
     /* 0x0e10 */ short importantItemIDs_[94];
     /* 0x0ecc */ char importantItemCounts_[94];
 
-    /* 0x0f2a */ char unk_f2a[0x78 - 0x2a];
+    /* 0x0f2a */ char unk_f2a[0x6c - 0x2a];
+    /* 0x0f6c */ unsigned int gold_;
+    /* 0x0f70 */ char unk_f70[8];
     
     /* 0x0f78 */ unsigned char partyObjectIndices_[4];
     /* 0x0f7c */ unsigned char partySize_;

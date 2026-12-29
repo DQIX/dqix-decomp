@@ -14,7 +14,7 @@ void InventoryBag::Reset()
     capacity_ = 0;
 }
 
-bool InventoryBag::AddItem(short id, int count)
+bool InventoryBag::AddItem(short id, char count)
 {
     short* idArray = pItemIDs_;
     char* countArray = pItemCounts_;
@@ -53,7 +53,7 @@ bool InventoryBag::AddItem(short id, int count)
     return success;
 }
 
-bool InventoryBag::RemoveItem(short id, int count)
+bool InventoryBag::RemoveItem(short id, char count)
 {
     short* idArray = pItemIDs_;
     char* countArray = pItemCounts_;

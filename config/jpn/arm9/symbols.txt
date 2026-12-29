@@ -2821,17 +2821,17 @@ _ZNK12EquipmentBag19GetAvailableWeaponsEiiPsS0_ kind:function(arm,size=0x110) ad
 _ZN12EquipmentBag23TypeIndexToStorageIndexEj kind:function(arm,size=0x10) addr:0x0207d8cc
 _ZNK12EquipmentBag8FindItemEsj kind:function(arm,size=0x94) addr:0x0207d8dc
 _ZN12EquipmentBag14SetBagItemSlotEijsc kind:function(arm,size=0xb0) addr:0x0207d970
-func_0207da20 kind:function(arm,size=0x24) addr:0x0207da20
-func_0207da44 kind:function(arm,size=0xc) addr:0x0207da44
-func_0207da50 kind:function(arm,size=0xd8) addr:0x0207da50
-func_0207db28 kind:function(arm,size=0x240) addr:0x0207db28
-func_0207dd68 kind:function(arm,size=0x204) addr:0x0207dd68
-func_0207df6c kind:function(arm,size=0xcc) addr:0x0207df6c
-func_0207e038 kind:function(arm,size=0xc4) addr:0x0207e038
-func_0207e0fc kind:function(arm,size=0x3c) addr:0x0207e0fc
-func_0207e138 kind:function(arm,size=0x238) addr:0x0207e138
-func_0207e370 kind:function(arm,size=0x114) addr:0x0207e370
-func_0207e484 kind:function(arm,size=0x88) addr:0x0207e484
+_ZN10ItemHandle5ResetEv kind:function(arm,size=0x24) addr:0x0207da20
+_ZN10ItemHandle7DestroyEv kind:function(arm,size=0xc) addr:0x0207da44
+_ZN10ItemHandle16MarkItemAcquiredEPK8ItemData kind:function(arm,size=0xd8) addr:0x0207da50
+_ZN10ItemHandle32AcquireEverydayItemByPartyMemberEssibbb kind:function(arm,size=0x240) addr:0x0207db28
+_ZN10ItemHandle24AcquireEverydayItemInBagEssb kind:function(arm,size=0x204) addr:0x0207dd68
+_ZN10ItemHandle16AcquireEquipmentEsc kind:function(arm,size=0xcc) addr:0x0207df6c
+_ZN10ItemHandle20AcquireImportantItemEsc kind:function(arm,size=0xc4) addr:0x0207e038
+_ZN10ItemHandle11AcquireGoldEi kind:function(arm,size=0x3c) addr:0x0207e0fc
+_ZN10ItemHandle11AcquireItemEscb kind:function(arm,size=0x238) addr:0x0207e138
+_ZN10ItemHandle24AcquireLootAndGetMessageEiiPcb kind:function(arm,size=0x114) addr:0x0207e370
+_ZN10ItemHandle16LoadItemDataByIDEPKsi kind:function(arm,size=0x88) addr:0x0207e484
 func_0207e50c kind:function(arm,size=0xc) addr:0x0207e50c
 func_0207e518 kind:function(arm,size=0x28) addr:0x0207e518
 func_0207e540 kind:function(arm,size=0x34) addr:0x0207e540
@@ -3925,8 +3925,8 @@ func_020a2650 kind:function(arm,size=0x34) addr:0x020a2650
 func_020a2684 kind:function(arm,size=0x30) addr:0x020a2684
 _ZN12InventoryBag8PopulateEPsPct kind:function(arm,size=0xc) addr:0x020a26b4
 _ZN12InventoryBag5ResetEv kind:function(arm,size=0x14) addr:0x020a26c0
-_ZN12InventoryBag7AddItemEsi kind:function(arm,size=0xac) addr:0x020a26d4
-_ZN12InventoryBag10RemoveItemEsi kind:function(arm,size=0x58) addr:0x020a2780
+_ZN12InventoryBag7AddItemEsc kind:function(arm,size=0xac) addr:0x020a26d4
+_ZN12InventoryBag10RemoveItemEsc kind:function(arm,size=0x58) addr:0x020a2780
 _ZN12InventoryBag13CompressSpaceEs kind:function(arm,size=0x94) addr:0x020a27d8
 _ZNK12InventoryBag15GetItemPositionEs kind:function(arm,size=0x48) addr:0x020a286c
 _ZNK12InventoryBag12GetItemCountEs kind:function(arm,size=0x50) addr:0x020a28b4
@@ -5782,15 +5782,15 @@ func_020dfd28 kind:function(arm,size=0x20) addr:0x020dfd28
 func_020dfd48 kind:function(arm,size=0x28) addr:0x020dfd48
 func_020dfd70 kind:function(arm,size=0x130) addr:0x020dfd70
 func_020dfea0 kind:function(arm,size=0x48) addr:0x020dfea0
-_Z11IDPredicatePKN11ItemDataNAT5EntryE kind:function(arm,size=0x8) addr:0x020dfee8
-_Z24ConvertOffsetsToPointersP11ItemDataNATPNS_5EntryE kind:function(arm,size=0x3c) addr:0x020dfef0
+_Z11IDPredicatePK8ItemData kind:function(arm,size=0x8) addr:0x020dfee8
+_Z24ConvertOffsetsToPointersP11ItemDataNATP8ItemData kind:function(arm,size=0x3c) addr:0x020dfef0
 _ZN11ItemDataNAT16FixExtraPointersEv kind:function(arm,size=0x4c) addr:0x020dff2c
 _ZN11ItemDataNAT19ConfigureDebugItemsEv kind:function(arm,size=0x54) addr:0x020dff78
-_ZN11ItemDataNAT12BinarySearchEiPFiPKNS_5EntryEE kind:function(arm,size=0x78) addr:0x020dffcc
+_ZN11ItemDataNAT12BinarySearchEiPFiPK8ItemDataE kind:function(arm,size=0x78) addr:0x020dffcc
 _ZN11ItemDataNAT19LoadFromOwnedMemoryEPvj kind:function(arm,size=0x4c) addr:0x020e0044
-_ZN11ItemDataNAT7PrepareEPvPbPFiPS_PNS_5EntryEE kind:function(arm,size=0x90) addr:0x020e0090
+_ZN11ItemDataNAT7PrepareEPvPbPFiPS_P8ItemDataE kind:function(arm,size=0x90) addr:0x020e0090
 _ZN11ItemDataNAT12GetTableSizeEv kind:function(arm,size=0x2c) addr:0x020e0120
-_ZN11ItemDataNAT7ForEachEPFiPS_PNS_5EntryEE kind:function(arm,size=0x54) addr:0x020e014c
+_ZN11ItemDataNAT7ForEachEPFiPS_P8ItemDataE kind:function(arm,size=0x54) addr:0x020e014c
 _ZN12ItemDataListC1Ev kind:function(arm,size=0x24) addr:0x020e01a0
 _ZN12ItemDataList5ResetEv kind:function(arm,size=0x20) addr:0x020e01c4
 _ZN12ItemDataList7DestroyEv kind:function(arm,size=0x20) addr:0x020e01e4
@@ -5817,8 +5817,8 @@ func_020e0a6c kind:function(arm,size=0x50) addr:0x020e0a6c
 func_020e0abc kind:function(arm,size=0x54) addr:0x020e0abc
 _Z15FilterItemsByIDP13SafeAllocatorP11ItemDataNATPKS1_PKss kind:function(arm,size=0x3dc) addr:0x020e0b10
 _Z24FilterItemsByTypeSubtypeP13SafeAllocatorP11ItemDataNATPKS1_PKhsS6_s kind:function(arm,size=0x2a4) addr:0x020e0eec
-_Z24CopyAndAppendSingleEntryP13SafeAllocatorP11ItemDataNATPNS1_5EntryEPPNS1_10ExtraEntryEPKS1_PKS3_ kind:function(arm,size=0xb4) addr:0x020e1190
-_Z15CopySingleEntryP11ItemDataNATPNS_5EntryEPKS_PKS1_ kind:function(arm,size=0xa8) addr:0x020e1244
+_Z24CopyAndAppendSingleEntryP13SafeAllocatorP11ItemDataNATP8ItemDataPP16ItemDataExtendedPKS1_PKS3_ kind:function(arm,size=0xb4) addr:0x020e1190
+_Z15CopySingleEntryP11ItemDataNATP8ItemDataPKS_PKS1_ kind:function(arm,size=0xa8) addr:0x020e1244
 func_020e12ec kind:function(arm,size=0x5c) addr:0x020e12ec
 func_020e1348 kind:function(arm,size=0x8) addr:0x020e1348
 func_020e1350 kind:function(arm,size=0x90) addr:0x020e1350
@@ -6919,9 +6919,7 @@ s_lightingOpcodes kind:data(any) addr:0x020f0fa0 local
 s_zoneContainerOpcodes kind:data(any) addr:0x020f0fe0 local
 s_distributionOpcodes kind:data(any) addr:0x020f1008 local
 @stringBase0 kind:data(any) addr:0x020f1030 local
-data_020f1050 kind:data(any) addr:0x020f1050
-data_020f106e kind:data(any) addr:0x020f106e
-data_020f1094 kind:data(any) addr:0x020f1094
+@stringBase0 kind:data(byte[0x6f]) addr:0x020f1050 local
 data_020f10c0 kind:data(any) addr:0x020f10c0
 data_020f10e8 kind:data(any) addr:0x020f10e8
 data_020f1108 kind:data(any) addr:0x020f1108

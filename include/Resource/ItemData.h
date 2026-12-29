@@ -18,31 +18,37 @@ extern "C"
     void func_020836e4(void*, const void*);
 }
 
+struct ItemDataExtended
+{
+    char unk[0x20];
+};
+
+struct ItemData
+{
+    ItemDataExtended* extra;
+    char* name;
+    unsigned int itemType : 4; // item type? e.g. 4 = headgear
+    unsigned int itemSubtype : 5; // item subtype? e.g. 18 = helmet, 19 = hat
+    unsigned int unk_8_9 : 16;
+    unsigned int unknown_8_25 : 1;
+    unsigned int unk_8_26 : 6;
+    unsigned int unknown_c_0 : 12;
+    // game flag #(3190 + flagIDOffset) represents whether you've
+    // acquired this item or not
+    unsigned int flagIDOffset : 11; 
+    char unk_10[6];
+    short unknown_16;
+    short maybeItemID_18;
+    char unk_1a[0x6];
+};
+
 // This is similar to the NAT<> template but I can't figure out how to
 // make one consistent version, so here's an analogue instead
 class ItemDataNAT
 {
 public:
-    struct ExtraEntry
-    {
-        char unk[0x20];
-    };
-
-    struct Entry
-    {
-        ExtraEntry* extra;
-        char* name;
-        unsigned int unknown_8_0 : 4; // item type? e.g. 4 = headgear
-        unsigned int unknown_8_4 : 5; // item subtype? e.g. 18 = helmet, 19 = hat
-        unsigned int unknown_8_8 : 23;
-        char unk_c[10];
-        short unknown_16;
-        short maybeItemID_18;
-        char unk_1a[0x6];
-    };
-
-    typedef int (*Predicate)(const Entry*);
-    typedef int (*Visitor)(ItemDataNAT*, Entry*);
+    typedef int (*Predicate)(const ItemData*);
+    typedef int (*Visitor)(ItemDataNAT*, ItemData*);
 
     struct Header
     {
@@ -56,7 +62,7 @@ public:
     };
 
     Header header_;
-    Entry* entries_;
+    ItemData* entries_;
     char* stringData_;
 
     int GetNumEntries() const { return header_.numEntries_; }
@@ -68,8 +74,8 @@ public:
         int numExtra = header_.numExtraEntries_;
         int numMain = header_.numEntries_;
         int total = header_.hasExtra58_ ? 0x58 : 0;
-        total += numExtra * sizeof(Entry);
-        total += numMain * sizeof(Entry);
+        total += numExtra * sizeof(ItemData);
+        total += numMain * sizeof(ItemData);
         return total;
     }
     int GetStringSectionSize() const { return header_.stringSectionSize_; }
@@ -95,7 +101,7 @@ public:
         if (entries_ == NULL || GetNumEntries() == 0 || proc == NULL)
             return false;
         int numEntries = GetNumEntries();
-        Entry* loopEntry = entries_;
+        ItemData* loopEntry = entries_;
         for (int i = 0; i < numEntries; i++, loopEntry++)
         {
             proc(this, loopEntry);
@@ -110,7 +116,7 @@ public:
         if (data == NULL)
             return false;
         memcpy(&header_, data, sizeof(Header));
-        entries_ = (Entry*)((char*)data + sizeof(Header));
+        entries_ = (ItemData*)((char*)data + sizeof(Header));
         int stringOffset = GetTableSize() + sizeof(Header);
         stringData_ = (char*)data + stringOffset;
         if (IsInitialized())
@@ -124,9 +130,9 @@ public:
         return true;
     }
 
-    Entry* BinarySearch(int target, Predicate pred)
+    ItemData* BinarySearch(int target, Predicate pred)
     {
-        Entry* entries = entries_;
+        ItemData* entries = entries_;
 
         if (entries == NULL || (Predicate)pred == NULL)
             return NULL;
@@ -138,7 +144,7 @@ public:
         while (searchMin <= searchMax)
         {
             int candidateIndex = searchMin + ((searchMax - searchMin + 1) >> 1);
-            Entry* candidateEntry = &entries[candidateIndex];
+            ItemData* candidateEntry = &entries[candidateIndex];
             int outcome = pred(candidateEntry);
             if (outcome == target)
                 return candidateEntry;
@@ -151,12 +157,12 @@ public:
         return NULL;
     }
 
-    const Entry* BinarySearch(int target, Predicate pred) const
+    const ItemData* BinarySearch(int target, Predicate pred) const
     {
         return const_cast<ItemDataNAT*>(this)->BinarySearch(target, pred);
     }
 
-    Entry* LinearSearch(int target, Predicate pred)
+    ItemData* LinearSearch(int target, Predicate pred)
     {
         if (entries_ == NULL || (Predicate)pred == NULL)
             return NULL;
@@ -165,7 +171,7 @@ public:
         if (numEntries == 0)
             return NULL;
 
-        Entry* loopEntry = entries_;
+        ItemData* loopEntry = entries_;
         for (int i = 0; i < numEntries; i++, loopEntry++)
         {
             if (((Predicate)pred)(loopEntry) == target)
@@ -174,9 +180,9 @@ public:
         return NULL;
     }
 
-    static inline void SwapEntries(Entry* a, Entry* b)
+    static inline void SwapEntries(ItemData* a, ItemData* b)
     {
-        Entry tmp = *a;
+        ItemData tmp = *a;
         func_020836e4(a, b);
         func_020836e4(b, &tmp);
     }
@@ -194,7 +200,7 @@ public:
         while (true)
         {
             int backIndex = -1;
-            Entry* sortCursor = entries_ + lowerLimit;
+            ItemData* sortCursor = entries_ + lowerLimit;
             for (int fwdIndex = lowerLimit; fwdIndex < upperLimit; sortCursor++, fwdIndex++)
             {
                 if (pred(&sortCursor[0]) > pred(&sortCursor[1]))
@@ -207,10 +213,10 @@ public:
                 break;
             upperLimit = backIndex;
             int lastBackSwap = -1;
-            Entry* currentEntry = entries_ + upperLimit;
+            ItemData* currentEntry = entries_ + upperLimit;
             while (backIndex > lowerLimit)
             {
-                Entry* nextEntry = currentEntry - 1;
+                ItemData* nextEntry = currentEntry - 1;
                 if (pred(nextEntry) > pred(currentEntry))
                 {
                     lastBackSwap = backIndex;
@@ -245,10 +251,10 @@ public:
     bool LoadAllItemData(SafeAllocator* alloc, const void* data, unsigned int length);
     bool LoadItemDataByID(SafeAllocator* alloc, void* data, unsigned int length, short id);
     bool LoadItemDataByID(SafeAllocator* alloc, void* data, unsigned int length,
-        const short* ids, short numIDs);
+        const short* ids, unsigned short numIDs);
     bool LoadItemDataByType(SafeAllocator* alloc, void* data, unsigned int length, unsigned char type);
     bool LoadItemDataByType(SafeAllocator* alloc, void* data, unsigned int length,
         const unsigned char* types, short numTypes);
 
-    ItemDataNAT::Entry* Search(short targetID);
+    ItemData* Search(short targetID);
 };

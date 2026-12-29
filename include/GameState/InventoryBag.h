@@ -16,8 +16,8 @@ public:
     void Populate(short* ids, char* counts, unsigned short capacity);
     void Reset();
 
-    bool AddItem(short id, int count);
-    bool RemoveItem(short id, int count);
+    bool AddItem(short id, char count);
+    bool RemoveItem(short id, char count);
     void CompressSpace(short position);
     short GetItemPosition(short id) const;
     char GetItemCount(short id) const;

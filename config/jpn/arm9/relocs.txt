@@ -14882,8 +14882,8 @@ from:0x0207e444 kind:arm_call to:0x0207e0fc module:main
 from:0x0207e454 kind:arm_call to:0x02003c04 module:main
 from:0x0207e468 kind:arm_call to:0x02003c04 module:main
 from:0x0207e478 kind:load to:0x020f1050 module:main
-from:0x0207e47c kind:load to:0x020f106e module:main
-from:0x0207e480 kind:load to:0x020f1094 module:main
+from:0x0207e47c kind:load to:0x020f1050 add:0x1e module:main
+from:0x0207e480 kind:load to:0x020f1050 add:0x44 module:main
 from:0x0207e4a4 kind:arm_call to:0x02012b50 module:main
 from:0x0207e4b4 kind:arm_call to:0x02032028 module:main
 from:0x0207e4bc kind:arm_call to:0x020321c0 module:main

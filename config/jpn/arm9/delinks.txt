@@ -203,6 +203,11 @@ src/GameState/EquipmentBag.cpp:
     .text start:0x0207d090 end:0x0207da20
     .rodata start:0x020e8b10 end:0x020e8b60
 
+src/GameState/ItemHandle.cpp:
+    complete
+    .text start:0x0207da20 end:0x0207e50c
+    .data start:0x020f1050 end:0x020f10c0
+
 src/Graphics/TextureArena.cpp:
     complete
     .text start:0x0207ebc8 end:0x0207ede0
