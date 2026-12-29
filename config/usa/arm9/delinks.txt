@@ -220,6 +220,7 @@ src/Graphics/Model3D.cpp:
     complete
     .text start:0x0207e264 end:0x0207ed1c
 
+// true range is probably [02082828, 02086404)
 src/GameState/PartyMemberStats.cpp:
     complete
     .text start:0x02083834 end:0x020839dc
