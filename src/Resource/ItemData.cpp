@@ -39,7 +39,7 @@ static inline ItemData* AllocateItemData(SafeAllocator* alloc, int numEntries, i
 
 static int IDPredicate(const ItemData* entry)
 {
-    return entry->maybeItemID_18;
+    return entry->itemID;
 }
 
 int ConvertOffsetsToPointers(ItemDataNAT* nat, ItemData* entry)

@@ -34,13 +34,14 @@ struct ItemData
     unsigned int unk_8_9 : 16;
     unsigned int unknown_8_25 : 1;
     unsigned int unk_8_26 : 6;
-    unsigned int unknown_c_0 : 12;
+    unsigned int unk_c_0 : 12;
     // game flag #(3190 + flagIDOffset) represents whether you've
     // acquired this item or not
-    unsigned int flagIDOffset : 11; 
+    unsigned int flagIDOffset : 11;
+    unsigned int unk_c_23 : 9;
     char unk_10[6];
     short unknown_16;
-    short maybeItemID_18;
+    short itemID;
     char unk_1a[0x6];
 };
 
@@ -76,7 +77,7 @@ public:
         int numExtra = header_.numExtraEntries_;
         int numMain = header_.numEntries_;
         int total = header_.hasExtra58_ ? 0x58 : 0;
-        total += numExtra * sizeof(ItemData);
+        total += numExtra * sizeof(ItemDataExtended);
         total += numMain * sizeof(ItemData);
         return total;
     }

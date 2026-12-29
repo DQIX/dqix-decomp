@@ -2906,7 +2906,7 @@ void TextManager::SubstituteNamesAndArticles(char *input, char *argOutput, unsig
                 if (member != NULL)
                 {
                     ItemData* weaponData = &member->partyMemberStats_->equippedItemData_[8];
-                    if (weaponData != NULL && weaponData->maybeItemID_18 > 0 && weaponData->itemType == 0)
+                    if (weaponData != NULL && weaponData->itemID > 0 && weaponData->itemType == 0)
                         output += sprintf(output, weaponData->name);
                 }
             }

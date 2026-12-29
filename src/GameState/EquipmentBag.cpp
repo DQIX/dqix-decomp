@@ -391,7 +391,7 @@ bool EquipmentBag::GetAvailableWeapons(int memberID, int type, short* outIDs, sh
     ItemData* weaponData = func_02054000(member);
     short currentWeaponID = -1;
     if (weaponData != NULL && weaponData->itemSubtype <= 11)
-        currentWeaponID = weaponData->maybeItemID_18;
+        currentWeaponID = weaponData->itemID;
 
     short numValid = 0;
 
