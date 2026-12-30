@@ -94,12 +94,6 @@ bool ItemDataNAT::LoadFromOwnedMemory(void* data, unsigned int length)
     return FixExtraPointers();
 }
 
-void foo()
-{
-    ItemDataNAT nat;
-    nat.Prepare(0, 0, 0);
-}
-
 ItemDataList::ItemDataList()
 {
     Reset();
@@ -460,4 +454,10 @@ bool CopySingleEntry(ItemDataNAT* outputContainer, ItemData* outputEntry,
     }
 
     return true;
+}
+
+void fake_function_to_force_emission()
+{
+    ItemDataNAT nat;
+    nat.Prepare(0, 0, 0);
 }

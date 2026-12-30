@@ -27,7 +27,6 @@ extern const char* data_020f2a38;
 #endif
 
 #ifdef jpn
-extern char data_020f1094[];
 extern const char* data_020f2c98;
 #endif
 
