@@ -38,10 +38,10 @@ void EquipmentBag::Reset()
         EQUIPMENTBAG_CAPACITY_SHIELD,
         EQUIPMENTBAG_CAPACITY_TORSO,
         EQUIPMENTBAG_CAPACITY_LEGS,
-        EQUIPMENTBAG_CAPACITY_HEAD ,
+        EQUIPMENTBAG_CAPACITY_HEAD,
         EQUIPMENTBAG_CAPACITY_ARMS,
         EQUIPMENTBAG_CAPACITY_FEET,
-        EQUIPMENTBAG_CAPACITY_ACCESSORY,
+        EQUIPMENTBAG_CAPACITY_ACCESSORY
     };
 
     for (int i = 0; i < 8; i++)
@@ -295,10 +295,10 @@ char EquipmentBag::GetItemCount(short id, unsigned int bag) const
         EQUIPMENTBAG_CAPACITY_SHIELD,
         EQUIPMENTBAG_CAPACITY_TORSO,
         EQUIPMENTBAG_CAPACITY_LEGS,
-        EQUIPMENTBAG_CAPACITY_HEAD ,
+        EQUIPMENTBAG_CAPACITY_HEAD,
         EQUIPMENTBAG_CAPACITY_ARMS,
         EQUIPMENTBAG_CAPACITY_FEET,
-        EQUIPMENTBAG_CAPACITY_ACCESSORY,
+        EQUIPMENTBAG_CAPACITY_ACCESSORY
     };
 
     if (bagSlot < 0)
@@ -352,10 +352,10 @@ bool EquipmentBag::RemoveItem(short id, unsigned int bag)
                 EQUIPMENTBAG_CAPACITY_SHIELD,
                 EQUIPMENTBAG_CAPACITY_TORSO,
                 EQUIPMENTBAG_CAPACITY_LEGS,
-                EQUIPMENTBAG_CAPACITY_HEAD ,
+                EQUIPMENTBAG_CAPACITY_HEAD,
                 EQUIPMENTBAG_CAPACITY_ARMS,
                 EQUIPMENTBAG_CAPACITY_FEET,
-                EQUIPMENTBAG_CAPACITY_ACCESSORY,
+                EQUIPMENTBAG_CAPACITY_ACCESSORY
             };
 
             short capacity = fixedCapacityLookup[loopBag];
