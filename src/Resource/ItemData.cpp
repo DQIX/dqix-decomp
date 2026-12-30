@@ -53,17 +53,14 @@ bool ItemDataNAT::FixExtraPointers()
     ItemDataExtended* extraEntries = (ItemDataExtended*)(entries_ + header_.numEntries_);
     ItemData* loopEntry = entries_;
     int numEntries = header_.numEntries_;
-    for (int i = 0; i < numEntries; i++)
+    for (int i = 0; i < numEntries; loopEntry++, i++)
     {
         ItemDataExtended* loopExtraEntry = NULL;
+        // convert stored index into a pointer
         if ((int)loopEntry->extra != -1)
-        {
             loopExtraEntry = extraEntries + (int)loopEntry->extra;
-        }
 
         loopEntry->extra = loopExtraEntry;
-    
-        loopEntry++;
     }
     ConfigureDebugItems();
 
@@ -302,7 +299,6 @@ bool FilterItemsByID(SafeAllocator* alloc, ItemDataNAT* output, const ItemDataNA
     output->header_.numEntries_ = numCopied;
     output->header_.hasExtra58_ = false;
 
-    // cocktail shaker sort
     if (alloc != NULL && output->header_.numEntries_ >= 2)
         output->SortEntries(&IDPredicate);
 

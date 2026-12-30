@@ -125,7 +125,7 @@ void ItemHandle::MarkItemAcquired(const ItemData* item)
 }
 
 int ItemHandle::AcquireEverydayItemByPartyMember(short id, short count,
-    int memberID, bool a5, bool a6, bool a7)
+    int memberID, bool inventoryOverflow, bool bagOverflow, bool preferBag)
 {
     bool allocatedHere = false;
     if (pList_ == NULL)
@@ -148,9 +148,9 @@ int ItemHandle::AcquireEverydayItemByPartyMember(short id, short count,
         PartyMemberStats* stats = func_02053c6c(member);
         short* inventory = stats->inventory_;
         short numberDone = 0;
-        if (a5 && a7 && itemData->unknown_8_25)
+        if (inventoryOverflow && preferBag && itemData->unknown_8_25)
         {
-            if (AcquireEverydayItemInBag(id, count, a6))
+            if (AcquireEverydayItemInBag(id, count, bagOverflow))
             {
                 result = 1;
                 numberDone = count;
@@ -173,7 +173,7 @@ int ItemHandle::AcquireEverydayItemByPartyMember(short id, short count,
             }
         }
 
-        if ((result == 0 && numberDone < count) || a5)
+        if ((result == 0 && numberDone < count) || inventoryOverflow)
         {
             short numRemaining = count - numberDone;
             unsigned int itemType = itemData->itemType;
@@ -189,7 +189,7 @@ int ItemHandle::AcquireEverydayItemByPartyMember(short id, short count,
             }
             else
             {
-                if (AcquireEverydayItemInBag(id, numRemaining, a6))
+                if (AcquireEverydayItemInBag(id, numRemaining, bagOverflow))
                     result = 1;
             }
         }
