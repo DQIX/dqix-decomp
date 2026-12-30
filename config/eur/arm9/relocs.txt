@@ -25565,7 +25565,7 @@ from:0x020dcf50 kind:arm_call to:0x02083cb0 module:main
 from:0x020dcf68 kind:arm_call to:0x02191108 module:overlay(17)
 from:0x020dcf74 kind:arm_call to:0x02086a14 module:main
 from:0x020dcfc4 kind:arm_call to:0x020e54cc module:main
-from:0x020dcfd0 kind:load to:0x020f297e module:main
+from:0x020dcfd0 kind:load to:0x020f296c add:0x12 module:main
 from:0x020dcfd4 kind:load to:0x020f296c module:main
 from:0x020dd014 kind:arm_call to:0x020dfc3c module:main
 from:0x020dd01c kind:arm_call to:0x020dfc50 module:main
@@ -25575,13 +25575,13 @@ from:0x020dd04c kind:load to:0x020f2a24 module:main
 from:0x020dd084 kind:arm_call to:0x020dfc3c module:main
 from:0x020dd08c kind:arm_call to:0x020dfc50 module:main
 from:0x020dd0ac kind:arm_call to:0x020e0504 module:main
-from:0x020dd0b8 kind:load to:0x020f2994 module:main
-from:0x020dd0bc kind:load to:0x020f29a8 module:main
+from:0x020dd0b8 kind:load to:0x020f296c add:0x28 module:main
+from:0x020dd0bc kind:load to:0x020f296c add:0x3c module:main
 from:0x020dd0f0 kind:arm_call to:0x020dfc3c module:main
 from:0x020dd0f8 kind:arm_call to:0x020dfc50 module:main
 from:0x020dd118 kind:arm_call to:0x020e0504 module:main
-from:0x020dd124 kind:load to:0x020f29b8 module:main
-from:0x020dd128 kind:load to:0x020f29cc module:main
+from:0x020dd124 kind:load to:0x020f296c add:0x4c module:main
+from:0x020dd128 kind:load to:0x020f296c add:0x60 module:main
 from:0x020dd160 kind:load to:0x020ee758 module:main
 from:0x020dd170 kind:arm_call to:0x0200f398 module:main
 from:0x020dd178 kind:arm_call to:0x0200ff2c module:main
@@ -26548,7 +26548,7 @@ from:0x020e55e4 kind:arm_call to:0x02003ce8 module:main
 from:0x020e55f0 kind:arm_call to:0x0200423c module:main
 from:0x020e5600 kind:arm_call to:0x02003f28 module:main
 from:0x020e560c kind:load to:0x020f2e20 module:main
-from:0x020e5610 kind:load to:0x020f2e25 module:main
+from:0x020e5610 kind:load to:0x020f2e20 add:0x5 module:main
 from:0x020e564c kind:arm_call to:0x02001a40 module:main
 from:0x020e5654 kind:arm_call to:0x020e545c module:main
 from:0x020e5678 kind:arm_call to:0x02032554 module:main
