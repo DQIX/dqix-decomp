@@ -17,6 +17,10 @@ src/GameState/GameTime.cpp:
     complete
     .text start:0x0200ffac end:0x02010224
 
+src/GameState/GetPartyState.cpp:
+    complete
+    .text start:0x02010684 end:0x02010690
+
 src/Grotto/Main/GrottoNameDataFile.cpp:
     complete
     .text start:0x020113b4 end:0x020113cc
@@ -194,6 +198,16 @@ src/World/LootableContainer.cpp:
     .text start:0x0207c88c end:0x0207d07c
     .data start:0x020f0fe0 end:0x020f1050
 
+src/GameState/EquipmentBag.cpp:
+    complete
+    .text start:0x0207d090 end:0x0207da20
+    .rodata start:0x020e8b10 end:0x020e8b60
+
+src/GameState/ItemHandle.cpp:
+    complete
+    .text start:0x0207da20 end:0x0207e50c
+    .data start:0x020f1050 end:0x020f10c0
+
 src/Graphics/TextureArena.cpp:
     complete
     .text start:0x0207ebc8 end:0x0207ede0
@@ -205,6 +219,14 @@ src/Graphics/Animation3D.cpp:
 src/Graphics/Model3D.cpp:
     complete
     .text start:0x0207efe4 end:0x0207fa9c
+
+src/GameState/PartyMemberStats.cpp:
+    complete
+    .text start:0x0208413c end:0x020842e4
+
+src/GameState/PartyState.cpp:
+    complete
+    .text start:0x02087514 end:0x02087770
 
 src/Grotto/Main/ActiveGrottoClass.cpp:
     complete
@@ -221,6 +243,10 @@ src/Grotto/Main/FloorMapGenerator.cpp:
 src/Grotto/Main/FloorMap.cpp:
     complete
     .text start:0x02092f64 end:0x02093394
+
+src/GameState/InventoryBag.cpp:
+    complete
+    .text start:0x020a26b4 end:0x020a2984
 
 src/Grotto/Main/TreasureMapDataStructs.cpp:
     complete
@@ -497,13 +523,21 @@ src/Filesystem/GPCSignatures.cpp:
 
 src/Resource/ResourceMutex.cpp:
     complete
-    .bss start:0x0214fc70 end:0x0214fc90
     .text start:0x020db0bc end:0x020db1b4
+    .bss start:0x0214fc70 end:0x0214fc90
 
 src/Graphics/VRAMStaging.cpp:
     complete
-    .bss start:0x0214fdac end:0x02154df0
     .text start:0x020dda84 end:0x020ddc1c
+    .bss start:0x0214fdac end:0x02154df0
+
+src/Resource/ItemAbilityStrings.cpp:
+    complete
+    .text start:0x020de968 end:0x020dea98
+    .data start:0x020f2b6c end:0x020f2b98
+
+src/Resource/ItemData.cpp:
+    .text start:0x020dfc98 end:0x020e12ec
 
 src/Resource/StringList.cpp:
     complete

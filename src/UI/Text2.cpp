@@ -57,8 +57,6 @@ extern "C"
     GameResources* func_0200fb8c(GameState*);
     void* func_020100bc(GameState*);
     void* func_020100f8(GameState*);
-    // get party data struct?
-    unsigned char* func_02010828(GameState*);
     // get total number of player characters, including companions
     // and wifi players. (Q: Does this count Ivor?)
     unsigned char func_02011538(GameState*);
@@ -76,7 +74,6 @@ extern "C"
     int func_02046b60(void*, int);
 
     int func_020546a8(PartyMember*);
-    void func_0205c840(void*);
 
     void func_0205e944(void*, int);
     // play sound effect?
@@ -1777,9 +1774,9 @@ void TextManager::SubstituteUnsupportedCharacters(char* input, char* output, uns
 
 static int TextConditional_SinglePlayerMode(GameState* state, TextManager*, int)
 {
-    const unsigned char* partyData = func_02010828(state);
+    const PartyState* partyState = state->GetPartyState();
     unsigned char totalSize = func_02011538(state);
-    if (partyData[0xf7c] == totalSize) // the party accounts for all chars: single player
+    if (partyState->partySize_ == totalSize) // the party accounts for all chars: single player
         return 0;
     return 1;
 }
@@ -1826,11 +1823,10 @@ static int TextConditional_LeaderMale(GameState* state, TextManager*, int)
 
 static int TextConditional_FemaleParty(GameState* state, TextManager*, int)
 {
-    const unsigned char* partyData = func_02010828(state);
-    for (int i = 0; i < partyData[0xf7c]; i++)
+    const PartyState* partyState = state->GetPartyState();
+    for (int i = 0; i < partyState->partySize_; i++)
     {
-        const unsigned char* memberList = partyData + 0xf78;
-        PartyMember* member = state->GetPartyMemberByIndex(memberList[i]);
+        PartyMember* member = state->GetPartyMemberByIndex(partyState->partyObjectIndices_[i]);
         if (member != NULL)
         {
             if (member->partyMemberStats_->gender_ == 0) // male
@@ -1844,7 +1840,7 @@ static int TextConditional_Solo(GameState* state, TextManager* mgr, int)
 {
     char partySize = mgr->partySize_;
     if (partySize < 0)
-        partySize = func_02010828(state)[0xf7c];
+        partySize = state->GetPartyState()->partySize_;
     if (partySize != 1)
         return 1;
     return 0;
@@ -1867,14 +1863,14 @@ static int TextConditional_SoloHost(GameState* state, TextManager*, int)
 
 static int TextConditional_Alone(GameState* state, TextManager* mgr, int)
 {
-    unsigned char* partyData = func_02010828(state);
+    const PartyState* partyState = state->GetPartyState();
     char numAlive = mgr->numAlivePlayers_;
     if (numAlive < 0)
     {
         numAlive = 0;
-        for (int i = 0; i < partyData[0xf7c]; i++)
+        for (int i = 0; i < partyState->partySize_; i++)
         {
-            PartyMember* pm = state->GetPartyMemberByIndex(*(partyData + 0xf78 + i));
+            PartyMember* pm = state->GetPartyMemberByIndex(partyState->partyObjectIndices_[i]);
             if (pm == NULL)
                 continue;
             const char* status = (const char*)pm->unknown_ptr_130;
@@ -2909,18 +2905,9 @@ void TextManager::SubstituteNamesAndArticles(char *input, char *argOutput, unsig
                 PartyMember* member = (PartyMember*)GameState::GetInstance()->GetObject100(partyMemberIndex_);
                 if (member != NULL)
                 {
-                    intptr_t intptr_foo = (intptr_t)member->partyMemberStats_ + 0x294;
-                    struct Foo { 
-                        char unk_0[4];
-                        const char* weaponName;
-                        unsigned int thing_we_care_about : 4;
-                        char unk_c[0xc];
-                        short other_thing_we_care_about;
-                    } *pFoo = (Foo*)intptr_foo;
-                    if (pFoo != NULL && pFoo->other_thing_we_care_about > 0 && pFoo->thing_we_care_about == 0)
-                    {
-                        output += sprintf(output, pFoo->weaponName);
-                    }
+                    ItemData* weaponData = &member->partyMemberStats_->equippedItemData_[8];
+                    if (weaponData != NULL && weaponData->itemID > 0 && weaponData->itemType == 0)
+                        output += sprintf(output, weaponData->name);
                 }
             }
             else if (memcmp(input, "[ACTER", 6) == 0) // [sic]

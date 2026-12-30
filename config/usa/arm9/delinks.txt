@@ -17,6 +17,10 @@ src/GameState/GameTime.cpp:
     complete
     .text start:0x02010150 end:0x020103c8
 
+src/GameState/GetPartyState.cpp:
+    complete
+    .text start:0x02010828 end:0x02010834
+
 src/Grotto/Main/GrottoNameDataFile.cpp:
     complete
     .text start:0x02011644 end:0x0201165c
@@ -195,6 +199,15 @@ src/World/LootableContainer.cpp:
     .text start:0x0207ba54 end:0x0207c244
     .data start:0x020f0f18 end:0x020f0f88
 
+src/GameState/EquipmentBag.cpp:
+    complete
+    .text start:0x0207c258 end:0x0207cbe8
+    .rodata start:0x020e89fc end:0x020e8a4c
+
+src/GameState/ItemHandle.cpp:
+    complete
+    .text start:0x0207cbe8 end:0x0207d78c
+
 src/Graphics/TextureArena.cpp:
     complete
     .text start:0x0207de48 end:0x0207e060
@@ -206,6 +219,15 @@ src/Graphics/Animation3D.cpp:
 src/Graphics/Model3D.cpp:
     complete
     .text start:0x0207e264 end:0x0207ed1c
+
+// true range is probably [02082828, 02086404)
+src/GameState/PartyMemberStats.cpp:
+    complete
+    .text start:0x02083834 end:0x020839dc
+
+src/GameState/PartyState.cpp:
+    complete
+    .text start:0x02086bf4 end:0x02086e50
 
 src/Grotto/Main/ActiveGrottoClass.cpp:
     complete
@@ -223,14 +245,18 @@ src/Grotto/Main/FloorMap.cpp:
     complete
     .text start:0x02092644 end:0x02092a74
 
+src/GameState/InventoryBag.cpp:
+    complete
+    .text start:0x020a093c end:0x020a0c0c
+
 src/Grotto/Main/TreasureMapDataStructs.cpp:
     complete
     .text start:0x020a3a34 end:0x020a3ee4
 
 src/Grotto/Main/DetailedTreasureMapData.cpp:
     complete
-    .rodata start:0x020e9038 end:0x020e9074
     .text start:0x020a3ee4 end:0x020a425c
+    .rodata start:0x020e9038 end:0x020e9074
 
 src/Grotto/Main/LegacyBossMapData.cpp:
     complete
@@ -500,13 +526,21 @@ src/Filesystem/GPCSignatures.cpp:
 
 src/Resource/ResourceMutex.cpp:
     complete
-    .bss start:0x0214e4a8 end:0x0214e4c8
     .text start:0x020d96b0 end:0x020d97a8
+    .bss start:0x0214e4a8 end:0x0214e4c8
 
 src/Graphics/VRAMStaging.cpp:
     complete
     .text start:0x020dc07c end:0x020dc214
     .bss start:0x0214e5e4 end:0x02153628
+
+src/Resource/ItemAbilityStrings.cpp:
+    complete
+    .text start:0x020dcf7c end:0x020dd11c
+    .data start:0x020f296c end:0x020f29dc
+
+src/Resource/ItemData.cpp:
+    .text start:0x020de31c end:0x020df774
 
 src/Resource/StringList.cpp:
     complete
@@ -534,3 +568,8 @@ src/Resource/GameStrings.cpp:
     complete
     .text start:0x020e5058 end:0x020e51fc
     .data start:0x020f2dd4 end:0x020f2e20
+
+src/Resource/NounList.cpp:
+    complete
+    .text start:0x020e51fc end:0x020e5728
+    .data start:0x020f2e20 end:0x020f2e2c

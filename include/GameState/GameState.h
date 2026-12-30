@@ -7,6 +7,7 @@
 #include "Grotto/Main/GrottoStruct.h"
 #include "PartyMember.h"
 #include "CombatEnemy.h"
+#include "PartyState.h"
 
 // sizeof is probably 0x7ff4 but could be 0x7ff8. (Definitely no lower/higher)
 // For lower bound, look at initialize/reset function func_0200f3a4
@@ -43,24 +44,12 @@ public:
     uint64_t mainTimestamp_; // current timestamp - this one is used for chest timer
     uint64_t altTimestamp_; // not sure about usage
 
-    // note: from looking at func_020108f0, see there's an array of 4 objects
-    // of size 0x964 each starting at offset 0x474. Looks to be party member data
-#if defined(usa)
-    char unk_3f8[0x397c - 0x3f8];
-#elif defined(jpn)
-    char unk_3f8[0x371c - 0x3f8];
-#endif
-    // substruct at offset 0x2a04, of size at least 0xf7c (contains partySize_)
-
-    // The index of the character that you currently control. In single player
-    // this is the first living party member. In multiplayer as a guest this
-    // is your character's index (matching protagonistObjectIndex_), and as a host
-    // this is the first living party member from your own cartridge
-    unsigned char partyLeaderObjectIndex_;
-    char unk_397d[3];
-    unsigned char partySize_; // doesn't count characters from multiplayer
-    char unk_3981[0x5721 - 0x3981];
-    unsigned char partySizeAndOtherPlayers_;
+    char unk_3f8[0x474 - 0x3f8];
+    PartyMemberStats partyMemberStats_[4];
+    PartyState partyState_;
+    
+    char unk_569c[0x85];
+    unsigned char partySizeAndOtherPlayers_; // usa: 0x5721
     char unk_5722[0x5cc8 - 0x5722];
     unsigned char unknown_5cc8_;
     char unk_5cc9[0x63e0 - 0x5cc9];
@@ -145,6 +134,10 @@ public:
     // used for determining inn dialogue, whether you can enter
     // Mirage Mahal/Stornway Castle etc. Not used for town music
     bool IsMorningDayOrEvening() const;
+
+    // --- GetPartyState.cpp ---
+    // usa: func_02010828
+    PartyState* GetPartyState();
 
     // --- Grotto/Main/GrottoNameDataFile.cpp ---
     unsigned char* GetTreasureMapLanguageData();

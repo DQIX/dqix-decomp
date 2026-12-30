@@ -30,7 +30,7 @@ PartyMember* GameState::GetCartridgeProtagonist()
 
 PartyMember* GameState::GetPartyLeader()
 {
-    return (PartyMember*)GetGameObjectByIndex(partyLeaderObjectIndex_);
+    return (PartyMember*)GetGameObjectByIndex(partyState_.partyObjectIndices_[0]);
 }
 
 PartyMember* GameState::GetPartyMemberByIndex(int idx)

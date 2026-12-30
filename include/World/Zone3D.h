@@ -6,6 +6,7 @@
 #include "Graphics/Model3D.h"
 #include "Graphics/AtmosphericEffect.h"
 #include "Graphics/LightingInfo.h"
+#include "../Resource/ItemData.h"
 #include "Grotto/Main/TileFeatures.h"
 #include "../Graphics/TextureArena.h"
 
@@ -125,7 +126,7 @@ public:
     char unk_2664[0x2724 - 0x2664];
     char unknown_struct_2724_[0xc];
     char unk_2730[0x2754 - 0x2730];
-    char unknown_struct_2754_[0x18];
+    ItemDataList itemData_2754_;
     char unk_276c[0x2820 - 0x276c];
     char unknown_2820_;
     char unk_2821[3];

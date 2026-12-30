@@ -36,8 +36,8 @@ unsigned short GenerateNewMapQuality()
     {
         // this cast is necessary lol
         unsigned char j = i;
-        unsigned short level = protag->partyMemberStats_->vocationLevels[j];
-        unsigned short revocCount = protag->partyMemberStats_->revocationCounts[j];
+        unsigned short level = protag->partyMemberStats_->vocationLevels_[j];
+        unsigned short revocCount = protag->partyMemberStats_->revocationCounts_[j];
         if (level > maxCharLevel)
             maxCharLevel = level;
         if (revocCount > maxNumRevocs)

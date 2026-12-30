@@ -26,8 +26,6 @@ extern "C"
     int func_0200ff0c(GameState*); // get party leader index
     void* func_0200ff18(GameState*);
     void* func_0200ff54(GameState*);
-    // get party data struct?
-    unsigned char* func_02010684(GameState*);
     void func_02010690(GameState*, int, int*, unsigned int*);
     void func_020106ec(GameState*, PartyMember**, unsigned int*);
 
@@ -77,9 +75,6 @@ extern "C"
 
     // alternative strlen implementation
     int func_020d4a54(const char*);
-
-    // get name of item?
-    void func_020de968(short itemID, char* outName);
 
     void func_ov017_0218c1e0(int, char);
     void func_ov017_0218c218(char);
@@ -1819,18 +1814,9 @@ void TextManager::SubstituteVariableTags(int argFontSize, const char* input, cha
                 PartyMember* member = (PartyMember*)GameState::GetInstance()->GetObject100(partyMemberIndex_);
                 if (member != NULL)
                 {
-                    intptr_t intptr_foo = (intptr_t)member->partyMemberStats_ + 0x294;
-                    struct Foo { 
-                        char unk_0[4];
-                        const char* weaponName;
-                        unsigned int thing_we_care_about : 4;
-                        char unk_c[0xc];
-                        short other_thing_we_care_about;
-                    } *pFoo = (Foo*)intptr_foo;
-                    if (pFoo != NULL && pFoo->other_thing_we_care_about > 0 && pFoo->thing_we_care_about == 0)
-                    {
-                        output += sprintf(output, pFoo->weaponName);
-                    }
+                    ItemData* weaponData = &member->partyMemberStats_->equippedItemData_[8];
+                    if (weaponData != NULL && weaponData->itemID > 0 && weaponData->itemType == 0)
+                        output += sprintf(output, weaponData->name);
                 }
             }
             else if (memcmp(input, "[ACTER", 6) == 0) // [sic]
@@ -1958,7 +1944,7 @@ void TextManager::SubstituteVariableTags(int argFontSize, const char* input, cha
                 input += 13;
                 GameState* gs = GameState::GetInstance();
                 char itemName[0x30] = {0};
-                func_020de968(*(short*)((intptr_t)gs + 0x6f9c), itemName);
+                GetItemName(*(short*)((intptr_t)gs + 0x6f9c), itemName);
                 if (func_020d4a54(itemName) != 0)
                     output += sprintf(output, itemName);
             }
@@ -2593,9 +2579,9 @@ void TextManager::SubstituteGeneralTags(char* input, char* output)
                 // from testing IF_SNPC is something like 'supporting NPC', 
                 // it's true when you have an NPC companion (multiplayer companions
                 // don't count, not sure about Ivor). So like opposite of international IF_SOLO
-                unsigned char* partyInfo = func_02010684(GameState::GetInstance());
+                PartyState* partyState = GameState::GetInstance()->GetPartyState();
                 readCursor += 9;
-                if (partyInfo[0xf7c] > 1)
+                if (partyState->partySize_ > 1)
                     isSupportingNPCPresent = true;
                 else
                 {

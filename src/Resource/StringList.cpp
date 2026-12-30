@@ -24,29 +24,15 @@ void* GetNAT(const char* natFilename, unsigned int* outLength, short unused, con
 bool CopyAndReplaceFilename(char* dst, const char* src, short unused);
 #endif
 
-static int IndexPredicate(const StringList::TableEntry* entry)
+static int IDPredicate(const StringList::TableEntry* entry)
 {
-    return entry->index;
+    return entry->id;
 }
 
-static int ConvertOffsetsToPointers(StringList::NATData* nat, StringList::TableEntry* entry)
+static int ConvertOffsetsToPointers(NAT<StringList::TableEntry>* nat, StringList::TableEntry* entry)
 {
     entry->string = nat->FixStringPointer(entry->string, NULL);
     return true;
-}
-
-char* StringList::NATData::FixStringPointer(const char* initial, char* fallback)
-{
-    char* ret = fallback;
-    bool useFallback = true;
-    int offset = initial - (char*)NULL;
-    
-    if (offset != -1 && stringData_8_ != NULL)
-        useFallback = false;
-
-    if (!useFallback)
-        ret = stringData_8_ + offset;
-    return ret;
 }
 
 StringList::StringList()
@@ -56,9 +42,9 @@ StringList::StringList()
 
 void StringList::Reset()
 {
-    memset(&natData_0_, 0, sizeof(NATData));
-    targetIndex_c_ = -1;
-    taskID_10_ = -1;
+    memset(&natBase_, 0, sizeof(NATBase));
+    targetID_ = -1;
+    loaderTaskID_ = -1;
     StopLoad();
 }
 
@@ -68,13 +54,13 @@ void StringList::Destroy()
     Reset();
 }
 
-bool StringList::LoadFromFileEXT(SafeAllocator* alloc, const char* filename,
+void StringList::LoadFromFileEXT(SafeAllocator* alloc, const char* filename,
     const char* innerFilename, short fileNumber, short target)
 {
     StopLoad();
     Reset();
-    allocator_14_ = alloc;
-    targetIndex_c_ = target;
+    allocator_ = alloc;
+    targetID_ = target;
     unknown_e_ = 1;
     if (fileNumber >= 0)
     {
@@ -109,13 +95,13 @@ bool StringList::LoadFromFile(const char* filename, const char* innerFilename)
             StopLoad();
             return true;
         }
-        taskID_10_ = (innerFilename != NULL) ?
+        loaderTaskID_ = (innerFilename != NULL) ?
             loader->QueueLoadFileInGP2(filename, innerFilename, NULL) :
             loader->QueueLoadFile(filename, NULL);
         unknown_e_ = 2;
         return LoadFromFile(NULL, NULL);
     case 2:
-        if (loader->GetTaskStatus(taskID_10_) == 0)
+        if (loader->GetTaskStatus(loaderTaskID_) == 0)
             return false;
         unknown_e_ = 3;
         return LoadFromFile(NULL, NULL);
@@ -123,15 +109,15 @@ bool StringList::LoadFromFile(const char* filename, const char* innerFilename)
     {
         void* fileData = NULL;
         unsigned int fileSize = 0;
-        loader->GetLoadedFileByID(taskID_10_, &fileData, &fileSize);
-        if (targetIndex_c_ < 0)
+        loader->GetLoadedFileByID(loaderTaskID_, &fileData, &fileSize);
+        if (targetID_ < 0)
         {
-            LoadFromMemory(allocator_14_, fileData, fileSize);
+            LoadFromMemory(allocator_, fileData, fileSize);
         }
         else
         {
-            short searchIndex = targetIndex_c_;
-            LoadSubsetFromMemory(allocator_14_, fileData, fileSize, &searchIndex, 1);
+            short searchIndex = targetID_;
+            LoadSubsetFromMemory(allocator_, fileData, fileSize, &searchIndex, 1);
         }
         StopLoad();
         return true;
@@ -143,13 +129,13 @@ bool StringList::LoadFromFile(const char* filename, const char* innerFilename)
 bool StringList::StopLoad()
 {
     BackgroundLoader* loader = BackgroundLoader::GetInstance();
-    if (taskID_10_ >= 0)
+    if (loaderTaskID_ >= 0)
     {
-        loader->RemoveTask(taskID_10_);
-        taskID_10_ = -1;
+        loader->RemoveTask(loaderTaskID_);
+        loaderTaskID_ = -1;
     }
     unknown_e_ = 0;
-    allocator_14_ = NULL;
+    allocator_ = NULL;
     return true;
 }
 
@@ -161,58 +147,38 @@ bool StringList::LoadFromMemory(SafeAllocator* alloc, const void* data, unsigned
     if (alloc == NULL || data == NULL) // ...
         return false;
 
-    memcpy(&natData_0_.control_0_, data, 4);
-    int tableSize = natData_0_.GetTableSize();
-    int bufferSize = natData_0_.GetStringSectionSize();
+    memcpy(&natBase_.header_, data, 4);
+    int tableSize = natBase_.GetTableSize();
+    int bufferSize = natBase_.GetStringSectionSize();
 
     if (tableSize != 0)
-        natData_0_.tableData_4_ = (TableEntry*)alloc->Allocate(tableSize);
+        natBase_.entries_ = (TableEntry*)alloc->Allocate(tableSize);
     else
-        natData_0_.tableData_4_ = NULL;
+        natBase_.entries_ = NULL;
 
     if (bufferSize != 0)
-        natData_0_.stringData_8_ = (char*)alloc->Allocate(bufferSize);
+        natBase_.stringData_ = (char*)alloc->Allocate(bufferSize);
     else 
-        natData_0_.stringData_8_ = NULL;
+        natBase_.stringData_ = NULL;
 
-    if (natData_0_.tableData_4_ != NULL)
-        memcpy(natData_0_.tableData_4_, (const char*)data + 4, tableSize);
+    if (natBase_.entries_ != NULL)
+        memcpy(natBase_.entries_, (const char*)data + 4, tableSize);
 
-    if (natData_0_.stringData_8_ != NULL)
-        memcpy(natData_0_.stringData_8_, (const char*)data + (natData_0_.GetTableSize() + 4), bufferSize);
+    if (natBase_.stringData_ != NULL)
+        memcpy(natBase_.stringData_, (const char*)data + (natBase_.GetTableSize() + 4), bufferSize);
     
     // cast ensures the null check isn't optimized out
     Visitor fixPtrs = (Visitor)&ConvertOffsetsToPointers;
     if (fixPtrs != NULL)
-        natData_0_.ForEach(fixPtrs);
+        natBase_.ForEach(fixPtrs);
 
-    natData_0_.MarkInitialized();
-    return true;
-}
-
-int StringList::NATData::GetTableSize() const
-{
-    if (ALWAYS_FALSE())
-        return 0;
-    return numEntries_0_0_ * 8;
-}
-
-bool StringList::NATData::ForEach(Visitor proc)
-{
-    if (tableData_4_ == NULL || GetNumEntries() == 0 || proc == NULL)
-        return false;
-    int numEntries = GetNumEntries();
-    TableEntry* loopEntry = tableData_4_;
-    for (int i = 0; i < numEntries; i++, loopEntry++)
-    {
-        proc(this, loopEntry);
-    }
+    natBase_.MarkInitialized();
     return true;
 }
 
 static inline void CopyEntry(StringList::TableEntry* dst, StringList::TableEntry* src)
 {
-    dst->index = src->index;
+    dst->id = src->id;
     dst->string = src->string;
 }
 
@@ -228,12 +194,12 @@ bool StringList::LoadSubsetFromMemory(SafeAllocator* alloc, void* data,
 {
     if (alloc == NULL || data == NULL || length == 0 || validIndices == NULL || numValidIndices == 0)
         return false;
-    memset(&natData_0_, 0, sizeof(NATData));
+    memset(&natBase_, 0, sizeof(NATBase));
     
-    NATData natCopy;
-    bool useless;
-    memset(&natCopy, 0, sizeof(NATData));
-    natCopy.Prepare(data, &useless, NULL);
+    NATBase natCopy;
+    bool outcome;
+    memset(&natCopy, 0, sizeof(NATBase));
+    natCopy.Prepare(data, &outcome, NULL);
 
     const short* pSearchTarget = validIndices;
     int numMatching = 0;
@@ -242,23 +208,23 @@ bool StringList::LoadSubsetFromMemory(SafeAllocator* alloc, void* data,
     int searchEnd = numValidIndices;
     for (searchIdx = 0; searchIdx < searchEnd; searchIdx++, pSearchTarget++)
     {
-        if (natCopy.BinarySearch(*pSearchTarget, &IndexPredicate) != NULL)
+        if (natCopy.BinarySearch(*pSearchTarget, &IDPredicate) != NULL)
             numMatching++;
     }
 
-    natData_0_.tableData_4_ = (TableEntry*)alloc->Allocate(numMatching * sizeof(TableEntry));
-    if (natData_0_.tableData_4_ != NULL)
+    natBase_.entries_ = (TableEntry*)alloc->Allocate(numMatching * sizeof(TableEntry));
+    if (natBase_.entries_ != NULL)
     {
-        natData_0_.SetNumEntries(numMatching);
+        natBase_.SetNumEntries(numMatching);
         pSearchTarget = validIndices;
-        writeDst = natData_0_.tableData_4_;
+        writeDst = natBase_.entries_;
         for (searchIdx = 0; searchIdx < searchEnd; searchIdx++, pSearchTarget++)
         {
-            const TableEntry* found = natCopy.BinarySearch(*pSearchTarget, &IndexPredicate);
+            const TableEntry* found = natCopy.BinarySearch(*pSearchTarget, &IDPredicate);
             if (found == NULL)
                 continue;
             const char* name = natCopy.FixStringPointer(found->string, NULL);
-            writeDst->index = found->index;
+            writeDst->id = found->id;
             writeDst->string = func_020da150(alloc, name);
             writeDst++;
         }
@@ -267,8 +233,8 @@ bool StringList::LoadSubsetFromMemory(SafeAllocator* alloc, void* data,
     // cocktail shaker sort?!
     if (numMatching >= 2 && this != NULL)
     {
-        int numEntries = natData_0_.GetNumEntries();
-        if (natData_0_.tableData_4_ != NULL && numEntries != 0)
+        int numEntries = natBase_.GetNumEntries();
+        if (natBase_.entries_ != NULL && numEntries != 0)
         {
             int fwdIndex;
             int backIndex;
@@ -277,10 +243,10 @@ bool StringList::LoadSubsetFromMemory(SafeAllocator* alloc, void* data,
             while (true)
             {
                 backIndex = -1;
-                TableEntry* sortCursor = natData_0_.tableData_4_ + lowerLimit;
+                TableEntry* sortCursor = natBase_.entries_ + lowerLimit;
                 for (fwdIndex = lowerLimit; fwdIndex < upperLimit; sortCursor++, fwdIndex++)
                 {
-                    if (sortCursor[0].index > sortCursor[1].index)
+                    if (sortCursor[0].id > sortCursor[1].id)
                     {
                         TableEntry* otherEntry = sortCursor + 1;
                         backIndex = fwdIndex;
@@ -291,12 +257,12 @@ bool StringList::LoadSubsetFromMemory(SafeAllocator* alloc, void* data,
                     break;
                 upperLimit = backIndex;
                 TableEntry* nextEntry;
-                TableEntry* currentEntry = natData_0_.tableData_4_ + upperLimit;
+                TableEntry* currentEntry = natBase_.entries_ + upperLimit;
                 int lastBackSwap = -1;
                 while (backIndex > lowerLimit)
                 {
                     nextEntry = currentEntry - 1;
-                    if (nextEntry->index > currentEntry->index)
+                    if (nextEntry->id > currentEntry->id)
                     {
                         lastBackSwap = backIndex;
                         TableEntry temp = *currentEntry;
@@ -316,65 +282,18 @@ bool StringList::LoadSubsetFromMemory(SafeAllocator* alloc, void* data,
     return true;
 }
 
-bool StringList::NATData::Prepare(void* data, bool* useless, Visitor visitor)
-{
-    *useless = false;
-    if (data == NULL)
-        return false;
-    memcpy(&control_0_, data, 4);
-    tableData_4_ = (TableEntry*)((char*)data + 4);
-    int stringOffset = GetTableSize() + 4;
-    stringData_8_ = (char*)data + stringOffset;
-    if (IsInitialized())
-    {
-        *useless = true;
-        return true;
-    }
-    ForEach(visitor);
-    MarkInitialized();
-    ((NATData*)data)->MarkInitialized();
-    return true;
-}
-
-const StringList::TableEntry* StringList::NATData::BinarySearch(int target, Predicate predicate) const
-{
-    TableEntry* entries = tableData_4_;
-
-    if (entries == NULL || predicate == NULL)
-        return NULL;
-    if (GetNumEntries() == 0)
-        return NULL;
-    
-    int searchMin = 0;
-    int searchMax = GetNumEntries() - 1;
-    while (searchMin <= searchMax)
-    {
-        int candidateIndex = searchMin + ((searchMax - searchMin + 1) >> 1);
-        TableEntry* candidateEntry = &entries[candidateIndex];
-        int outcome = predicate(candidateEntry);
-        if (outcome == target)
-            return candidateEntry;
-        else if (outcome > target)
-            searchMax = candidateIndex - 1;
-        else
-            searchMin = candidateIndex + 1;
-    }
-
-    return NULL;
-}
-
-bool StringList::NATData::LoadFromMemory(void* data, unsigned int length)
+bool StringList::LoadFromOwnedMemory(void* data, unsigned int length)
 {
     if (data == NULL || length == 0)
         return false;
-    bool useless;
-    Prepare(data, &useless, &ConvertOffsetsToPointers);
+    bool outcome;
+    natBase_.Prepare(data, &outcome, &ConvertOffsetsToPointers);
     return true;
 }
 
-bool StringList::NATData::VerifySize(const void* argData, unsigned int predictedLength)
+bool StringList::VerifySize(const void* argData, unsigned int predictedLength)
 {
-    NATData* data = (NATData*)argData;
+    NATBase* data = (NATBase*)argData;
     if (data == NULL || predictedLength == 0)
         return false;
     unsigned int trueLength = 4 + data->GetNumEntries() * 8 + data->GetStringSectionSize();
@@ -402,25 +321,27 @@ bool StringList::UnknownFunction_020e03f0(void* ptr)
 {
     if (ptr == NULL)
         return false;
-    func_02072aa8(ptr, natData_0_.tableData_4_, GetNumEntries());
+    func_02072aa8(ptr, natBase_.entries_, GetNumEntries());
     return true;
 }
 
 int StringList::GetNumEntries() const
 {
-    return natData_0_.GetNumEntries();
+    return natBase_.GetNumEntries();
 }
+
+const char* StringListNATGetString(const NAT<StringList::TableEntry>* nat, int idx);
 
 const char* StringList::GetString(int idx) const
 {
-    return natData_0_.GetString(idx);
+    return StringListNATGetString(&natBase_, idx);
 }
 
 char* StringList::GetAndCopyString(char* buffer, int idx) const
 {
     if (buffer == NULL)
         return NULL;
-    const char* src = natData_0_.GetString(idx);
+    const char* src = StringListNATGetString(&natBase_, idx);
     if (src == NULL)
     {
         *buffer = '\0';
@@ -430,11 +351,11 @@ char* StringList::GetAndCopyString(char* buffer, int idx) const
     return buffer;
 }
 
-const char* StringList::NATData::GetString(int idx) const
+const char* StringListNATGetString(const NAT<StringList::TableEntry>* nat, int idx)
 {
-    if (this == NULL)
+    if (nat == NULL)
         return NULL;
-    const TableEntry* result = BinarySearch(idx, &IndexPredicate);
+    const StringList::TableEntry* result = nat->BinarySearch(idx, &IDPredicate);
     if (result != NULL)
         return result->string;
     return NULL;
@@ -444,11 +365,11 @@ char* GetStringFromNAT(char* buffer, void* nat, unsigned int natLength, int idx)
 {
     if (buffer == NULL || nat == NULL || natLength == 0 || idx < 0)
         return NULL;
-    StringList::NATData natHandle;
-    memset(&natHandle, 0, sizeof(StringList::NATData));
-    bool useless;
-    natHandle.Prepare(nat, &useless, &ConvertOffsetsToPointers);
-    const char* result = natHandle.GetString(idx);
+    NAT<StringList::TableEntry> natHandle;
+    memset(&natHandle, 0, sizeof(NAT<StringList::TableEntry>));
+    bool outcome;
+    natHandle.Prepare(nat, &outcome, &ConvertOffsetsToPointers);
+    const char* result = StringListNATGetString(&natHandle, idx);
     if (result == NULL)
     {
         *buffer = '\0'; // write out empty string
@@ -482,7 +403,7 @@ char* GetStringFromNAT(char* buffer, const char* natFilename, int idx,
 }
 
 void* GetNAT(const char* natFilename, unsigned int* outLength, short number
-#if !defined(jpn)
+#ifdef usa
     , const char* gp2Filename
 #endif
 ){
@@ -491,14 +412,14 @@ void* GetNAT(const char* natFilename, unsigned int* outLength, short number
     *outLength = 0;
     char replacedNatName[64];
     CopyAndReplaceFilename(replacedNatName, natFilename, number);
-#if !defined(jpn)
+#ifdef usa
     if (gp2Filename == NULL)
     {
 #endif
         LoadFileIntoMemory(replacedNatName, g_fileScratchSpace, outLength);
         if (*outLength != 0)
             return g_fileScratchSpace;
-#if !defined(jpn)
+#ifdef usa
     }
     else
     {

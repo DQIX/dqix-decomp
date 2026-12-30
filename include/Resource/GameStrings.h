@@ -1,9 +1,44 @@
 #pragma once
 
-// most of this is for the international versions only to cover multiple languages
-#if !defined(jpn)
-
 #include "StringList.h"
+
+#ifdef usa
+#include "../Util/Grammar.h"
+#endif
+
+#if defined(usa)
+void GetItemName(short id, Noun* outNoun);
+#elif defined(jpn)
+void GetItemName(short id, char* outName);
+#endif
+
+void GetItemDescription(int id, char* outDesc);
+void GetSpellAbilityDescription(int id, char* outDesc);
+
+// most of this is for the international versions only to cover multiple languages
+#ifdef usa
+
+enum eBattleString
+{
+    BattleString_FinishWatchingEvent = 0,
+    BattleString_FleeSuccessful = 1,
+    BattleString_FleeFailCompanions = 2,
+    BattleString_FleeFailBlocked = 3,
+    BattleString_Mortamor = 4,
+    BattleString_BeginBattleThreePlusTypes = 5,
+    BattleString_BeginBattleOneType = 6,
+    BattleString_BeginBattleTwoTypes = 7,
+    BattleString_BeginBattleMortamor = 8,
+    BattleString_Dummy = 9,
+    BattleString_DoesntNoticePresenceOneType = 10,
+    BattleString_TooStunnedToMoveOneType = 11,
+    BattleString_SuddenlyAttack = 12,
+    BattleString_StrikeBeforeTimeToPrepare = 13,
+    BattleString_DoesntNoticePresenceTwoPlusTypes = 50,
+    BattleString_TooStunnedToMoveTwoPlusTypes = 51
+};
+
+void GetBattleString(eBattleString id, char* outMessage);
 
 enum eGameString
 {

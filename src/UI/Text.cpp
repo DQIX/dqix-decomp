@@ -12,6 +12,7 @@
 #include "Util/StringTests.h"
 #include "Resource/PAC.h"
 #include "Filesystem/GPC.h"
+#include "Resource/GameStrings.h"
 #include <globaldefs.h>
 #include <asmhacks.h>
 
@@ -92,9 +93,6 @@ extern "C"
 
     // alternative strlen
     int func_020d2ff0(const char*);
-    
-    // populate noun from item ID?
-    void func_020dcf7c(short, Noun*);
 }
 
 namespace StringBuilders
@@ -1990,16 +1988,16 @@ void TextManager::AddMessage(const char* msg, int graphicsMode)
 void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
 {
     GameState* gs = GameState::GetInstance();
-    short probablyItemID = gs->unknown_7f58_;
+    short itemID = gs->unknown_7f58_;
     Noun itemNoun;
     itemNoun.Reset();
-    if (probablyItemID > 0)
+    if (itemID > 0)
     {
         char singular[0x80] = {0};
         char plural[0x80] = {0};
         itemNoun.singularName_ = singular;
         itemNoun.pluralName_ = plural;
-        func_020dcf7c(probablyItemID, &itemNoun);
+        GetItemName(itemID, &itemNoun);
         items_[0] = &itemNoun;
     }
     fontID_ = 1;
@@ -2169,7 +2167,7 @@ void TextManager::ShowMessage(const char *msg, int graphicsMode, int width)
     }
     partySize_ = -1;
     numAlivePlayers_ = -1;
-    if (probablyItemID > 0)
+    if (itemID > 0)
         gs->unknown_7f58_ = 0;
 }
 
