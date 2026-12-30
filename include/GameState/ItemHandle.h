@@ -12,7 +12,7 @@ public:
     /* 0x14 */ ItemDataList list_;
     /* 0x2c */ ItemDataList* pList_;
     /* 0x30 */ const char* name_;
-    /* 0x34 */ void* unknown_34_;
+    /* 0x34 */ void* unknown_34_; // points to some party member's base stats?
 
     ItemHandle() { Reset(); }
     void Reset();
