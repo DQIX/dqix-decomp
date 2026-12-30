@@ -14,25 +14,25 @@ class EquipmentBag
 public:
     /* 0x000 */ short weaponIDs_[EQUIPMENTBAG_CAPACITY_WEAPON];
     /* 0x220 */ char weaponCounts_[EQUIPMENTBAG_CAPACITY_WEAPON];
-    /* ----- */ 
+
     /* 0x330 */ short shieldIDs_[EQUIPMENTBAG_CAPACITY_SHIELD];
     /* 0x390 */ char shieldCounts_[EQUIPMENTBAG_CAPACITY_SHIELD];
-    /* 0x000 */ 
+
     /* 0x3c0 */ short torsoIDs_[EQUIPMENTBAG_CAPACITY_TORSO];
     /* 0x540 */ char torsoCounts_[EQUIPMENTBAG_CAPACITY_TORSO];
-    /* 0x000 */ 
+
     /* 0x600 */ short legIDs_[EQUIPMENTBAG_CAPACITY_LEGS];
     /* 0x6c0 */ char legCounts_[EQUIPMENTBAG_CAPACITY_LEGS];
-    /* 0x000 */ 
+
     /* 0x720 */ short headIDs_[EQUIPMENTBAG_CAPACITY_HEAD];
     /* 0x840 */ char headCounts_[EQUIPMENTBAG_CAPACITY_HEAD];
-    /* 0x000 */ 
+
     /* 0x8d0 */ short armIDs_[EQUIPMENTBAG_CAPACITY_ARMS];
     /* 0x970 */ char armCounts_[EQUIPMENTBAG_CAPACITY_ARMS];
-    /* 0x000 */ 
+
     /* 0x9c0 */ short footIDs_[EQUIPMENTBAG_CAPACITY_FEET];
     /* 0xaa0 */ char footCounts_[EQUIPMENTBAG_CAPACITY_FEET];
-    /* 0x000 */ 
+
     /* 0xb10 */ short accessoryIDs_[EQUIPMENTBAG_CAPACITY_ACCESSORY];
     /* 0xb90 */ char accessoryCounts_[EQUIPMENTBAG_CAPACITY_ACCESSORY];
 
